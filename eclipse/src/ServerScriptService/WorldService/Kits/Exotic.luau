@@ -127,7 +127,14 @@ end
 
 function Exotic.dome(parent, position, radius, options)
 	options = options or {}
-	PartKit.ellipsoid(parent, CF(position), V3(radius * 2, radius * 2 * (options.Squash or 0.9), radius * 2), PartKit.with(options.Style or P.SkyRoof, { Collide = true }))
+	-- Tiled courses instead of a sphere, so nothing bulges through the ceiling below
+	local courses = 7
+	for index = 0, courses - 1 do
+		local low, high = index / courses * rad(86), (index + 1) / courses * rad(86)
+		local lift = options.Squash or 0.9
+		local y0, y1 = math.sin(low) * radius * lift, math.sin(high) * radius * lift
+		PartKit.cylinder(parent, CF(position + V3(0, (y0 + y1) / 2, 0)), math.cos((low * 0.7 + high * 0.3)) * radius, y1 - y0 + 0.1, options.Style or P.SkyRoof)
+	end
 	PartKit.cylinder(parent, CF(position), radius * 1.06, 1.4, P.SkyGold)
 	for index = 1, 8 do
 		local angle = index / 8 * math.pi * 2

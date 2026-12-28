@@ -57,6 +57,9 @@ function PartKit.vary(style: Style, rng: Random, amount: number?): Style
 	})
 end
 
+-- Details below this size never cast shadows: invisible at play distance, costly on phones.
+local SMALL = 2.2
+
 local function finish(part: any, style: Style, parent: Instance?): any
 	part.Anchored = true
 	part.CanTouch = false
@@ -77,7 +80,8 @@ local function finish(part: any, style: Style, parent: Instance?): any
 	if style.Query ~= nil then
 		part.CanQuery = style.Query
 	end
-	if style.Shadow == false then
+	local size = part.Size
+	if style.Shadow == false or (style.Shadow == nil and math.max(size.X, size.Y, size.Z) < SMALL) then
 		part.CastShadow = false
 	end
 	if style.Name then

@@ -237,6 +237,7 @@ WorldLayout.Rivers = {
 
 WorldLayout.Lakes = {
 	{ Id = "Moonwell", X = -838, Z = 82, R = 62, Bank = 34, Level = 34, Depth = 14 },
+	{ Id = "VeilPool", X = -1186, Z = 2, R = 22, Bank = 12, Level = 40, Depth = 7 },
 }
 
 -- Mountain walls between regions; Gaps are the passes the roads use.
@@ -388,7 +389,7 @@ WorldLayout.Landmarks = {
 	{ Id = "CrystalHall", Name = "The Singing Hall", Region = "ForgottenDepths", Position = V3(520, -318, -270), Radius = 84 },
 	{ Id = "Foundry", Name = "The Cold Foundry", Region = "ForgottenDepths", Position = V3(10, -314, -190), Radius = 72 },
 	-- Secrets: not drawn on the map until found
-	{ Id = "HollowRoot", Name = "The Hollow Root", Region = "CelestialForest", Position = V3(-1196, 44, 6), Radius = 18, Secret = true },
+	{ Id = "HollowRoot", Name = "The Hollow Root", Region = "CelestialForest", Position = V3(-1240, 46, 4), Radius = 20, Secret = true },
 	{ Id = "HiddenVault", Name = "The Uncounted Vault", Region = "ForgottenDepths", Position = V3(-110, -306, -330), Radius = 40, Secret = true },
 	{ Id = "SecretIsle", Name = "Isle of the First Feather", Region = "SkyKingdom", Position = V3(222, 660, -1030), Radius = 26, Secret = true },
 	{ Id = "Undercroft", Name = "The Drowned Undercroft", Region = "FallenKingdom", Position = V3(-86, 14, 262), Radius = 22, Secret = true },

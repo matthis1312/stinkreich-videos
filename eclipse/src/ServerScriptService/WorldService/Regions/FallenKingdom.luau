@@ -351,7 +351,7 @@ end
 
 --------------------------------------------------------------------------------
 local function bridge(root, ctx)
-	local model = persistent(root, "BridgeOfSighs")
+	local model = PartKit.model(root, "BridgeOfSighs")
 	local rng = Random.new(61)
 	local south, north, deckY = 356, 228, 40
 	local length = south - north
@@ -427,7 +427,7 @@ end
 --------------------------------------------------------------------------------
 local function keep(root, ctx)
 	local y = 64
-	local walls = persistent(root, "KeepWalls")
+	local walls = PartKit.model(root, "KeepWalls")
 	local rng = Random.new(71)
 	local W, S, N = 125, 150, -105
 	-- Curtain wall
@@ -446,7 +446,7 @@ local function keep(root, ctx)
 	Gothic.tower(walls, V3(78, y, S), 9, 48, { RoofHeight = 32 })
 
 	-- Gatehouse
-	local gate = persistent(root, "Gatehouse")
+	local gate = PartKit.model(root, "Gatehouse")
 	for _, side in { -1, 1 } do
 		Gothic.tower(gate, V3(side * 25, y, S), 14, 76, { RoofHeight = 56, Lantern = 16, LitAll = true, Glass = P.WindowVoid })
 		Gothic.banner(gate, CF(side * 25, y + 58, S + 14.8) * A(0, rad(180), 0), 9, 30, P.BannerCrimson)
@@ -498,7 +498,7 @@ local function keep(root, ctx)
 	Village.cart(court, CF(48, y, 126) * A(0, 0.8, 0), true)
 
 	-- Inner terrace: the throne plateau
-	local terrace = persistent(root, "ThroneTerrace")
+	local terrace = PartKit.model(root, "ThroneTerrace")
 	local ty = 76
 	PartKit.block(terrace, CF(0, (y + ty) / 2 - 2, -36), V3(150, ty - y + 4, 124), P.KeepDark)
 	PartKit.block(terrace, CF(0, ty - 0.6, -36), V3(154, 1.4, 128), P.KeepTrim)

@@ -92,7 +92,7 @@ function Nature.glowTree(parent, position, height, rng, options)
 		cursor = target
 		radius *= 0.82
 	end
-	for index = 1, 4 do
+	for index = 1, if options.Simple then 0 else 4 do
 		local angle = index / 4 * math.pi * 2 + rng:NextNumber(-0.5, 0.5)
 		PartKit.rod(
 			parent,
@@ -102,8 +102,9 @@ function Nature.glowTree(parent, position, height, rng, options)
 			PartKit.with(bark, { Collide = false })
 		)
 	end
-	for index = 1, 5 do
-		local angle = index / 5 * math.pi * 2 + rng:NextNumber(-0.5, 0.5)
+	local lobes = if options.Simple then 3 else 5
+	for index = 1, lobes do
+		local angle = index / lobes * math.pi * 2 + rng:NextNumber(-0.5, 0.5)
 		local reach = height * rng:NextNumber(0.12, 0.27)
 		local center = cursor + V3(math.cos(angle) * reach, height * rng:NextNumber(-0.06, 0.14), math.sin(angle) * reach)
 		PartKit.rod(parent, cursor - V3(0, height * 0.1, 0), center, height * 0.011, PartKit.with(bark, { Collide = false }))
