@@ -74,6 +74,7 @@ function standard(material, transparent) {
 }
 
 const data = await load(params.scene);
+if (!Array.isArray(data.lights)) data.lights = [];
 const terrainMeta = params.terrain === false ? null : await load(params.scene + '.meta');
 const eye = new THREE.Vector3(...params.eye), target = new THREE.Vector3(...params.target);
 const groups = new Map();

@@ -31,11 +31,14 @@ for (const [name, shot] of Object.entries(shots)) {
   if (!shot) { console.log('unknown shot', name); continue; }
   const size = shot.size || [1280, 720];
   const page = await browser.newPage({ viewport: { width: size[0], height: size[1] } });
-  page.on('pageerror', e => console.log(name, 'error', e.message));
+  let failed;
+  const failure = new Promise((_, reject) => { failed = reject; });
+  failure.catch(() => {});
+  page.on('pageerror', e => { console.log(name, 'error', e.message); failed(e); });
   page.on('console', m => { if (m.type() === 'error') console.log(name, m.text()); });
   const started = Date.now();
   await page.goto(`http://localhost:${port}/#${encodeURIComponent(JSON.stringify({ ...shot, size, scene: '/scene' }))}`);
-  await page.waitForFunction(() => document.title === 'done', null, { timeout: 240000 });
+  await Promise.race([failure, page.waitForFunction(() => document.title === 'done', null, { timeout: 110000 })]).catch(() => {});
   await page.screenshot({ path: path.join(outDir, name + '.png') });
   console.log(name, ((Date.now() - started) / 1000).toFixed(1) + 's');
   await page.close();

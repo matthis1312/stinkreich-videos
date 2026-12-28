@@ -215,6 +215,7 @@ function PartKit.cone(parent: Instance?, base: CFrame, radius: number, height: n
 	local apex = base:PointToWorldSpace(Vector3.new(0, height, 0))
 	local step = math.pi * 2 / sides
 	local flared = flare or 0
+	local thickness = math.clamp(radius * 0.17, 0.05, 0.5)
 	local function rim(index: number, r: number, y: number): Vector3
 		local angle = index * step + step / 2
 		return base:PointToWorldSpace(Vector3.new(math.cos(angle) * r, y, math.sin(angle) * r))
@@ -224,10 +225,10 @@ function PartKit.cone(parent: Instance?, base: CFrame, radius: number, height: n
 			-- A shallow skirt below the main slope gives roofs a graceful witch-hat profile.
 			local inner, outer = radius * 0.72, radius * (1 + flared)
 			local y = height * 0.2
-			PartKit.quad(parent, rim(index, outer, 0), rim(index + 1, outer, 0), rim(index + 1, inner, y), rim(index, inner, y), 0.5, style)
-			PartKit.triangle(parent, rim(index, inner, y), rim(index + 1, inner, y), apex, 0.5, style)
+			PartKit.quad(parent, rim(index, outer, 0), rim(index + 1, outer, 0), rim(index + 1, inner, y), rim(index, inner, y), thickness, style)
+			PartKit.triangle(parent, rim(index, inner, y), rim(index + 1, inner, y), apex, thickness, style)
 		else
-			PartKit.triangle(parent, rim(index, radius, 0), rim(index + 1, radius, 0), apex, 0.5, style)
+			PartKit.triangle(parent, rim(index, radius, 0), rim(index + 1, radius, 0), apex, thickness, style)
 		end
 	end
 end
