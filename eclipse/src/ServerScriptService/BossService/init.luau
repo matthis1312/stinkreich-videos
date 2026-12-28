@@ -761,9 +761,11 @@ local function buildGate(fight: any)
 		if fight.State == "Dying" or fight.State == "Resting" then
 			return
 		end
-		local inside = ground - arena.ExitFacing * 9
-		inside = Motion.floor(inside, 10, 40) or inside
-		Services.WorldService.moveCharacter(player, CFrame.lookAt(inside + Vector3.new(0, 3.2, 0), inside + Vector3.new(0, 3.2, 0) - arena.ExitFacing))
+		-- Just inside the ring, looking at its centre
+		local inward = flat(arena.Center - ground)
+		local inside = ground + inward.Unit * math.max(9, inward.Magnitude - arena.Radius + 8)
+		inside = (Motion.floor(inside, 10, 40) or inside) + Vector3.new(0, 3.2, 0)
+		Services.WorldService.moveCharacter(player, CFrame.lookAt(inside, inside + inward))
 		fight.Lingering[player] = nil
 		join(fight, player)
 	end)

@@ -341,7 +341,11 @@ function Replication.propertyChanged(instance, prop, value)
 	Replication.stats.properties += 1
 	for _, client in Replication.clients do
 		-- The owning client simulates its own character.
-		if prop == "CFrame" and rawget(instance, "__ownedBy") == client.serverPlayer and not Replication.forceCFrame then
+		-- An anchored assembly has no network owner: the server's position counts
+		local assembly = rawget(instance, "__ownedBy") and rawget(instance, "__parent")
+		local root = assembly and assembly:FindFirstChild("HumanoidRootPart")
+		local owned = rawget(instance, "__ownedBy") == client.serverPlayer and not (root and root.Anchored)
+		if prop == "CFrame" and owned and not Replication.forceCFrame then
 			continue
 		end
 		if not client.waiting[instance] then

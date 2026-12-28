@@ -95,8 +95,14 @@ end
 --------------------------------------------------------------------------------
 -- ATTACKING
 --------------------------------------------------------------------------------
+-- Camps keep out of boss fights; only what the boss itself called may join in.
+local function offLimits(enemy: any, player: Player): boolean
+	return enemy.Owner == nil and Services.BossService.inFight(player)
+end
+
 local function targetRoot(enemy: any): BasePart?
-	return enemy.Target and Services.CombatService.rootOf(enemy.Target)
+	local player = enemy.Target
+	return if player and not offLimits(enemy, player) then Services.CombatService.rootOf(player) else nil
 end
 
 local function muzzle(enemy: any): Vector3
@@ -431,7 +437,7 @@ function Brain.findTarget(enemy: any, radius: number): Player?
 	local best, bestDistance = nil, radius
 	for _, player in Services.WorldService.playersNear(enemy.Position, radius) do
 		local root = Services.CombatService.rootOf(player)
-		if root and math.abs(root.Position.Y - enemy.Position.Y) < 26 and not Services.WorldService.isSafe(root.Position) then
+		if root and math.abs(root.Position.Y - enemy.Position.Y) < 26 and not Services.WorldService.isSafe(root.Position) and not offLimits(enemy, player) then
 			local distance = (root.Position - enemy.Position).Magnitude
 			if distance < bestDistance and Services.CombatService.visible(enemy.Position + Vector3.new(0, enemy.Height * 0.8, 0), root.Position) then
 				best, bestDistance = player, distance

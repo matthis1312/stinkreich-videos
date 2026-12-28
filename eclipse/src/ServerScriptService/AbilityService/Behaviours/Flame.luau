@@ -33,9 +33,9 @@ return function(Kit)
 		BurningImpact = function(cast)
 			local combat = Services.CombatService
 			local config = cast.Config
-			cast.Aim = Kit.ground(cast.Aim)
+			cast.Aim = Kit.landing(cast.Origin, cast.Aim)
 			cast.Message.Destination = cast.Aim + Vector3.new(0, 3, 0)
-			Services.WorldService.allowMove(cast.Player, 1.2)
+			Services.WorldService.allowDash(cast.Player, config.Range)
 			combat.buff(cast.Player, "Leap", config.CastTime)
 			if cast.Perk3 then
 				combat.buff(cast.Player, "Airborne", config.CastTime + 0.1)

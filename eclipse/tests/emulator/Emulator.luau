@@ -327,7 +327,8 @@ function Emulator:log(kind, context, ...)
 	table.insert(self.output, { kind = kind, context = context.name, text = text, time = Scheduler.now })
 	if self.verbose then
 		local color = if kind == "warn" then "yellow" elseif kind == "error" then "red" else "white"
-		stdio.write(`{stdio.color(color)}[{string.format("%.2f", Scheduler.now - 100)} {context.name}] {text}{stdio.color("reset")}\n`)
+		-- Not stdio.write: that one yields to Lune's own scheduler and would park the game thread
+		print(`{stdio.color(color)}[{string.format("%.2f", Scheduler.now - 100)} {context.name}] {text}{stdio.color("reset")}`)
 	end
 end
 

@@ -18,17 +18,17 @@ return function(Kit)
 				local to = target.Root.Position - cast.Origin
 				local through = Vector3.new(to.X, 0, to.Z)
 				through = if through.Magnitude > 0.5 then through.Unit else cast.Flat
-				destination = target.Root.Position + through * (target.Radius + 3.6)
+				destination = Kit.beside(target, through, 3.6)
+				local back = target.Root.Position - destination
 				cast.Target = target
-				cast.Message.Face = -through
+				cast.Message.Face = Vector3.new(back.X, 0, back.Z).Unit
 			else
-				destination = cast.Origin + cast.Flat * Kit.clear(cast.Origin, cast.Flat, 26)
+				destination = Kit.path(cast.Origin, cast.Flat, 26)
 				cast.Message.Face = cast.Flat
 			end
-			destination = Kit.ground(destination) + Vector3.new(0, 3, 0)
 			cast.Message.Destination = destination
 			combat.invulnerable(cast.Player, config.CastTime + 0.2)
-			Services.WorldService.allowMove(cast.Player, 1)
+			Services.WorldService.allowDash(cast.Player, config.Range + 10)
 			task.delay(config.CastTime + 0.06, function()
 				Kit.blast(cast, destination, config.Radius)
 				if cast.Perk3 then

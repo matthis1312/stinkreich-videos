@@ -31,7 +31,7 @@ local function solidBelow(position: Vector3): boolean
 	return hit ~= nil and hit.Material ~= Enum.Material.Water and hit.Normal.Y > 0.7
 end
 
--- Forgets history: the server itself is about to move this player, or lets an ability do so.
+-- Forgets history: the server itself is about to move this player.
 function Guard.allow(player: Player, seconds: number)
 	local track = tracks[player]
 	if track then
@@ -40,8 +40,17 @@ function Guard.allow(player: Player, seconds: number)
 	end
 end
 
+-- An ability carries the player up to `distance` studs, on top of normal movement.
+function Guard.extend(player: Player, distance: number)
+	local track = tracks[player]
+	if track then
+		track.Extra = distance + 12
+		track.ExtraUntil = os.clock() + 2.2
+	end
+end
+
 function Guard.begin(player: Player, position: Vector3)
-	tracks[player] = { Sample = nil, FreeUntil = os.clock() + 2, Ground = position, Next = 0, Strikes = 0 }
+	tracks[player] = { Sample = nil, FreeUntil = os.clock() + 2, Ground = position, Next = 0, Strikes = 0, Extra = 0, ExtraUntil = 0 }
 end
 
 function Guard.forget(player: Player)
@@ -71,9 +80,10 @@ local function judge(track: any, root: BasePart, now: number): (Vector3?, string
 		return nil
 	end
 	local offset = position - sample.Position
-	local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude / elapsed
+	local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude
+	local extra = if now < track.ExtraUntil then track.Extra else 0
 	track.Sample = { Position = position, Time = now }
-	if flat > MAX_FLAT_SPEED or offset.Y / elapsed > MAX_RISE_SPEED then
+	if flat > MAX_FLAT_SPEED * elapsed + extra or offset.Y > MAX_RISE_SPEED * elapsed + extra then
 		return sample.Position, "Speed"
 	end
 	return nil

@@ -72,6 +72,10 @@ function WorldService.allowMove(player: Player, seconds: number)
 	Guard.allow(player, seconds)
 end
 
+function WorldService.allowDash(player: Player, distance: number)
+	Guard.extend(player, distance)
+end
+
 --------------------------------------------------------------------------------
 -- MOVING PLAYERS
 --------------------------------------------------------------------------------

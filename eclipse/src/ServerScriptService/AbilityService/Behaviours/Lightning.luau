@@ -3,6 +3,7 @@
 
 local ServerScriptService = game:GetService("ServerScriptService")
 local Services = require(ServerScriptService.Services)
+local Shapes = require(ServerScriptService.CombatService.Shapes)
 local Targets = require(ServerScriptService.CombatService.Targets)
 
 return function(Kit)
@@ -25,16 +26,12 @@ return function(Kit)
 		ThunderDash = function(cast)
 			local combat = Services.CombatService
 			local config = cast.Config
-			local distance = Kit.clear(cast.Origin, cast.Flat, config.Range)
-			local destination = cast.Origin + cast.Flat * distance
-			local floor = Kit.ground(destination)
-			if floor.Y > destination.Y - 3 or destination.Y - floor.Y < 12 then
-				destination = floor + Vector3.new(0, 3, 0)
-			end
+			local destination = Kit.path(cast.Origin, cast.Flat, config.Range)
+			local distance = Shapes.distance(cast.Origin, destination)
 			cast.Message.Destination = destination
 			cast.Message.Face = cast.Flat
 			combat.invulnerable(cast.Player, 0.35)
-			Services.WorldService.allowMove(cast.Player, 1)
+			Services.WorldService.allowDash(cast.Player, config.Range)
 			task.delay(config.CastTime + 0.06, function()
 				local visited = {}
 				local struck = Targets.inLine(cast.Origin, cast.Flat, distance + 3, config.Radius * 2)

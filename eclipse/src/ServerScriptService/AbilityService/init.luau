@@ -136,22 +136,72 @@ function Kit.pulses(cast: any, count: number, interval: number, callback: (numbe
 	end)
 end
 
-local ground = RaycastParams.new()
-ground.FilterType = Enum.RaycastFilterType.Include
-ground.IgnoreWater = false
+-- Solid things only, so banners and vines never stop a dash. Boss gates count as solid.
+local solid = RaycastParams.new()
+solid.FilterType = Enum.RaycastFilterType.Include
+solid.IgnoreWater = false
+solid.RespectCanCollide = true
+
+local function cast(origin: Vector3, direction: Vector3): RaycastResult?
+	solid.FilterDescendantsInstances = { Workspace.Terrain, Workspace.Regions, Workspace.InteractiveObjects }
+	return Workspace:Raycast(origin, direction, solid)
+end
 
 -- Drops a point onto the surface below it.
 function Kit.ground(position: Vector3): Vector3
-	ground.FilterDescendantsInstances = { Workspace.Terrain, Workspace.Regions }
-	local hit = Workspace:Raycast(position + Vector3.new(0, 12, 0), Vector3.new(0, -70, 0), ground)
+	local hit = cast(position + Vector3.new(0, 12, 0), Vector3.new(0, -70, 0))
 	return if hit then hit.Position else position
 end
 
--- How far a straight dash gets before it meets a wall.
-function Kit.clear(origin: Vector3, direction: Vector3, distance: number): number
-	ground.FilterDescendantsInstances = { Workspace.Terrain, Workspace.Regions }
-	local hit = Workspace:Raycast(origin, direction * (distance + 2), ground)
-	return if hit then math.max((hit.Position - origin).Magnitude - 2.5, 0) else distance
+--[[
+	Where a dash along the ground ends: follows slopes and steps, stops at walls, and flies
+	straight on over gaps. Positions are root positions, three studs above the ground.
+]]
+function Kit.path(origin: Vector3, direction: Vector3, distance: number): Vector3
+	local position = origin
+	local travelled = 0
+	while travelled < distance - 0.01 do
+		local step = math.min(3, distance - travelled)
+		local wall = cast(position + Vector3.new(0, 1, 0), direction * (step + 1.6))
+		if wall and wall.Normal.Y < 0.5 then
+			break
+		end
+		local ahead = position + direction * step
+		local floor = cast(ahead + Vector3.new(0, 3.5, 0), Vector3.new(0, -12, 0))
+		if floor and floor.Normal.Y >= 0.45 then
+			ahead = Vector3.new(ahead.X, floor.Position.Y + 3, ahead.Z)
+		end
+		position = ahead
+		travelled += step
+	end
+	return position
+end
+
+-- Where a leap toward `aim` comes down: walls in between end it early.
+function Kit.landing(origin: Vector3, aim: Vector3): Vector3
+	local from, to = origin + Vector3.new(0, 7, 0), aim + Vector3.new(0, 9, 0)
+	local hit = cast(from, to - from)
+	if hit then
+		local back = Vector3.new(origin.X - aim.X, 0, origin.Z - aim.Z)
+		to = hit.Position + (if back.Magnitude > 0.1 then back.Unit * 3.5 else Vector3.zero)
+	end
+	return Kit.ground(Vector3.new(to.X, to.Y - 9, to.Z))
+end
+
+-- A free place to stand right next to a target, preferably on its far side.
+function Kit.beside(target: any, through: Vector3, gap: number): Vector3
+	local center = Targets.center(target)
+	for _, degrees in { 0, 40, -40, 85, -85, 130, -130, 180 } do
+		local side = Shapes.rotate(through, degrees)
+		local reach = target.Radius + gap
+		if not cast(center, side * (reach + 1.2)) then
+			local floor = cast(center + side * reach, Vector3.new(0, -(target.Height * 0.5 + 7), 0))
+			if floor and floor.Normal.Y >= 0.45 and floor.Material ~= Enum.Material.Water then
+				return floor.Position + Vector3.new(0, 3, 0)
+			end
+		end
+	end
+	return target.Root.Position + Vector3.new(0, 3, 0)
 end
 
 --------------------------------------------------------------------------------
