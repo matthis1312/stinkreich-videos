@@ -1,0 +1,5 @@
+# Rojo / tooling output
+sourcemap.json
+*.rbxl.lock
+build/
+.DS_Store

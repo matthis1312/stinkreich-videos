@@ -1,0 +1,44 @@
+// usage: node tests/render/render.mjs <scene.json> <outDir> <shots.json|name,name> [threeDir]
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const [scenePath, outDir, selection, threeDir] = process.argv.slice(2);
+const here = path.dirname(new URL(import.meta.url).pathname);
+const three = threeDir || process.env.THREE_DIR;
+const allShots = JSON.parse(fs.readFileSync(path.join(here, 'shots.json'), 'utf8'));
+const shots = selection.endsWith('.json') ? JSON.parse(fs.readFileSync(selection, 'utf8')) : Object.fromEntries(selection.split(',').map(n => [n, allShots[n]]));
+const types = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html' };
+const server = http.createServer((request, response) => {
+  const url = decodeURIComponent(request.url.split('?')[0]);
+  let file;
+  if (url === '/') { response.writeHead(200, { 'content-type': 'text/html' }); return response.end(`<!doctype html><style>body{margin:0;background:#000}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module" src="/viewer.js"></script>`); }
+  if (url.startsWith('/three/')) file = path.join(three, url.slice(7));
+  else if (url === '/viewer.js') file = path.join(here, 'viewer.js');
+  else if (url.startsWith('/scene/')) file = scenePath + url.slice(6);
+  else if (url.startsWith('/scene')) file = scenePath + url.slice(6);
+  if (!file || !fs.existsSync(file)) { response.writeHead(404); return response.end(); }
+  response.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(response);
+});
+await new Promise(r => server.listen(0, r));
+const port = server.address().port;
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+fs.mkdirSync(outDir, { recursive: true });
+for (const [name, shot] of Object.entries(shots)) {
+  if (!shot) { console.log('unknown shot', name); continue; }
+  const size = shot.size || [1280, 720];
+  const page = await browser.newPage({ viewport: { width: size[0], height: size[1] } });
+  page.on('pageerror', e => console.log(name, 'error', e.message));
+  page.on('console', m => { if (m.type() === 'error') console.log(name, m.text()); });
+  const started = Date.now();
+  await page.goto(`http://localhost:${port}/#${encodeURIComponent(JSON.stringify({ ...shot, size, scene: '/scene' }))}`);
+  await page.waitForFunction(() => document.title === 'done', null, { timeout: 240000 });
+  await page.screenshot({ path: path.join(outDir, name + '.png') });
+  console.log(name, ((Date.now() - started) / 1000).toFixed(1) + 's');
+  await page.close();
+}
+await browser.close();
+server.close();

@@ -1,0 +1,19 @@
+{
+  "spawn": { "eye": [4, 127, 902], "target": [0, 128, 780], "fov": 70, "shadowExtent": 160 },
+  "vista": { "eye": [0, 136, 846], "target": [0, 128, 300], "fov": 62, "shadowExtent": 500, "shadowCenter": [0, 60, 500] },
+  "shrine": { "eye": [-42, 136, 842], "target": [2, 122, 900], "fov": 62, "shadowExtent": 90 },
+  "ashgate": { "eye": [4, 44, 548], "target": [0, 44, 440], "fov": 68, "shadowExtent": 150 },
+  "ashgateSquare": { "eye": [-24, 44, 440], "target": [30, 42, 490], "fov": 70, "shadowExtent": 120 },
+  "bridge": { "eye": [-64, 58, 398], "target": [10, 56, 240], "fov": 64, "shadowExtent": 240 },
+  "keepFront": { "eye": [-14, 74, 222], "target": [0, 116, 60], "fov": 74, "shadowExtent": 260 },
+  "keepAir": { "eye": [-230, 210, 300], "target": [0, 110, 10], "fov": 58, "shadowExtent": 330 },
+  "courtyard": { "eye": [8, 72, 140], "target": [-4, 92, 30], "fov": 74, "shadowExtent": 170 },
+  "arena": { "eye": [0, 84, 12], "target": [0, 94, -80], "fov": 72, "shadowExtent": 140 },
+  "graveyard": { "eye": [-190, 52, 480], "target": [-240, 44, 420], "fov": 66, "shadowExtent": 110 },
+  "farm": { "eye": [196, 54, 606], "target": [246, 52, 548], "fov": 66, "shadowExtent": 110 },
+  "descent": { "eye": [262, 90, 240], "target": [330, 40, 160], "fov": 66, "shadowExtent": 140 },
+  "descentInside": { "eye": [350, 10, 178], "target": [320, -90, 150], "fov": 80, "shadowExtent": 100 },
+  "windspire": { "eye": [58, 160, -424], "target": [0, 200, -530], "fov": 70, "shadowExtent": 200 },
+  "watchtower": { "eye": [-286, 84, 86], "target": [-332, 96, 38], "fov": 66, "shadowExtent": 110 },
+  "barracks": { "eye": [262, 88, 14], "target": [302, 74, -44], "fov": 66, "shadowExtent": 110 }
+}

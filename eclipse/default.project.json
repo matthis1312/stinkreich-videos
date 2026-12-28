@@ -1,0 +1,94 @@
+{
+  "name": "Eclipse",
+  "globIgnorePaths": ["**/.DS_Store", "**/*.md"],
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 320,
+        "StreamingTargetRadius": 1100,
+        "ModelStreamingBehavior": "Improved",
+        "StreamOutBehavior": "Opportunistic",
+        "FallenPartsDestroyHeight": -1500,
+        "Gravity": 180,
+        "GlobalWind": [6, 0, -3]
+      },
+      "Terrain": {
+        "$className": "Terrain",
+        "$properties": {
+          "Decoration": true,
+          "WaterColor": [0.12, 0.2, 0.34],
+          "WaterReflectance": 0.6,
+          "WaterTransparency": 0.55,
+          "WaterWaveSize": 0.12,
+          "WaterWaveSpeed": 8
+        }
+      },
+      "World": { "$className": "Folder" },
+      "Regions": { "$className": "Folder" },
+      "NPCs": { "$className": "Folder" },
+      "Enemies": { "$className": "Folder" },
+      "Bosses": { "$className": "Folder" },
+      "InteractiveObjects": { "$className": "Folder" }
+    },
+    "ReplicatedFirst": { "$path": "src/ReplicatedFirst" },
+    "ReplicatedStorage": {
+      "$path": "src/ReplicatedStorage",
+      "Remotes": { "$className": "Folder" }
+    },
+    "ServerScriptService": { "$path": "src/ServerScriptService" },
+    "StarterGui": {
+      "$path": "src/StarterGui",
+      "$properties": {
+        "ScreenOrientation": "LandscapeSensor",
+        "ShowDevelopmentGui": false
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "EnableMouseLockOption": false,
+        "CharacterMaxSlopeAngle": 60,
+        "CharacterUseJumpPower": false,
+        "CharacterJumpHeight": 8.5,
+        "CharacterWalkSpeed": 17,
+        "LoadCharacterAppearance": true,
+        "AutoJumpEnabled": false,
+        "HealthDisplayDistance": 0,
+        "NameDisplayDistance": 0
+      },
+      "StarterPlayerScripts": { "$path": "src/StarterPlayer/StarterPlayerScripts" },
+      "StarterCharacterScripts": { "$path": "src/StarterPlayer/StarterCharacterScripts" }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false,
+        "RespawnTime": 3
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.16, 0.14, 0.24],
+        "OutdoorAmbient": [0.24, 0.22, 0.36],
+        "Brightness": 2.1,
+        "ClockTime": 11.6,
+        "GeographicLatitude": 60,
+        "EnvironmentDiffuseScale": 0.75,
+        "EnvironmentSpecularScale": 0.9,
+        "ShadowSoftness": 0.18,
+        "GlobalShadows": true,
+        "ExposureCompensation": 0.1
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    },
+    "MaterialService": {
+      "$properties": {
+        "Use2022Materials": true
+      }
+    }
+  }
+}
