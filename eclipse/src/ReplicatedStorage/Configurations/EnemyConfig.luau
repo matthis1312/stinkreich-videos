@@ -7,7 +7,7 @@
 	  Arc         cone in front: Reach, Arc
 	  Circle      Radius around the attacker, or around the target spot with Aim = "Target"
 	  Line        rectangle ahead: Length, Width; Travel = true moves the attacker along it
-	  Leap        jump onto the target's position, then Circle
+	  Leap        jump onto the target's position, then Circle; leaves the ground at Windup - Travel
 	  Projectile  Count, Spread, Speed, Radius
 	`Windup` is the time players have to react; `Clip` must land its blow at that moment.
 ]]
@@ -61,8 +61,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "GraveIron", Chance = 0.12 },
 		Equipment = 0.045,
 		Idle = "EGuard",
-		Walk = "EWalk",
-		Run = "ERun",
 		Attacks = {
 			attack({ Id = "Slash", Clip = "ESlash1", Shape = "Arc", Reach = 9, Arc = 120, Windup = 0.58, Recover = 0.75, Max = 8, Lunge = 5, Weight = 3 }),
 			attack({ Id = "Backhand", Clip = "ESlash2", Shape = "Arc", Reach = 9, Arc = 140, Windup = 0.5, Recover = 0.8, Max = 7, Lunge = 4, Weight = 2 }),
@@ -91,8 +89,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "GraveIron", Chance = 0.1 },
 		Equipment = 0.045,
 		Idle = "EBowIdle",
-		Walk = "EWalk",
-		Run = "ERun",
 		Attacks = {
 			attack({ Id = "Shot", Clip = "EBowShot", Shape = "Projectile", Style = "Arrow", Speed = 88, Radius = 1.3, Range = 95, Windup = 0.85, Recover = 0.9, Min = 8, Max = 72, Weight = 3 }),
 			attack({ Id = "Volley", Clip = "EBowShot", Shape = "Projectile", Style = "Arrow", Speed = 80, Radius = 1.2, Range = 80, Count = 3, Spread = 22, Windup = 1.05, Recover = 1.2, Min = 8, Max = 50, Damage = 0.8, Weight = 1, Cooldown = 8 }),
@@ -110,6 +106,7 @@ EnemyConfig.Enemies = {
 		Defense = 14,
 		Speed = 12,
 		Patrol = 4.5,
+		Scale = 1.25,
 		Radius = 2.3,
 		Height = 7.4,
 		Detect = 52,
@@ -121,8 +118,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "GraveIron", Chance = 0.5 },
 		Equipment = 0.24,
 		Idle = "EGuardHeavy",
-		Walk = "EWalk",
-		Run = "ERun",
 		Attacks = {
 			attack({ Id = "Cleave", Clip = "EHeavy1", Shape = "Arc", Reach = 12, Arc = 150, Windup = 0.78, Recover = 0.7, Max = 11, Lunge = 6, Weight = 3 }),
 			attack({ Id = "Return", Clip = "EHeavy2", Shape = "Arc", Reach = 12, Arc = 160, Windup = 0.62, Recover = 0.95, Max = 11, Lunge = 6, Weight = 2 }),
@@ -152,8 +147,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "GraveIron", Chance = 0.06 },
 		Equipment = 0.035,
 		Idle = "QIdle",
-		Walk = "QWalk",
-		Run = "QRun",
 		Attacks = {
 			attack({ Id = "Bite", Clip = "QBite", Shape = "Arc", Reach = 7.5, Arc = 90, Windup = 0.42, Recover = 0.65, Max = 7, Lunge = 5, Weight = 3 }),
 			attack({ Id = "Pounce", Clip = "QPounce", Shape = "Leap", Radius = 6, Windup = 0.62, Travel = 0.42, Recover = 0.9, Min = 9, Max = 26, Damage = 1.35, Weight = 3, Cooldown = 5 }),
@@ -181,8 +174,6 @@ EnemyConfig.Enemies = {
 		Shards = 0.4,
 		Equipment = 0.05,
 		Idle = "SIdle",
-		Walk = "SGlide",
-		Run = "SGlide",
 		Attacks = {
 			attack({ Id = "Rake", Clip = "SRake", Shape = "Arc", Reach = 8.5, Arc = 130, Windup = 0.5, Recover = 0.7, Max = 8, Lunge = 6, Weight = 3 }),
 			attack({ Id = "Orb", Clip = "SCast", Shape = "Projectile", Style = "Void", Speed = 46, Radius = 2, Range = 70, Homing = 1.1, Windup = 0.75, Recover = 0.9, Min = 12, Max = 48, Weight = 2, Cooldown = 4 }),
@@ -198,6 +189,7 @@ EnemyConfig.Enemies = {
 		Defense = 2,
 		Speed = 15,
 		Patrol = 6,
+		Scale = 1.1,
 		Radius = 1.3,
 		Height = 3.2,
 		Detect = 38,
@@ -209,8 +201,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "MoonDew", Chance = 0.08 },
 		Equipment = 0.03,
 		Idle = "TIdle",
-		Walk = "TWalk",
-		Run = "TWalk",
 		Attacks = {
 			attack({ Id = "Jab", Clip = "TJab", Shape = "Arc", Reach = 6, Arc = 100, Windup = 0.4, Recover = 0.6, Max = 6, Lunge = 4, Weight = 3 }),
 			attack({ Id = "Burst", Clip = "TBurst", Shape = "Circle", Radius = 8, Windup = 0.9, Recover = 0.9, Max = 8, Damage = 1.6, Weight = 1, Cooldown = 7, Telegraph = true }),
@@ -240,8 +230,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "MoonDew", Chance = 0.16 },
 		Equipment = 0.08,
 		Idle = "MIdle",
-		Walk = "SGlide",
-		Run = "SGlide",
 		Attacks = {
 			attack({ Id = "Bolt", Clip = "MCast", Shape = "Projectile", Style = "Arcane", Speed = 62, Radius = 1.6, Range = 90, Count = 3, Spread = 16, Windup = 0.8, Recover = 0.8, Min = 6, Max = 62, Damage = 0.8, Weight = 3 }),
 			attack({ Id = "Sigil", Clip = "MRaise", Shape = "Circle", Aim = "Target", Radius = 9, Windup = 1.15, Recover = 0.9, Min = 0, Max = 60, Damage = 1.5, Weight = 2, Cooldown = 6, Telegraph = true, Style = "Arcane" }),
@@ -259,6 +247,7 @@ EnemyConfig.Enemies = {
 		Defense = 20,
 		Speed = 9,
 		Patrol = 4,
+		Scale = 1.65,
 		Radius = 3.2,
 		Height = 9.6,
 		Detect = 46,
@@ -270,8 +259,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "DeepCrystal", Chance = 0.35 },
 		Equipment = 0.24,
 		Idle = "GIdle",
-		Walk = "GWalk",
-		Run = "GWalk",
 		Attacks = {
 			attack({ Id = "Swipe", Clip = "GSwipe", Shape = "Arc", Reach = 14, Arc = 150, Windup = 0.85, Recover = 0.9, Max = 12, Lunge = 4, Weight = 3 }),
 			attack({ Id = "Pound", Clip = "GSlam", Shape = "Circle", Radius = 13, Forward = 7, Windup = 1.15, Recover = 1.25, Max = 15, Damage = 1.6, Weight = 3, Cooldown = 5, Telegraph = true, Shake = 0.6 }),
@@ -288,6 +275,7 @@ EnemyConfig.Enemies = {
 		Defense = 12,
 		Speed = 16,
 		Patrol = 6,
+		Scale = 1.05,
 		Radius = 2.4,
 		Height = 3.6,
 		Detect = 44,
@@ -299,8 +287,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "DeepCrystal", Chance = 0.2 },
 		Equipment = 0.05,
 		Idle = "CIdle",
-		Walk = "CWalk",
-		Run = "CWalk",
 		Attacks = {
 			attack({ Id = "Stab", Clip = "CStab", Shape = "Arc", Reach = 9, Arc = 90, Windup = 0.5, Recover = 0.7, Max = 8, Lunge = 4, Weight = 3 }),
 			attack({ Id = "Shards", Clip = "CBurst", Shape = "Projectile", Style = "Crystal", Speed = 70, Radius = 1.4, Range = 46, Count = 6, Spread = 100, Windup = 0.85, Recover = 1, Min = 0, Max = 26, Damage = 0.7, Weight = 2, Cooldown = 7 }),
@@ -316,6 +302,7 @@ EnemyConfig.Enemies = {
 		Defense = 10,
 		Speed = 17,
 		Patrol = 6,
+		Scale = 1.06,
 		Radius = 2,
 		Height = 7,
 		Detect = 58,
@@ -328,8 +315,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "SkyFeather", Chance = 0.2 },
 		Equipment = 0.08,
 		Idle = "WIdle",
-		Walk = "WGlide",
-		Run = "WGlide",
 		Attacks = {
 			attack({ Id = "Lance", Clip = "WThrust", Shape = "Line", Length = 17, Width = 5, Windup = 0.6, Recover = 0.75, Max = 15, Lunge = 8, Weight = 3 }),
 			attack({ Id = "Wheel", Clip = "WSpin", Shape = "Circle", Radius = 11, Windup = 0.75, Recover = 0.9, Max = 10, Damage = 1.15, Weight = 2, Cooldown = 5 }),
@@ -347,6 +332,7 @@ EnemyConfig.Enemies = {
 		Defense = 14,
 		Speed = 17,
 		Patrol = 6,
+		Scale = 1.8,
 		Radius = 3.4,
 		Height = 7.6,
 		Detect = 62,
@@ -358,8 +344,6 @@ EnemyConfig.Enemies = {
 		Material = { Id = "VoidEssence", Chance = 0.4 },
 		Equipment = 0.26,
 		Idle = "QIdle",
-		Walk = "QWalk",
-		Run = "QRun",
 		Attacks = {
 			attack({ Id = "Maul", Clip = "QMaul", Shape = "Arc", Reach = 13, Arc = 140, Windup = 0.68, Recover = 0.8, Max = 12, Lunge = 6, Weight = 3 }),
 			attack({ Id = "Crash", Clip = "QPounce", Shape = "Leap", Radius = 13, Windup = 0.9, Travel = 0.5, Recover = 1.1, Min = 14, Max = 46, Damage = 1.6, Weight = 3, Cooldown = 6, Telegraph = true, Shake = 0.6 }),

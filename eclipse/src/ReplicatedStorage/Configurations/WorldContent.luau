@@ -82,7 +82,7 @@ WorldContent.Camps = {
 	camp("AscentWatch", 4, 575, -930, 12, 37, { { "SkySentinel", 4 } }),
 	-- Void Lands
 	camp("TornShades", 770, 64, 76, 18, 40, { { "Nightshade", 4 } }),
-	camp("Southern Wreck", 880, 60, 260, 20, 42, { { "VoidBeast", 1 }, { "Nightshade", 2 } }, 80),
+	camp("SouthernWreck", 880, 60, 260, 20, 42, { { "VoidBeast", 1 }, { "Nightshade", 2 } }, 80),
 	camp("ObeliskPack", 990, 63, -80, 20, 43, { { "VoidBeast", 2 } }, 90),
 	camp("RiftBrood", 1032, 55, 120, 24, 44, { { "VoidBeast", 1 }, { "Nightshade", 4 } }, 80),
 	camp("CityKnights", 786, 57, -214, 18, 45, { { "UnmadeKnight", 2 }, { "VoidSeer", 2 } }, 80),

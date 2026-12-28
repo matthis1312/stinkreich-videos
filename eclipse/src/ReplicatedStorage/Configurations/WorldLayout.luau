@@ -358,6 +358,9 @@ WorldLayout.Waystones = {
 	{ Id = "Undermere", Name = "Undermere", Region = "ForgottenDepths", Position = V3(196, -322, -36) },
 }
 
+-- Where a new character opens their eyes: behind the torii, facing the valley.
+WorldLayout.Start = { Position = V3(0, 118, 899), Facing = V3(0, 0, -1) }
+
 --------------------------------------------------------------------------------
 -- LANDMARKS (discovery banners, map labels, exploration quests)
 --------------------------------------------------------------------------------

@@ -8,7 +8,7 @@
 	Event fields
 	  At       seconds after the move starts when the blow lands
 	  Lead     how long the ground marking is visible before it lands (default 0.9)
-	  Shape    Arc | Circle | Ring | Line | Leap | Projectile | Rain | Beam | Wipe | Summon | Gust
+	  Shape    Arc | Circle | Ring | Line | Leap | Projectile | Rain | Beam | Wipe | Summon
 	  Damage   multiplier on the boss's damage
 
 	Rings can be jumped or dodged through. Everything can be dodged. Attacks without
@@ -50,7 +50,6 @@ BossConfig.Bosses = {
 		Color = rgb(255, 120, 60),
 		Theme = "Aldric",
 		Idle = "BIdle",
-		Walk = "BWalk",
 		Xp = 1500,
 		Gold = 650,
 		Shards = 14,
@@ -147,7 +146,6 @@ BossConfig.Bosses = {
 		Color = rgb(120, 240, 230),
 		Theme = "Cernwyn",
 		Idle = "StIdle",
-		Walk = "StWalk",
 		Xp = 6800,
 		Gold = 1500,
 		Shards = 24,
@@ -225,7 +223,7 @@ BossConfig.Bosses = {
 		Region = "ForgottenDepths",
 		Quote = "\u{201C}Work. Unfinished. Work.\u{201D}",
 		Rig = "Colossus",
-		Scale = 3.1,
+		Scale = 4.4,
 		Radius = 8,
 		Height = 27,
 		Level = 30,
@@ -238,7 +236,6 @@ BossConfig.Bosses = {
 		Color = rgb(255, 140, 60),
 		Theme = "Gorrath",
 		Idle = "GIdle",
-		Walk = "GWalk",
 		Xp = 17500,
 		Gold = 2900,
 		Shards = 36,
@@ -329,7 +326,6 @@ BossConfig.Bosses = {
 		Color = rgb(255, 224, 150),
 		Theme = "Seraphine",
 		Idle = "WIdle",
-		Walk = "WGlide",
 		Xp = 34000,
 		Gold = 4600,
 		Shards = 50,
@@ -418,7 +414,6 @@ BossConfig.Bosses = {
 		Color = rgb(206, 90, 255),
 		Theme = "Nhal",
 		Idle = "NIdle",
-		Walk = "NIdle",
 		Xp = 60000,
 		Gold = 9000,
 		Shards = 80,

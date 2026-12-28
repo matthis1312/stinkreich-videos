@@ -13,6 +13,8 @@ ProgressionConfig.MaxLevel = 60
 ProgressionConfig.AttributePointsPerLevel = 3
 ProgressionConfig.SkillPointsPerLevel = 1
 ProgressionConfig.StartingGold = 60
+ProgressionConfig.StartingWeapon = "RustedArmingSword"
+ProgressionConfig.StartingArmor = "PilgrimWraps"
 ProgressionConfig.FlaskBaseCharges = 3
 ProgressionConfig.FlaskHealFraction = 0.42
 
@@ -23,6 +25,11 @@ function ProgressionConfig.xpToNext(level: number): number
 	end
 	local n = level - 1
 	return math.floor(90 + 55 * n + 7.5 * n ^ 1.9)
+end
+
+-- Price of taking every attribute point back.
+function ProgressionConfig.respecCost(level: number): number
+	return 60 + 24 * level
 end
 
 export type AttributeInfo = {

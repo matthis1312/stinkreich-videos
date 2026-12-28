@@ -55,7 +55,7 @@ local CombatConfig = {}
 
 CombatConfig.ComboResetTime = 0.75 -- after Duration, how long until the combo restarts
 CombatConfig.InputBuffer = 0.28
-CombatConfig.TimingTolerance = 0.12 -- server slack for network jitter
+CombatConfig.TimingTolerance = 0.2 -- server slack for network jitter; never accumulates
 CombatConfig.RangeTolerance = 5 -- studs of slack for latency when validating hits
 CombatConfig.MaxTargetsPerHit = 10
 CombatConfig.LevelDamageStep = 0.02
@@ -102,10 +102,22 @@ CombatConfig.HitStop = {
 
 CombatConfig.Awakening = {
 	Max = 100,
-	PerDamageFraction = 34, -- meter gained for dealing 100% of a same-level enemy's health
+	PerFoe = 9, -- meter gained for dealing the health of one common enemy
+	BossFactor = 0.75,
 	PerHitTaken = 2.5,
 	DecayOutOfCombat = 0.6,
 }
+
+-- Staff projectiles. The client flies them, the server derives how late a hit may arrive.
+CombatConfig.Projectiles = {
+	Bolt = { Speed = 130, Radius = 1.6 },
+	Orb = { Speed = 85, Radius = 3 },
+}
+
+CombatConfig.MultiHitInterval = 0.07
+CombatConfig.EnergyPerHit = 2
+CombatConfig.RegenOutOfCombat = 4 -- health regeneration multiplier once the fight is over
+CombatConfig.StaggerDamage = 1.3 -- staggered enemies take this much more
 
 CombatConfig.Movesets = {
 	Sword = {

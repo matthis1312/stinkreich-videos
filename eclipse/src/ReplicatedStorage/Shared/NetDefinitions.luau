@@ -24,16 +24,14 @@ local ClientToServer: { [string]: ClientRemote } = {
 	SkipCinematic = { Rate = 2, Burst = 4, Args = {} },
 
 	-- Combat
+	-- A swing is announced when it starts and claims its hits when the blade connects. The
+	-- server checks that the claim matches the swing's timing, reach and arc.
 	Attack = {
 		Rate = 9,
 		Burst = 12,
-		Args = {
-			V.oneOf({ "Light", "Heavy", "Air", "Plunge", "Dash" }),
-			V.integer(1, 8),
-			V.number(-10, 10),
-			V.array(V.id, 14),
-		},
+		Args = { V.oneOf({ "Light", "Heavy", "Air", "Plunge", "Dash" }), V.integer(1, 8), V.number(-10, 10) },
 	},
+	AttackHit = { Rate = 9, Burst = 14, Args = { V.array(V.id, 14), V.number(-10, 10) } },
 	Dodge = { Rate = 3, Burst = 4, Args = { V.direction, V.oneOf({ "Dodge", "Dash" }) } },
 	Block = { Rate = 8, Burst = 10, Args = { V.boolean } },
 	CastAbility = { Rate = 5, Burst = 8, Args = { V.id, V.position, V.direction, V.optional(V.id) } },
@@ -54,6 +52,8 @@ local ClientToServer: { [string]: ClientRemote } = {
 			V.integer(1, 50),
 		},
 	},
+	Respec = { Rate = 0.5, Burst = 2, Args = {} },
+	SeenItems = { Rate = 1, Burst = 4, Args = {} },
 	UpgradeAbility = { Rate = 4, Burst = 8, Args = { V.id } },
 	SetHotbar = { Rate = 6, Burst = 12, Args = { V.integer(1, 4), V.optional(V.id) } },
 	SelectForm = { Rate = 2, Burst = 4, Args = { V.id } },
@@ -79,6 +79,9 @@ local ServerToClient = {
 	"Patch", -- { { path, value }, ... } incremental profile updates
 	"Stats", -- derived stats
 	"PlayerAction", -- another player's attack / dodge / block
+	"Hurt", -- this player was hit, blocked, parried or dodged perfectly
+	"Hazard", -- a telegraphed area, projectile, ring or beam
+	"HazardEnd", -- a projectile hit something or a hazard was cancelled
 	"AbilityCast", -- confirmed ability cast to visualise
 	"AbilityRejected", -- the caster predicted something the server refused
 	"EnemyAction", -- enemy attack, stagger, death
