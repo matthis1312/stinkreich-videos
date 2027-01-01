@@ -36,7 +36,6 @@ local Texts: { [string]: { string } } = {
 	NeedColor = { "You need %s", "Du brauchst %s" },
 	EmptyPot = { "%s is empty. Fill up at the spring!", "%s ist leer. Hol dir Nachschub an der Quelle!" },
 	TooFar = { "Too far away", "Zu weit weg" },
-	GreyVillager = { "needs colour first", "braucht erst Farbe" },
 	HintPaint = { "Click to paint", "Klicke zum Malen" },
 	HintPaintTouch = { "Tap the brush to paint", "Tippe auf den Pinsel zum Malen" },
 	HintPaintPad = { "Press RT to paint", "Drücke RT zum Malen" },

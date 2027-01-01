@@ -15,7 +15,7 @@ local Layout = {}
 -- Average advance widths relative to the text size for the font families we use.
 local FAMILY_WIDTH = {
 	Bodoni = 0.46, Garamond = 0.42, AccanthisADFStd = 0.45, JosefinSans = 0.49, TitilliumWeb = 0.46, Jura = 0.52,
-	Montserrat = 0.57, GothamSSm = 0.57, BuilderSans = 0.48, SourceSansPro = 0.45, Nunito = 0.5, Merriweather = 0.54,
+	Montserrat = 0.57, GothamSSm = 0.57, BuilderSans = 0.48, SourceSansPro = 0.45, Nunito = 0.44, FredokaOne = 0.49, Merriweather = 0.54,
 	GrenzeGotisch = 0.42, Guru = 0.42, Fondamento = 0.45, RomanAntique = 0.42,
 }
 local NARROW = "[ilIj%.,:;'|!%(%)%[%]f t1r]"

@@ -132,5 +132,11 @@ return function()
 		pen.Shadow = false
 		pen:arc("Main", CFrame.new(0, 0, index * 0.6), 520 - index * 21, 21.4, 5, 30, nil, 0, math.pi)
 	end
+	-- The horizon is there from the first moment and never leaves
+	for _, model in stage:folder("Environment"):GetChildren() do
+		if model.Name ~= "Ripple" and model:IsA("Model") then
+			model.ModelStreamingMode = roblox.Enum.ModelStreamingMode.Persistent
+		end
+	end
 	return stage
 end

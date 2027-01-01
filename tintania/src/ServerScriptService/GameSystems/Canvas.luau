@@ -7,6 +7,7 @@
 
 	Attributes:  Hue    the colour it wants to have
 	             Red, Yellow, Blue   splashes still missing
+	             Total  splashes it wanted in the beginning
 	             Done   it has its colour
 ]]
 local CollectionService = game:GetService("CollectionService")
@@ -41,6 +42,7 @@ local function write(object: any)
 		model:SetAttribute(base, object.Left[base])
 	end
 	model:SetAttribute("Hue", object.Hue)
+	model:SetAttribute("Total", object.Total)
 	model:SetAttribute("Done", object.Done)
 end
 

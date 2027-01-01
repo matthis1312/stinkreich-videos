@@ -15,7 +15,9 @@ local Signals = require("./Signals")
 
 local Instances = {}
 
-local api = serde.decode("json", fs.readFile("tests/emulator/api.json"))
+-- Also used by the tests of Tintania, which run from the folder next door
+local API = "tests/emulator/api.json"
+local api = serde.decode("json", fs.readFile(if fs.isFile(API) then API else "../eclipse/" .. API))
 local reflection = roblox.getReflectionDatabase()
 
 local creatable = {}

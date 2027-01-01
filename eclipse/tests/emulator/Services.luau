@@ -525,6 +525,11 @@ define("StarterGui", {
 		return nil
 	end,
 })
+define("ReplicatedFirst", {
+	RemoveDefaultLoadingScreen = function(self)
+		contextOf(self).loadingScreen = false
+	end,
+})
 define("HapticService", {
 	IsVibrationSupported = function()
 		return false

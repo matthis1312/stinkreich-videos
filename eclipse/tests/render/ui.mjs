@@ -19,14 +19,16 @@ const three = process.env.THREE_DIR
 
 // Height of a line relative to the em, which is what the engine's TextSize counts.
 // "Guru" is the file behind the engine's Garamond; EB Garamond stands in for it here.
-const LINE = { Guru: 1.25, SourceSansPro: 1.257 }
+const LINE = { Guru: 1.25, SourceSansPro: 1.257, FredokaOne: 1.21, Nunito: 1.36 }
 const FILES = {
   Guru: 'eb-garamond/files/eb-garamond-latin-',
   SourceSansPro: 'source-sans-pro/files/source-sans-pro-latin-',
+  FredokaOne: 'fredoka-one/files/fredoka-one-latin-',
+  Nunito: 'nunito/files/nunito-latin-',
 }
 let faces = ''
 for (const [family, prefix] of Object.entries(FILES)) {
-  for (const weight of [400, 500, 600, 700]) {
+  for (const weight of [400, 500, 600, 700, 800]) {
     for (const style of ['normal', 'italic']) {
       const file = path.join(fonts, '@fontsource', `${prefix}${weight}-${style}.woff2`)
       if (fs.existsSync(file)) {

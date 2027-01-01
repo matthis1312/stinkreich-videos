@@ -43,8 +43,43 @@ local realClock = os.clock
 --------------------------------------------------------------------------------
 local SCRIPT_CLASSES = { ModuleScript = true, Script = true, LocalScript = true }
 
+-- References between instances of the place file (PrimaryPart, Part0, CurrentCamera ...) can
+-- only be set once both ends exist. Lune hands out a new handle every time, so the partner
+-- is found by comparing handles: first inside the holder, then around it.
+local sources, references = {}, {}
+
+local function partner(node, target)
+	if sources[node] == target then
+		return node
+	end
+	for _, child in node.__children do
+		local found = partner(child, target)
+		if found then
+			return found
+		end
+	end
+	return nil
+end
+
+local function connectReferences()
+	for _, entry in references do
+		local copy, prop, target = entry[1], entry[2], entry[3]
+		local node = copy
+		while node do
+			local found = partner(node, target)
+			if found then
+				copy.__p[prop] = found
+				break
+			end
+			node = rawget(node, "__parent")
+		end
+	end
+	sources, references = {}, {}
+end
+
 local function convert(source, parent, dm)
 	local copy = Instances.construct(source.ClassName)
+	sources[copy] = source
 	copy.__dm = dm
 	copy.__p.Name = source.Name
 	local class = copy.__c
@@ -68,7 +103,9 @@ local function convert(source, parent, dm)
 			local ok, value = pcall(function()
 				return source[prop]
 			end)
-			if ok and value ~= nil and typeof(value) ~= "Instance" and class.check[prop](value) then
+			if ok and typeof(value) == "Instance" then
+				table.insert(references, { copy, prop, value })
+			elseif ok and value ~= nil and class.check[prop](value) then
 				copy.__p[prop] = value
 			end
 		end
@@ -381,6 +418,7 @@ function Emulator.new(placePath, options)
 			convert(service, dm, dm)
 		end
 	end
+	connectReferences()
 	dm.__loaded = true
 	local workspace = dm:GetService("Workspace")
 	if not workspace:FindFirstChildOfClass("Terrain") then
@@ -515,7 +553,18 @@ function Emulator:loadCharacter(player)
 			descendant.__ownedBy = player
 		end
 	end
-	character:PivotTo(CFrame.new(0, 100, 0))
+	-- Games that spawn players by themselves put them where they want; otherwise the engine
+	-- uses a SpawnLocation
+	local at = CFrame.new(0, 100, 0)
+	if self.dm:GetService("Players").CharacterAutoLoads then
+		for _, item in self.dm:GetService("Workspace"):GetDescendants() do
+			if item:IsA("SpawnLocation") and item.Enabled then
+				at = item.CFrame * CFrame.new(0, item.Size.Y / 2 + 3, 0)
+				break
+			end
+		end
+	end
+	character:PivotTo(at)
 	-- StarterGui contents are cloned on spawn, just like the engine does.
 	local playerGui = player:FindFirstChildOfClass("PlayerGui")
 	for _, child in self.dm:GetService("StarterGui"):GetChildren() do
@@ -620,6 +669,11 @@ function Emulator:addClient(options)
 
 	Scheduler.context = self.server
 	Instances.fire(players, "PlayerAdded", serverPlayer)
+	if players.CharacterAutoLoads then
+		Scheduler.spawn(function()
+			self:loadCharacter(serverPlayer)
+		end)
+	end
 
 	Scheduler.context = context
 	context.headless = options.headless == true
