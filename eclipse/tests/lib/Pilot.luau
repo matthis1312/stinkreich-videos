@@ -92,6 +92,29 @@ function Pilot:stick(x, z)
 	self.client.context.input.move = Vector3.new(x, 0, z)
 end
 
+-- Waits for a prompt with this action and holds its key until it triggers.
+function Pilot:use(action, key)
+	self:run(3, function()
+		local prompt = self.c.Interaction.Current
+		return prompt ~= nil and (not action or prompt.ActionText == action)
+	end)
+	local prompt = self.c.Interaction.Current
+	if not prompt or (action and prompt.ActionText ~= action) then
+		return false, prompt and prompt.ActionText
+	end
+	self:tap(key or K.E, prompt.HoldDuration + 0.1)
+	return true
+end
+
+-- Stands in front of something, facing it.
+function Pilot:standAt(position, distance, from)
+	local away = (from or Vector3.new(0, 0, 1)) * Vector3.new(1, 0, 1)
+	local spot = position + away.Unit * (distance or 5)
+	self.actor:teleport(Vector3.new(spot.X, position.Y + 3, spot.Z), -away.Unit)
+	self:run(0.6)
+	self:look(-away.Unit)
+end
+
 -- Runs towards a point with the forward key. Returns the remaining flat distance.
 function Pilot:walkTo(goal, seconds, near)
 	local deadline = Emulator.Scheduler.now + seconds

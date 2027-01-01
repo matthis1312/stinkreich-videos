@@ -974,11 +974,9 @@ define("TextBox", {
 define("LayerCollector", { GetLayoutNodeTree = function() end })
 define("ProximityPrompt", {
 	InputHoldBegin = function(self)
-		self.__holding = true
 		Scheduler.context.emulator:promptHold(self, true)
 	end,
 	InputHoldEnd = function(self)
-		self.__holding = false
 		Scheduler.context.emulator:promptHold(self, false)
 	end,
 })

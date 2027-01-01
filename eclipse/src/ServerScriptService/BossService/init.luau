@@ -575,7 +575,8 @@ local function stepFight(fight: any, dt: number, now: number)
 		return
 	end
 	local offset = flat(root.Position - boss.Position)
-	local gap = offset.Magnitude - boss.Radius
+	-- Never negative: standing inside a giant is no place to hide from it
+	local gap = math.max(offset.Magnitude - boss.Radius, 0)
 	if now >= fight.NextMove then
 		local id = chooseMove(fight, gap)
 		if id then

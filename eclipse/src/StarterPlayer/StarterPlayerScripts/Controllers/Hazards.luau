@@ -35,6 +35,7 @@ local STYLES: { [string]: any } = {
 	Rock = { Color = rgb(206, 186, 170), Burst = "Puff", Cue = "HeavyLand", Rock = true },
 	Feather = { Color = rgb(255, 232, 176), Burst = "Sparks", Cue = "Feather", Shard = true },
 	Star = { Color = rgb(150, 224, 255), Burst = "Arcane", Cue = "StarImpact" },
+	Crystal = { Color = rgb(110, 226, 255), Burst = "Sparks", Cue = "CrystalShatter", Shard = true },
 	Light = { Color = rgb(255, 226, 150), Burst = "Arcane", Cue = "ArcaneBurst" },
 }
 

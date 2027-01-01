@@ -19,6 +19,7 @@ local Layout = require("./Layout")
 require("./Methods")
 local Services = require("./Services")
 local Replication = require("./Replication")
+local Prompts = require("./Prompts")
 
 local Enum = roblox.Enum :: any
 local CFrame, Vector3, Vector2 = roblox.CFrame, roblox.Vector3, roblox.Vector2
@@ -965,6 +966,10 @@ function Emulator:step()
 		if Scheduler.frame % 30 == 0 then
 			Replication.stream(client)
 		end
+		if Scheduler.frame % 4 == 0 then
+			Prompts.step(client)
+			Scheduler.flush()
+		end
 		-- Character scripts replicated with a fresh character
 		local character = client.player.Character
 		if character and client.scriptedCharacter ~= character and not context.headless then
@@ -1082,6 +1087,9 @@ function Emulator:press(client, key, processed)
 	local object = inputObject(kind, if isMouse then nil else key, Enum.UserInputState.Begin, Vector3.new(context.input.mouse.X, context.input.mouse.Y, 0))
 	local sunk = dispatchAction(context, object, Enum.UserInputState.Begin)
 	Instances.fire(client.dm:GetService("UserInputService"), "InputBegan", object, processed or sunk or false)
+	if not isMouse then
+		Prompts.key(client, key, true)
+	end
 	Scheduler.flush()
 	Scheduler.context = self.server
 end
@@ -1099,6 +1107,9 @@ function Emulator:release(client, key)
 	local object = inputObject(kind, if isMouse then nil else key, Enum.UserInputState.End, Vector3.new(context.input.mouse.X, context.input.mouse.Y, 0))
 	dispatchAction(context, object, Enum.UserInputState.End)
 	Instances.fire(client.dm:GetService("UserInputService"), "InputEnded", object, false)
+	if not isMouse then
+		Prompts.key(client, key, false)
+	end
 	Scheduler.flush()
 	Scheduler.context = self.server
 end
@@ -1221,22 +1232,13 @@ function Emulator:click(client, button)
 	Scheduler.context = self.server
 end
 
+-- A prompt the game draws itself is being touched (ProximityPrompt:InputHoldBegin/End).
 function Emulator:promptHold(prompt, holding)
-	local dm = rawget(prompt, "__dm")
-	local context = dm.__context
-	local source = rawget(prompt, "__fromServer")
+	local client = rawget(prompt, "__dm").__context.client
 	if holding then
-		Scheduler.delay(math.max(prompt.HoldDuration, 0.02), function()
-			if rawget(prompt, "__holding") then
-				Instances.fire(prompt, "Triggered", context.localPlayer)
-				Instances.fire(dm:GetService("ProximityPromptService"), "PromptTriggered", prompt, context.localPlayer)
-				if source then
-					Scheduler.delay(Replication.latency, function()
-						Instances.signal(source, "Triggered"):fire(context.client.serverPlayer)
-					end)
-				end
-			end
-		end)
+		Prompts.start(client, prompt)
+	else
+		Prompts.stop(client, prompt)
 	end
 end
 

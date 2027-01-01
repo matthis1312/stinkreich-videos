@@ -43,6 +43,9 @@ function Gaits.advance(state: any, dt: number, info: any, scale: number)
 		state.Phase = (state.Phase + dt * state.Speed / scale / (3.4 + min(state.Speed / scale, 30) * 0.4)) % 1
 		return
 	end
+	if not info.Stride then
+		return -- floating bodies and rooted ones have no steps to count
+	end
 	local speed = state.Speed / scale
 	local stride = lerp(info.Stride * 0.5, info.Stride, math.clamp(speed / (info.Stride * 2), 0, 1))
 	state.Phase = (state.Phase + dt * speed / stride) % 1

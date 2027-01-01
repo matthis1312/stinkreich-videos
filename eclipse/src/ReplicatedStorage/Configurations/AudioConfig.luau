@@ -233,6 +233,7 @@ AudioConfig.Cues = {
 	AstralPulse = cue({ { "arcane_burst", 0.56, 0.75, 0.8 }, { "star_impact", 0.3, 0.9, 1 } }),
 	SkyOpens = cue({ { "rise", 0.7, 0.7, 0.7 }, { "chime", 0.5, 0.5, 0.5 }, { "chime", 0.4, 0.75, 0.75, 0.25 } }, { Range = 260, Loud = true }),
 	CometImpact = cue({ { "meteor", 0.9, 0.95, 1 }, { "star_impact", 0.5, 0.6, 0.6 } }, { Range = 260, Loud = true }),
+	CrystalShatter = cue({ { "shatter", 0.34, 1.3, 1.5 }, { "chime", 0.2, 1.5, 1.7 } }),
 	StarImpact = cue({ { "star_impact", 0.46, 0.9, 1.15 } }),
 	Bloom = cue({ { "chime", 0.34, 0.9, 1.1 }, { "barrier", 0.26, 1.4, 1.5 } }),
 	AwakenRise = cue({ { "charge", 0.8, 0.6, 0.6 }, { "rise", 0.6, 0.8, 0.8 } }, { Range = 220, Loud = true }),

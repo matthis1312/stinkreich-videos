@@ -79,6 +79,14 @@ return function(root: Frame, trove: any, Client: any)
 			bar:SetColor(C.Gold, Color3.fromRGB(255, 244, 214))
 		end
 	end))
+	-- The empty bar makes way for the victory
+	trove:Add(Client.Bosses.Defeated:Connect(function(which: any)
+		task.delay(1.4, function()
+			if boss == which then
+				show(nil)
+			end
+		end)
+	end))
 	show(Client.Bosses.Current)
 
 	return {

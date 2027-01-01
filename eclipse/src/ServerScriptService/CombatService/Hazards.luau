@@ -281,8 +281,15 @@ function Hazards.projectile(source: any, spec: any)
 			for _, player in candidates(source) do
 				local root = rootOf(player)
 				if root and Shapes.segment(previous, position, root.Position) <= spec.Radius + PLAYER_RADIUS + 0.4 then
+					if spec.Volley and spec.Volley[player] then
+						finish(true)
+						return true
+					end
 					local result = blow(source, spec, player, previous, { Parryable = true })
 					if result and result ~= "Dodged" then
+						if spec.Volley then
+							spec.Volley[player] = true
+						end
 						finish(true)
 						return true
 					end

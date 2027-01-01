@@ -202,7 +202,7 @@ local function tryRegion()
 		card(request.Region)
 		return
 	end
-	local calm = not Client.State.attribute("InCombat") and Client.Movement.Mode == "Ground" and Client.Movement.isGrounded()
+	local calm = not Client.Bosses.Current and not Client.State.attribute("InCombat") and Client.Movement.Mode == "Ground" and Client.Movement.isGrounded()
 	if calm and age > 0.6 and not scene and not Client.Input.Locked then
 		waiting = nil
 		regionScene(request.Region)

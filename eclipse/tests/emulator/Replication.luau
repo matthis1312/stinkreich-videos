@@ -126,6 +126,10 @@ local function build(client, data, parent)
 	copy.__dm = client.dm
 	copy.__fromServer = data.source
 	client.map[data.source] = copy
+	if data.class == "ProximityPrompt" then
+		client.prompts = client.prompts or {}
+		client.prompts[copy] = true
+	end
 	for prop, value in data.props do
 		if isInstance(value) then
 			local mapped = client.map[value]

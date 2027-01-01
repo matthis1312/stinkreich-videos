@@ -115,6 +115,7 @@ local function fireProjectiles(enemy: any, attack: any, aim: Vector3)
 	local direction = aim - from
 	direction = if direction.Magnitude > 0.5 then direction.Unit else Motion.forward(enemy)
 	local count = attack.Count or 1
+	local volley = {} -- shared by all of them: one volley wounds a player once
 	for index = 1, count do
 		local angle = if count > 1 then ((index - 1) / (count - 1) - 0.5) * attack.Spread else 0
 		local turned = CFrame.Angles(0, math.rad(angle), 0):VectorToWorldSpace(direction)
@@ -128,6 +129,7 @@ local function fireProjectiles(enemy: any, attack: any, aim: Vector3)
 			Homing = attack.Homing,
 			Target = enemy.Target,
 			Damage = attack.Damage,
+			Volley = volley,
 			Arcing = attack.Arcing,
 			TargetPosition = if attack.Arcing then aim - Vector3.new(0, 3, 0) else nil,
 		})
@@ -351,7 +353,8 @@ local function chase(enemy: any, dt: number, tokens: any)
 		enemy.Leashed = 0
 	end
 	local direction = if distance > 0.1 then flatOffset / distance else Motion.forward(enemy)
-	local gap = distance - enemy.Radius
+	-- Never negative: standing inside a body is no place to hide from it
+	local gap = math.max(distance - enemy.Radius, 0)
 
 	-- My turn?
 	local ranged = config.Keep ~= nil
@@ -403,6 +406,8 @@ local function chase(enemy: any, dt: number, tokens: any)
 		local ring = if free then enemy.Radius + 3.4 else (config.Circle or 11) + enemy.Radius
 		if distance > ring + 3 then
 			wanted = direction
+		elseif distance < enemy.Radius * 0.8 then
+			wanted = if distance > 0.1 then -direction else Motion.forward(enemy)
 		elseif distance < ring - 2.5 and not free then
 			wanted = -direction
 			speed *= 0.6
