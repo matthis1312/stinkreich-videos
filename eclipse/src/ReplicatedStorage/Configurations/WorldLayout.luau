@@ -456,6 +456,17 @@ WorldLayout.Plans = {
 --------------------------------------------------------------------------------
 -- BOSS ARENAS
 --------------------------------------------------------------------------------
+-- Rocks overgrown with vines: climb them for the view and what lies on top. Yaw 0 puts the
+-- vines on the north side. WorldContent.Chests holds the chest of each.
+WorldLayout.Lookouts = {
+	{ Id = "LedgeRock", Region = "FallenKingdom", X = 242, Z = 370, Height = 30, Yaw = 90, Rock = "Rock", Leaf = "LeafSakura", Glow = "LeafGlow" },
+	{ Id = "MoorRock", Region = "FallenKingdom", X = -278, Z = 218, Height = 26, Yaw = 200, Rock = "Rock", Leaf = "LeafSakura", Glow = "LeafGlow" },
+	{ Id = "MoonPathRock", Region = "CelestialForest", X = -746, Z = 118, Height = 36, Yaw = 180, Rock = "RockMoss", Leaf = "LeafTeal", Glow = "LeafGlow" },
+	{ Id = "StarRock", Region = "CelestialForest", X = -1070, Z = -198, Height = 32, Yaw = 270, Rock = "RockMoss", Leaf = "LeafViolet", Glow = "LeafGlowViolet" },
+	{ Id = "RiftRock", Region = "VoidLands", X = 926, Z = 70, Height = 38, Yaw = 270, Rock = "VoidTrim", Leaf = "LeafViolet", Glow = "VoidGlowPink" },
+	{ Id = "MirrorRock", Region = "ForgottenDepths", X = 384, Z = 8, Height = 30, Yaw = 180, Rock = "DeepStone", Leaf = "LeafTeal", Glow = "LeafGlow", Cavern = true },
+}
+
 WorldLayout.Arenas = {
 	Aldric = { Center = V3(0, 76, -34), Radius = 50, Gate = V3(0, 76, 18), GateWidth = 24, GateHeight = 22, ExitFacing = V3(0, 0, 1) },
 	Cernwyn = { Center = V3(-1010, 58, -378), Radius = 66, Gate = V3(-1010, 58, -306), GateWidth = 26, GateHeight = 22, ExitFacing = V3(0, 0, 1) },

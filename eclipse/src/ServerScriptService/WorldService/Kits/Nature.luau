@@ -251,6 +251,63 @@ function Nature.root(parent, start, finish, arch, radius, style)
 	end
 end
 
+-- A wall of vines that can be climbed. `foot` is its lowest middle point, `outward`
+-- points away from the wall. The client reads the tag "Climbable" (Controllers/Movement).
+function Nature.vines(parent, foot, outward, height, width, rng, leaf, glow)
+	local frame = CFrame.lookAt(foot, foot + outward)
+	local wall = PartKit.block(parent, frame * CF(0, height / 2, 0), V3(width, height, 1), PartKit.with(leaf, { Collide = true }))
+	wall.Name = "Vines"
+	wall:AddTag("Climbable")
+	local loose = PartKit.with(leaf, { Collide = false })
+	for index = 0, math.ceil(height / 3) - 1 do
+		local y = math.min(index * 3 + rng:NextNumber(0.6, 2.2), height - 0.8)
+		local side = if index % 2 == 0 then 1 else -1
+		PartKit.block(parent, frame * CF(side * width * rng:NextNumber(0.24, 0.5), y, -0.35) * A(0, 0, rng:NextNumber(-0.5, 0.5)), V3(width * 0.5, rng:NextNumber(1.6, 3), 1.1), PartKit.vary(loose, rng, 0.16))
+	end
+	for _, side in { -0.34, 0.06, 0.38 } do
+		local x = side * width
+		PartKit.rod(parent, (frame * CF(x, -1, -0.7)).Position, (frame * CF(x + rng:NextNumber(-0.7, 0.7), height + 0.4, -0.7)).Position, 0.2, PartKit.with(P.Bark, { Collide = false }))
+	end
+	-- Blossoms show from afar that this wall leads somewhere
+	for index = 1, math.max(4, math.floor(height / 4)) do
+		PartKit.ball(parent, (frame * CF(rng:NextNumber(-0.46, 0.46) * width, index / math.max(4, math.floor(height / 4)) * height - 1, -0.95)).Position, rng:NextNumber(0.24, 0.42), glow)
+	end
+	return wall
+end
+
+-- Free-standing rock with vines on one side and room to stand on top.
+function Nature.lookout(parent, definition, ground)
+	local rng = Random.new(#definition.Id * 131 + definition.Height)
+	local model = PartKit.model(parent, definition.Id)
+	local rock, radius, height = P[definition.Rock], 9, definition.Height
+	local base = V3(definition.X, ground, definition.Z)
+	local turn = CF(base) * A(0, rad(definition.Yaw), 0)
+	PartKit.block(model, turn * CF(0, height / 2 - 4, 0.6), V3(radius * 1.5, height + 8, radius * 1.72), rock)
+	PartKit.cylinder(model, turn * CF(0, height - 1, 0.6), radius * 0.86, 2, PartKit.vary(rock, rng, 0.1))
+	-- Broken columns on three sides, tall ones first; the side of the vines stays flat
+	for index = 0, 10 do
+		local angle = rad(-24 + index * 22.8)
+		local size = rng:NextNumber(6, 9.5)
+		local tall = height * (if index % 2 == 0 then rng:NextNumber(0.74, 1.02) else rng:NextNumber(0.3, 0.66))
+		local out = turn * CF(math.cos(angle) * radius * (if index % 2 == 0 then 0.72 else 0.98), tall / 2 - 3, math.sin(angle) * radius * (if index % 2 == 0 then 0.72 else 0.98) + 2.2)
+		local lean = out * A(rng:NextNumber(-0.06, 0.06), -angle + rng:NextNumber(-0.5, 0.5), rng:NextNumber(0.02, 0.1))
+		local tone = PartKit.vary(rock, rng, 0.14)
+		PartKit.block(model, lean, V3(size * 0.8, tall + 6, size), tone)
+		PartKit.wedge(model, lean * CF(0, tall / 2 + 3 + size * 0.2, 0), V3(size * 0.8, size * 0.4, size), tone)
+	end
+	for index = 1, 5 do
+		local angle = rad(index * 72 + 20)
+		Nature.rock(model, (turn * CF(math.cos(angle) * radius * 1.5, 0, math.sin(angle) * radius * 1.4 + 3)).Position, rng:NextNumber(3, 6), rng, rock)
+		-- Growth hanging over the rim
+		PartKit.ellipsoid(model, turn * CF(math.cos(angle) * radius * 0.8, height + 0.1, math.max(math.sin(angle) * radius * 0.8, -4) + 1), V3(rng:NextNumber(4, 7), 1.6, rng:NextNumber(4, 6)), PartKit.vary(P[definition.Leaf], rng, 0.14))
+	end
+	local face = turn * CF(0, -1, -radius * 0.92 - 0.45)
+	Nature.vines(model, face.Position, turn.LookVector, height + 1.2, 7, rng, P[definition.Leaf], P[definition.Glow])
+	local lamp = PartKit.ball(model, (turn * CF(5.6, height + 1, 5.6)).Position, 0.9, P[definition.Glow])
+	PartKit.light(lamp, P[definition.Glow].Color, 1.6, 26, false)
+	return model
+end
+
 function Nature.stump(parent, position, rng)
 	PartKit.cylinder(parent, CF(position + V3(0, 1, 0)), rng:NextNumber(1, 1.8), rng:NextNumber(2, 3.2), P.Bark)
 end

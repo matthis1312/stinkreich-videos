@@ -56,6 +56,11 @@ return function(root: Frame, trove: any, Client: any, info: any)
 			Interface.open(id)
 		end, { Height = bar - 10, Pad = if compact then 11 else 20, Gap = if compact then 2 else 6, TextSize = if compact then 18 else 22 })
 		tabs:Select(info.Page)
+		for id, path in { Character = "AttributePoints", Skills = "SkillPoints" } do
+			trove:Add(State.watch(path, function(points: any)
+				tabs:Badge(id, points or 0)
+			end))
+		end
 		-- Little room: only the open tab is written out
 		if UI.Canvas.X < 1500 then
 			for id, tab in tabs.Buttons do

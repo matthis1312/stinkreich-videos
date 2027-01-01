@@ -401,30 +401,10 @@ local function jumpPressed()
 	end
 end
 
---[[
-	Ledges: jumping at a wall whose top is within reach pulls the body up onto it. Vines and
-	other parts tagged "Climbable" can be climbed all the way.
-]]
-local function tryGrab(root: BasePart, now: number): boolean
-	if now < climbReady or moveDirection.Magnitude < 0.3 or driving or root.AssemblyLinearVelocity.Y > 34 then
-		return false
-	end
-	local ahead = moveDirection.Unit
-	local wall = cast(root.Position + V3(0, 0.6, 0), ahead * 2.6)
-	if not wall or math.abs(wall.Normal.Y) > 0.35 or wall.Normal:Dot(ahead) > -0.5 then
-		return false
-	end
-	if wall.Instance:HasTag("Climbable") then
-		climbing = { Part = wall.Instance, Normal = V3(wall.Normal.X, 0, wall.Normal.Z).Unit }
-		Movement.setMode("Climb")
-		return true
-	end
-	if Movement.Mode ~= "Air" then
-		return false
-	end
-	-- Is there a top edge between knee and arm's reach, with room to stand?
-	local inward = -V3(wall.Normal.X, 0, wall.Normal.Z).Unit
-	local above = wall.Position + inward * 0.9
+-- Pulls the body onto the edge above `point`, if there is one within reach with room to stand.
+local function mantle(root: BasePart, inward: Vector3, point: Vector3, now: number): boolean
+	local above = point + inward * 0.9
+	-- From knee height to arm's reach
 	local probe = V3(above.X, root.Position.Y + 4.6, above.Z)
 	local top = cast(probe, V3(0, -6.4, 0))
 	if not top or top.Normal.Y < 0.7 or cast(top.Position + V3(0, 0.3, 0), V3(0, 4.8, 0)) then
@@ -447,6 +427,30 @@ local function tryGrab(root: BasePart, now: number): boolean
 	return true
 end
 
+--[[
+	Ledges: jumping at a wall whose top is within reach pulls the body up onto it. Vines and
+	other parts tagged "Climbable" can be climbed all the way.
+]]
+local function tryGrab(root: BasePart, now: number): boolean
+	if now < climbReady or moveDirection.Magnitude < 0.3 or driving or root.AssemblyLinearVelocity.Y > 34 then
+		return false
+	end
+	local ahead = moveDirection.Unit
+	local wall = cast(root.Position + V3(0, 0.6, 0), ahead * 2.6)
+	if not wall or math.abs(wall.Normal.Y) > 0.35 or wall.Normal:Dot(ahead) > -0.5 then
+		return false
+	end
+	if wall.Instance:HasTag("Climbable") then
+		climbing = { Part = wall.Instance, Normal = V3(wall.Normal.X, 0, wall.Normal.Z).Unit }
+		Movement.setMode("Climb")
+		return true
+	end
+	if Movement.Mode ~= "Air" then
+		return false
+	end
+	return mantle(root, -V3(wall.Normal.X, 0, wall.Normal.Z).Unit, wall.Position, now)
+end
+
 local function climb(root: BasePart, dt: number)
 	local input = Client.Input.move()
 	local normal = climbing.Normal
@@ -455,6 +459,9 @@ local function climb(root: BasePart, dt: number)
 		-- Over the top: a last pull onto whatever is there
 		climbReady = os.clock() + 0.35
 		Movement.setMode("Air")
+		if input.Y < 0 and mantle(root, -normal, root.Position - normal * 1.5, os.clock()) then
+			return
+		end
 		root.AssemblyLinearVelocity = -normal * 16 + V3(0, if input.Y < 0 then 44 else 0, 0)
 		return
 	end
@@ -483,7 +490,8 @@ local function updateMode(root: BasePart, humanoid: Humanoid, dt: number)
 	local state = humanoid:GetState()
 	local swimming = state == Enum.HumanoidStateType.Swimming
 	local airborne = humanoid.FloorMaterial == Enum.Material.Air and not swimming
-	if Movement.Mode == "Climb" then
+	-- A blow, a dodge or a journey can tear the body off the wall
+	if Movement.Mode == "Climb" and climbing then
 		return
 	end
 	if swimming then
@@ -505,7 +513,8 @@ local function updateMode(root: BasePart, humanoid: Humanoid, dt: number)
 		fallSpeed = 0
 		Movement.setMode("Ground")
 	end
-	if Movement.Mode == "Air" or (Movement.Mode == "Ground" and Client.Input.isHeld("Jump")) then
+	-- On the ground only vines are taken hold of, by simply walking into them
+	if Movement.Mode == "Air" or Movement.Mode == "Ground" then
 		tryGrab(root, os.clock())
 	end
 end

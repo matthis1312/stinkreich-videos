@@ -146,6 +146,13 @@ WorldContent.Chests = {
 	{ "Foundry", "Iron", V3(-34, -310, -222), 40 },
 	{ "VaultA", "Eclipse", V3(-112, -303, -342), 180 },
 	{ "VaultB", "Royal", V3(-96, -303, -340), 200 },
+	-- On top of the lookout rocks (WorldLayout.Lookouts)
+	{ "LedgeRock", "Iron", V3(245, 82.9, 370), 90 },
+	{ "MoorRock", "Iron", V3(-279, 54.9, 215), 200 },
+	{ "MoonPathRock", "Iron", V3(-746, 91.9, 115), 180 },
+	{ "StarRock", "Royal", V3(-1073, 66.1, -198), 270 },
+	{ "RiftRock", "Royal", V3(923, 78, 70), 270 },
+	{ "MirrorRock", "Royal", V3(384, -298.7, 5), 180 },
 } :: { { any } }
 
 --------------------------------------------------------------------------------

@@ -13,6 +13,8 @@ local Workspace = game:GetService("Workspace")
 
 local PartKit = require(ReplicatedStorage.Modules.PartKit)
 local TerrainField = require(ReplicatedStorage.Shared.TerrainField)
+local WorldLayout = require(ReplicatedStorage.Configurations.WorldLayout)
+local Nature = require(script.Parent.Kits.Nature)
 local TerrainBuilder = require(script.Parent.TerrainBuilder)
 local Log = require(ReplicatedStorage.Modules.Log).scope("World")
 
@@ -76,6 +78,12 @@ function WorldBuilder.build(options)
 			local folder = PartKit.folder(nil, name)
 			local before = PartKit.Created
 			require(module).build(folder, ctx)
+			for _, lookout in WorldLayout.Lookouts do
+				if lookout.Region == name then
+					local ground = if lookout.Cavern then TerrainField.cavern(lookout.X, lookout.Z) else TerrainField.height(lookout.X, lookout.Z)
+					Nature.lookout(folder, lookout, ground)
+				end
+			end
 			folder.Parent = regionsFolder
 			Log.debug(`{name}: {PartKit.Created - before} parts`)
 			task.wait()

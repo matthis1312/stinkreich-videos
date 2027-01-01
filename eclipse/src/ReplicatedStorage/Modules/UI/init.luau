@@ -675,6 +675,23 @@ function UI.scroll(parent: Instance, props: { [string]: any }, gap: number?): Sc
 	return item
 end
 
+-- A small lit number. badge:Set(0) hides it.
+function UI.badge(parent: Instance, props: { [string]: any }): any
+	local root = UI.new("Frame", parent, { Name = "Badge", Size = fromOffset(18, 18), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = C.Corona, ZIndex = 4 })
+	for key, value in props do
+		(root :: any)[key] = value
+	end
+	UI.corner(root, 9)
+	UI.pad(root, 5, 0)
+	local label = UI.text(root, "", "Strong", { Size = fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X, TextSize = 13, TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Center })
+	local badge = { Root = root }
+	function badge:Set(count: number)
+		root.Visible = count > 0
+		label.Text = if count > 99 then "99" else tostring(count)
+	end
+	return badge
+end
+
 --[[
 	A row of tabs. entries: { { Id, Text, Icon } }. Calls `pick(id)`; select(id) changes it
 	from outside without calling back.
@@ -699,6 +716,20 @@ function UI.tabs(parent: Instance, props: { [string]: any }, entries: { any }, p
 				tab.Icon:SetColor(if on then C.Corona else C.Faint)
 			end
 		end
+	end
+	-- A small lit number at the corner of a tab: something waits there. 0 takes it away.
+	function tabs:Badge(id: string, count: number)
+		local tab = tabs.Buttons[id]
+		if not tab then
+			return
+		end
+		if not tab.Badge then
+			if count <= 0 then
+				return
+			end
+			tab.Badge = UI.badge(tab.Root, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -1, 0, 3) })
+		end
+		tab.Badge:Set(count)
 	end
 	for index, entry in entries do
 		local button = UI.new("TextButton", holder, { Name = entry.Id, Text = "", AutoButtonColor = false, LayoutOrder = index, BackgroundColor3 = C.Raised, BackgroundTransparency = 1, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X })

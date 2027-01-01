@@ -1418,5 +1418,61 @@
   },
   "sky": false,
   "maxLights": 40
+ },
+ "rockLedge": {
+  "eye": [
+   208,
+   67,
+   392
+  ],
+  "target": [
+   242,
+   69,
+   370
+  ],
+  "fov": 66,
+  "shadowExtent": 100
+ },
+ "rockMoon": {
+  "eye": [
+   -726,
+   70,
+   158
+  ],
+  "target": [
+   -746,
+   72,
+   118
+  ],
+  "fov": 66,
+  "shadowExtent": 100
+ },
+ "rockRift": {
+  "eye": [
+   890,
+   54,
+   92
+  ],
+  "target": [
+   926,
+   56,
+   70
+  ],
+  "fov": 66,
+  "shadowExtent": 100
+ },
+ "rockMirror": {
+  "eye": [
+   402,
+   -315,
+   42
+  ],
+  "target": [
+   384,
+   -313,
+   8
+  ],
+  "fov": 66,
+  "shadowExtent": 100
  }
 }
