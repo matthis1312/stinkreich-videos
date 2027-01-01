@@ -346,7 +346,7 @@ local function woods(root, ctx)
 		end
 	end
 	-- Forgotten waymarks and half-swallowed gates
-	local relics = { { -820, -330 }, { -1240, -330 }, { -900, 260 }, { -1160, 300 }, { -760, 330 }, { -1290, 180 }, { -680, -60 }, { -1040, 420 } }
+	local relics = { { -820, -330 }, { -1188, -80 }, { -900, 260 }, { -852, 400 }, { -760, 330 }, { -1290, 180 }, { -680, -60 }, { -1040, 420 } }
 	for index, spot in relics do
 		local x, z = spot[1], spot[2]
 		local y = ctx.ground(x, z)
