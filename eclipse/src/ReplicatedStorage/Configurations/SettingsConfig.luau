@@ -142,6 +142,7 @@ SettingsConfig.List = {
 	{ Id = "Flashes", Name = "Screen Flashes", Group = "Comfort", Kind = "Toggle", Default = true, Hint = "Turn off if bright flashes bother you." },
 	{ Id = "DamageNumbers", Name = "Damage Numbers", Group = "Comfort", Kind = "Toggle", Default = true },
 	{ Id = "Cinematics", Name = "Play Cinematics", Group = "Comfort", Kind = "Toggle", Default = true },
+	{ Id = "Guidance", Name = "Guiding Light", Group = "Comfort", Kind = "Toggle", Default = true, Hint = "Golden light in the world that shows the way to your quest." },
 	{ Id = "UiScale", Name = "Interface Size", Group = "Comfort", Kind = "Slider", Default = 0.5, Min = 0, Max = 1, Step = 0.1 },
 } :: { Setting }
 

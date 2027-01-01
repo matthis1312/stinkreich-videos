@@ -204,6 +204,19 @@ if (data.glows) {
   for (const q of list) if (!q.lit && q.d < 110 && used.length < 14 && !used.some(u => u.p.distanceTo(q.p) < 13)) { used.push(q); const light = new THREE.PointLight(q.c, 260, (10 + q.size * 1.3) * 1.5, 1.7); light.position.copy(q.p); scene.add(light); }
 }
 
+// Warning zones and the quest light, as the game draws them: { p, r, fill, rim } and { p }
+for (const z of params.zones || []) {
+  const flat = (inner, outer, c, opacity) => { const q = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: color(c.map(v => v / 255)).multiplyScalar(1.5), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, fog: false })); q.position.set(...z.p); scene.add(q); };
+  flat(0, z.r, z.fill, .14); flat(0, z.r * .65, z.fill, .38); flat(z.r * .965, z.r, z.rim, .9);
+}
+if (params.beacon) {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); g.scale(1, 4);
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const b = params.beacon, at = new THREE.Vector3(...b.p), wide = Math.min(Math.max(at.distanceTo(eye) * .03, 7), 34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), color: color([1, .808, .251]), transparent: true, opacity: .42, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  s.scale.set(wide, 214, 1); s.position.copy(at).add(new THREE.Vector3(0, 83, 0)); scene.add(s);
+}
+
 const camera = new THREE.PerspectiveCamera(params.fov ?? 60, width / height, 0.5, 20000);
 camera.position.copy(eye); camera.lookAt(target);
 const composer = new EffectComposer(renderer);

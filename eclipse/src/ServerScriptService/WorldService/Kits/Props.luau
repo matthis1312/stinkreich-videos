@@ -5,6 +5,7 @@
 	by attributes, so clients animate them without extra remotes.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ColorConfig = require(ReplicatedStorage.Configurations.ColorConfig)
 local PartKit = require(ReplicatedStorage.Modules.PartKit)
 local Particles = require(ReplicatedStorage.Modules.Particles)
 local P = require(script.Parent.Palette)
@@ -102,7 +103,7 @@ function Props.chest(parent, frame, tier, id)
 	local root = PartKit.block(model, frame * CF(0, 1.6, 0), V3(4.6, 3.2, 3.2), PartKit.with(P.DarkVoid, { Transparency = 1, Collide = false }))
 	root.Name = "Root"
 	model.PrimaryPart = root
-	Particles.world(root, "Sparkle", { Color = Particles.colors(look.Glow), Rate = 3 })
+	Particles.world(root, "Sparkle", { Color = Particles.colors(ColorConfig.Guide), Rate = 3 })
 	local light = PartKit.light(root, look.Glow, 0.9, 12, false)
 	light.Name = "ChestLight"
 	model:SetAttribute("Kind", "Chest")

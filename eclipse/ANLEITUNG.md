@@ -38,6 +38,16 @@ Ohne diese zwei Schritte läuft das Spiel trotzdem, vergisst aber alles beim Bee
 Auf Handy und Tablet erscheinen Stick und Knöpfe von selbst.
 Ranken mit leuchtenden Blüten kann man hochklettern: einfach dagegen laufen.
 
+## Was die Farben bedeuten
+
+- **Gold:** hier geht es weiter, oder hier gibt es etwas zu finden
+- **Rot:** gleich tut es weh, geh weg
+- **Rot mit weißem Rand:** Blocken hilft nicht, ausweichen!
+- **Grün:** hier bist du sicher
+- **Blau:** schon entdeckt
+
+Das goldene Licht kannst du in den Einstellungen bei *Guiding Light* ausschalten.
+
 ## Eigene Klänge hochladen (freiwillig, aber empfohlen)
 
 Im Ordner `audio/` liegen 71 eigene Klänge. Roblox spielt nur Klänge ab, die in **deinem** Konto liegen.

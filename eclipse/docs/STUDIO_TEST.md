@@ -24,6 +24,8 @@ An emulator is not Roblox. Please go through this once and note what is wrong:
 - [ ] Light: too dark or too bright? First the *Brightness* slider in the game's settings. For good:
       `Exposure`, `Ambient` and `Outdoor` per region in `Configurations/RegionConfig`
 - [ ] Glow: too strong? `Intensity` and `Threshold` of the bloom in `Controllers/Sky`; halos in `Controllers/Glow`
+- [ ] The golden light over the quest goal: visible from afar, but not in the way?
+- [ ] Warm light on your character and the crimson outline on a locked enemy: subtle enough?
 - [ ] Moonbeams, stardust and the ring around the moon look soft, with no hard edges
 - [ ] The Eclipse stands in the sky above the castle and looks right
 - [ ] The body of your avatar in armour: nothing sticks out, weapons lie in the hand

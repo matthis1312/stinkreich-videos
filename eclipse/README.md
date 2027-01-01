@@ -23,6 +23,7 @@ No images, meshes or sounds from third parties: shapes, icons, animations and th
 ## Documents
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) how the code is organised
+- [docs/COLOR.md](docs/COLOR.md) what colours mean, and why
 - [docs/AUDIO.md](docs/AUDIO.md) the sound pack, what is missing, how to upload it
 - [docs/STUDIO_TEST.md](docs/STUDIO_TEST.md) what was tested, and what only Studio can show
 - [docs/ROADMAP.md](docs/ROADMAP.md) what is done and what could follow

@@ -125,7 +125,7 @@ return function(root: Frame, trove: any, Client: any)
 	local levelRow = UI.frame(person, { Name = "Level", LayoutOrder = 2, Size = offset(wide, 40) })
 	local levelText = UI.text(levelRow, "", "Strong", {})
 	local powerText = UI.text(levelRow, "", "Strong", { AnchorPoint = Vector2.new(1, 0), Position = scale(1, 0), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = C.Gold })
-	local xp = UI.bar(levelRow, { Position = offset(0, 29), Size = offset(wide, 5) }, { Color = C.Gold, Bright = C.Gold:Lerp(Color3.new(1, 1, 1), 0.4), Trail = false })
+	local xp = UI.bar(levelRow, { Position = offset(0, 29), Size = offset(wide, 5) }, { Color = C.Corona, Bright = C.Corona:Lerp(Color3.new(1, 1, 1), 0.4), Trail = false })
 
 	local attributeHead = UI.frame(person, { Name = "Head", LayoutOrder = 3, Size = offset(wide, if compact then 32 else 42) })
 	UI.text(attributeHead, "Attributes", "Name", { AnchorPoint = Vector2.new(0, 1), Position = scale(0, 1), TextSize = if compact then 23 else 28 })

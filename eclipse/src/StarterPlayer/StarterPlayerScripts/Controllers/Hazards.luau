@@ -2,7 +2,8 @@
 --[[
 	Hazards
 	Draws everything that is about to hurt. Warnings share one colour language: the zone is
-	drawn in hot crimson, fills up, and lands when it is full. What happens then depends on
+	drawn in hot crimson, fills up, and lands when it is full. A white-hot rim means that no
+	guard stops it, green is the place to stand. What happens then depends on
 	the attacker's style (fire, void, rock, feathers, starlight...).
 ]]
 
@@ -11,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Client = require(script.Parent)
+local ColorConfig = require(ReplicatedStorage.Configurations.ColorConfig)
 local Net = require(ReplicatedStorage.Modules.Net)
 
 local Hazards = {}
@@ -18,9 +20,9 @@ local Hazards = {}
 local V3 = Vector3.new
 local CF = CFrame.new
 local rgb = Color3.fromRGB
-local WARNING = rgb(255, 46, 92)
-local PIERCING = rgb(236, 60, 214)
-local SAFE = rgb(110, 220, 255)
+local WARNING, SAFE = ColorConfig.Danger, ColorConfig.Safe
+-- Plain warnings have a crimson rim, blows that go through a guard a white-hot one
+local RIM, HOT = WARNING:Lerp(Color3.new(1, 1, 1), 0.14), ColorConfig.Hot
 local player = Players.LocalPlayer
 
 Hazards.Live = {} :: { [string]: any }
@@ -78,8 +80,7 @@ local creators: { [string]: (any) -> any } = {}
 local function zone(kind: string, size: (any, any) -> ()): (any) -> any
 	return function(message: any): any
 		local Ground = Client.Vfx.Shapes.Ground
-		-- Blows that go through a guard burn brighter and lean toward violet
-		local mark = Ground.take(kind, if message.Heavy then PIERCING else WARNING)
+		local mark = Ground.take(kind, WARNING, nil, if message.Heavy then HOT else RIM)
 		if not mark then
 			return nil
 		end
@@ -204,7 +205,7 @@ function creators.Projectile(message: any): any
 	local arc = if message.To then math.clamp((message.To - origin).Magnitude * 0.28, 6, 26) else 0
 	local mark = nil
 	if message.To then
-		mark = shapes.Ground.take("Disc", WARNING)
+		mark = shapes.Ground.take("Disc", WARNING, nil, RIM)
 		if mark then
 			mark:Place(shapes.Ground.below(message.To + V3(0, 1, 0)), 0)
 			mark:Size(message.Radius * 2.2)
@@ -268,7 +269,7 @@ function creators.Beam(message: any): any
 	local Ground = vfx.Shapes.Ground
 	local strips, cores, shells = {}, {}, {}
 	for index = 1, message.Count do
-		local strip = Ground.take("Strip", WARNING)
+		local strip = Ground.take("Strip", WARNING, nil, RIM)
 		if strip then
 			strip:Size(message.Length, message.Width)
 			strips[index] = strip
@@ -343,7 +344,7 @@ function creators.Wipe(message: any): any
 	local vfx = Client.Vfx
 	local Ground = vfx.Shapes.Ground
 	local style = styleOf(message.Style)
-	local floor = Ground.take("Disc", WARNING)
+	local floor = Ground.take("Disc", WARNING, nil, RIM)
 	if floor then
 		floor:Place(message.Position, 0)
 		floor:Size(message.Radius)

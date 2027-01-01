@@ -18,8 +18,9 @@ Theme.Soft = rgb(186, 178, 210)
 Theme.Faint = rgb(134, 125, 162)
 
 Theme.Corona = rgb(206, 172, 255) -- the accent
-Theme.Gold = rgb(242, 208, 142) -- rewards, coins, the main story
+Theme.Gold = rgb(255, 210, 108) -- the way on and its rewards, as in the world (ColorConfig.Guide)
 Theme.Danger = rgb(238, 78, 110)
+Theme.Asleep = rgb(74, 70, 92) -- not possible yet: no colour, so no call
 Theme.Good = rgb(146, 232, 184)
 
 Theme.Health = rgb(214, 48, 88)

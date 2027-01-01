@@ -35,7 +35,7 @@ return function(root: Frame, trove: any, Client: any)
 	local letters, ticks = {}, {}
 	for _, point in POINTS do
 		local main = #point[1] == 1
-		local label = UI.text(strip, point[1], if main then "Strong" else "Tiny", { AnchorPoint = Vector2.new(0.5, 0.5), TextColor3 = if point[1] == "N" then C.Gold elseif main then C.Text else C.Soft })
+		local label = UI.text(strip, point[1], if main then "Strong" else "Tiny", { AnchorPoint = Vector2.new(0.5, 0.5), TextColor3 = if main then C.Text else C.Soft })
 		table.insert(letters, { Item = label, Yaw = math.rad(point[2]) })
 	end
 	for index = 0, 23 do
@@ -67,7 +67,7 @@ return function(root: Frame, trove: any, Client: any)
 		return { Root = item, Icon = UI.icon(item, icon, size, color, { Thickness = 2 }) }
 	end
 
-	local quest = marker("Quest", 24, C.Gold)
+	local quest = marker("Quest", 28, C.Gold)
 	local distance = UI.text(strip, "", "Tiny", { AnchorPoint = Vector2.new(0.5, 0), TextColor3 = C.Gold, Visible = false })
 	local stones = {}
 	for index = 1, 4 do

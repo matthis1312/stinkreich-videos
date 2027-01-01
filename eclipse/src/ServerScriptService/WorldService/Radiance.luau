@@ -57,4 +57,14 @@ function Radiance.apply(folder: Instance)
 	end
 end
 
+-- Things to find and use: their light is marked, so halos go to them before any decoration.
+function Radiance.interest(folder: Instance)
+	for _, item in folder:GetDescendants() do
+		if item:IsA("Light") then
+			item:SetAttribute("Interest", true)
+			item:AddTag("WorldLight")
+		end
+	end
+end
+
 return Radiance

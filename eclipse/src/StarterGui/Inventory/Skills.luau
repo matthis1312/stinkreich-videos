@@ -138,7 +138,7 @@ return function(root: Frame, trove: any, Client: any)
 			UI.corner(badge, 5)
 			UI.stroke(badge, C.Text, 0.3, 1)
 			local number = UI.text(badge, "", "Strong", { AnchorPoint = V2(0.5, 0.5), Position = scale(0.5, 0.5), TextSize = if compact then 14 else 17, TextXAlignment = Enum.TextXAlignment.Center })
-			local made: any = { Id = id, School = name, Index = index, Config = config, Form = form, Button = star, Ring = ring, Halo = haloLine, Icon = icon, Fill = fill, Pips = pips, Note = note, Badge = badge, Number = number, Color = school.Color, Ready = false }
+			local made: any = { Id = id, School = name, Index = index, Config = config, Form = form, Button = star, Ring = ring, Halo = haloLine, Icon = icon, Fill = fill, Pips = pips, Note = note, Badge = badge, Number = number, Color = school.Color, Dark = school.Dark:Lerp(C.Ink, 0.35), Ready = false }
 			stars[id] = made
 			UI.press(star, function(hot)
 				ring.Thickness = if hot then 2.5 else 1.5
@@ -354,8 +354,6 @@ return function(root: Frame, trove: any, Client: any)
 			local now = level(star)
 			local config = star.Config
 			star.Fill.Visible = now > 0
-			star.Ring.Transparency = if now > 0 then 0.1 else 0.62
-			star.Icon:SetColor(if now > 0 then Color3.new(1, 1, 1) else star.Color:Lerp(C.Ink, 0.45))
 			for index, pip in star.Pips do
 				pip.BackgroundTransparency = if index <= now then 0 else 0.75
 				pip.Visible = now > 0
@@ -373,6 +371,12 @@ return function(root: Frame, trove: any, Client: any)
 				star.Note.Text = "Your form"
 				star.Note.TextColor3 = C.Gold
 			end
+			-- Colour only where there is something to do: what has to wait is grey
+			local awake = now > 0 or (config ~= nil and data.Level >= config.Unlock)
+			star.Ring.Color = if awake then star.Color else C.Asleep
+			star.Ring.Transparency = if now > 0 then 0.1 elseif star.Ready then 0.25 else 0.62
+			star.Button.BackgroundColor3 = if awake then star.Dark else C.Panel
+			star.Icon:SetColor(if now > 0 then Color3.new(1, 1, 1) elseif star.Ready then star.Color:Lerp(Color3.new(1, 1, 1), 0.25) elseif awake then star.Color:Lerp(C.Ink, 0.45) else C.Asleep)
 			star.Badge.Visible = slotted[id] ~= nil
 			star.Number.Text = slotted[id] or ""
 		end

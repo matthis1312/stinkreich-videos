@@ -11,6 +11,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ColorConfig = require(ReplicatedStorage.Configurations.ColorConfig)
 local BossConfig = require(ReplicatedStorage.Configurations.BossConfig)
 local Client = require(script.Parent)
 local MathUtil = require(ReplicatedStorage.Modules.MathUtil)
@@ -214,10 +215,13 @@ local function refreshEcho(echo: any)
 	echo.Taken = taken
 	for _, item in echo.Model:GetDescendants() do
 		if item:IsA("BasePart") and item.Name ~= "Root" then
+			item.Color = ColorConfig.Guide
 			item.LocalTransparencyModifier = if taken then 1 else 0
 		elseif item:IsA("Light") then
+			item.Color = ColorConfig.Guide
 			item.Enabled = not taken
 		elseif item:IsA("ParticleEmitter") then
+			item.Color = ColorSequence.new(ColorConfig.Guide)
 			Scenery.switch(item, not taken)
 		end
 	end
@@ -232,7 +236,15 @@ local function refreshWaystone(stone: any)
 	local core = stone.Model:FindFirstChild("Core")
 	local light = core and core:FindFirstChild("WaystoneLight")
 	if light then
-		light.Brightness = if stone.Known then 2.8 else 1.1
+		-- Gold calls out to be touched; afterwards it rests in the blue of the night
+		local color = if stone.Known then ColorConfig.Known else ColorConfig.Guide
+		light.Brightness = if stone.Known then 2.2 else 2.8
+		light.Color = color
+		core.Color = color
+		local sparks = core:FindFirstChildOfClass("ParticleEmitter")
+		if sparks then
+			sparks.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.3))
+		end
 	end
 	local prompt = promptOf(stone.Model)
 	if prompt then

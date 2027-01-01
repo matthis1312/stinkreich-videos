@@ -14,6 +14,7 @@ local EventBus = require(ServerScriptService.EventBus)
 local Motion = require(ServerScriptService.EnemyService.Motion)
 local Net = require(ReplicatedStorage.Modules.Net)
 local Props = require(script.Parent.Kits.Props)
+local Radiance = require(script.Parent.Radiance)
 local Services = require(ServerScriptService.Services)
 local WorldContent = require(ReplicatedStorage.Configurations.WorldContent)
 local WorldLayout = require(ReplicatedStorage.Configurations.WorldLayout)
@@ -167,6 +168,7 @@ function Content.build(regions: { [string]: boolean })
 			Props.updraft(parent, updraft)
 		end
 	end
+	Radiance.interest(parent)
 end
 
 return Content

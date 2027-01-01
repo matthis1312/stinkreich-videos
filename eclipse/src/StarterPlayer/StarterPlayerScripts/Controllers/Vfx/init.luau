@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local ColorConfig = require(ReplicatedStorage.Configurations.ColorConfig)
 local AbilityConfig = require(ReplicatedStorage.Configurations.AbilityConfig)
 local Awakening = require(script.Awakening)
 local Client = require(script.Parent)
@@ -355,7 +356,7 @@ function Vfx.feedback(attacker: number, hits: { any })
 			Client.Camera.shake(0.12)
 			Client.Audio.at("Critical", position)
 		elseif has(TICK) then
-			Numbers.show(position, amount, { Color = Color3.fromRGB(255, 156, 96), Size = 20, Life = 0.7, Key = "Tick" .. target.Id })
+			Numbers.show(position, amount, { Color = Color3.fromRGB(206, 188, 184), Size = 20, Life = 0.7, Key = "Tick" .. target.Id })
 		elseif has(ABILITY) then
 			Numbers.show(position, amount, { Color = Color3.fromRGB(214, 190, 255), Size = if has(HEAVY) then 40 else 32, Key = if has(HEAVY) then nil else "Ability" .. target.Id })
 		else
@@ -406,8 +407,9 @@ local function cast(message: any)
 		Destination = message.Destination,
 		Face = message.Face,
 		Target = if message.Target then Client.Targets.get(message.Target) else nil,
-		Color = school.Color,
-		Accent = school.Accent,
+		-- The own spell is the brightest thing on the screen; those of others step back
+		Color = if own then school.Color else school.Color:Lerp(ColorConfig.Quiet, ColorConfig.Others),
+		Accent = if own then school.Accent else school.Accent:Lerp(ColorConfig.Quiet, ColorConfig.Others),
 		Dark = school.Dark,
 		Near = Shapes.near(message.Position),
 		Elapsed = elapsed,
@@ -480,6 +482,7 @@ function Vfx.Init()
 end
 
 local wasGliding = false
+local wounded = 0
 
 function Vfx.Update(dt: number)
 	Shapes.update(dt)
@@ -488,7 +491,14 @@ function Vfx.Update(dt: number)
 	-- The edges redden while the player is close to falling
 	local most = localPlayer:GetAttribute("MaxHealth") or 1
 	local ratio = (localPlayer:GetAttribute("Health") or most) / math.max(most, 1)
-	Screen.danger(if localPlayer:GetAttribute("Dead") then 0 else math.clamp((0.3 - ratio) / 0.3, 0, 1))
+	local danger = if localPlayer:GetAttribute("Dead") then 0 else math.clamp((0.3 - ratio) / 0.3, 0, 1)
+	Screen.danger(danger)
+	-- Colour is life: it drains from the world with the last of the player's health
+	local step = math.ceil(danger * 4) / 4
+	if step ~= wounded then
+		wounded = step
+		Client.Sky.grade("Wounded", if step > 0 then { Saturation = -0.2 - 0.35 * step, Contrast = 0.1 * step } else nil, 0.6)
+	end
 	local movement = Client.Movement
 	if movement.Mode == "Glide" then
 		Screen.focus(0.28)

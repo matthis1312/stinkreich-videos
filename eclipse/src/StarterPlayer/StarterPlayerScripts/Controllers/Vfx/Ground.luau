@@ -305,7 +305,8 @@ end
 --------------------------------------------------------------------------------
 -- PUBLIC
 --------------------------------------------------------------------------------
-function Ground.take(kind: string, color: Color3, school: string?): any
+-- `rim` is the colour of the outline; left out, it is a paler shade of `color`.
+function Ground.take(kind: string, color: Color3, school: string?, rim: Color3?): any
 	if Ground.Live > 70 then
 		return nil
 	end
@@ -325,13 +326,13 @@ function Ground.take(kind: string, color: Color3, school: string?): any
 		self.Design = design(self, school or "Arcane")
 		self.Design.Holder.Visible = true
 	end
-	self:Tint(color)
+	self:Tint(color, rim)
 	return self
 end
 
-function Ground.Tint(self: any, color: Color3)
+function Ground.Tint(self: any, color: Color3, rim: Color3?)
 	self.Color = color
-	local bright = color:Lerp(Color3.new(1, 1, 1), 0.45)
+	local bright = rim or color:Lerp(Color3.new(1, 1, 1), 0.45)
 	if self.Kind == "Sigil" then
 		for _, part in self.Design.Parts do
 			if part:IsA("UIStroke") then

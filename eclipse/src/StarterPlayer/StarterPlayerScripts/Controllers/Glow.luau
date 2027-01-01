@@ -7,6 +7,10 @@
 	The world has far more glowing things than a device can light. Fixed numbers of halos,
 	lights and beams (see SettingsConfig.Graphics) wander to whatever matters most from
 	where the camera is, so the cost never grows with the world.
+
+	They also lead the eye. Things to find and use come first and shine strongest, the
+	player stands in a warm light of their own, and in a fight everything that is only
+	pretty steps back (Glow.Focus), so that warnings and enemies own the picture.
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -15,10 +19,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Client = require(script.Parent)
+local ColorConfig = require(ReplicatedStorage.Configurations.ColorConfig)
 local MathUtil = require(ReplicatedStorage.Modules.MathUtil)
 local Particles = require(ReplicatedStorage.Modules.Particles)
 
-local Glow = { Count = { Sources = 0, Halos = 0, Lights = 0, Shafts = 0 } }
+local Glow = { Focus = 0, Count = { Sources = 0, Halos = 0, Lights = 0, Shafts = 0 } }
 
 local V3 = Vector3.new
 local rgb = Color3.fromRGB
@@ -46,6 +51,9 @@ local lamps: { any } = {}
 local sparks: { any } = {}
 local shafts: { any } = {}
 local look, beamLook = 0, 0
+local dimmed = 0 -- the focus that the halos were last painted for
+local heroLight: PointLight, heroSpot: Attachment
+local outline: Highlight
 
 local function carrier(name: string, size: Vector3): BasePart
 	local part = Instance.new("Part")
@@ -82,8 +90,8 @@ local function add(instance: Instance)
 		Lamp = lamp,
 		Spot = part.Position,
 		Color = color,
-		Warm = color.R > color.B,
 		Size = if lamp then math.clamp(lamp.Range * 0.28, 4, 12) else math.clamp(math.max(size.X, size.Y, size.Z) * 2.1, 2.6, 13),
+		Interest = lamp ~= nil and lamp:GetAttribute("Interest") == true,
 		Distance = 0,
 		Score = 0,
 	}
@@ -129,18 +137,25 @@ local function newHalo(): any
 	emitter.Enabled = false
 	return { At = at, Emitter = emitter }
 end
+-- Pale light would wash everything out long before a coloured one does
+local function paintHalo(slot: any)
+	local color, strength = slot.Source.Color, 0.34
+	if not slot.Source.Interest then
+		strength = (0.24 - 0.12 * math.min(color.R, color.G, color.B)) * (1 - 0.55 * dimmed)
+	end
+	slot.Emitter.Transparency = curve({ { 0, 1 }, { 0.35, 1 - strength }, { 0.65, 1 - strength }, { 1, 1 } })
+end
 local function takeHalo(slot: any, source: any)
 	local emitter, size = slot.Emitter, source.Size
 	slot.At.WorldPosition = source.Spot
 	emitter:Clear()
 	emitter.Color = ColorSequence.new(source.Color:Lerp(WHITE, 0.12), source.Color)
+	if source.Interest then
+		size *= 1.25
+	end
 	emitter.Size = curve({ { 0, size * 0.85 }, { 0.5, size }, { 1, size * 0.85 } })
 	emitter.ZOffset = math.min(size * 0.25, 2)
-	-- Pale light would wash everything out long before a coloured one does
-	local color = source.Color
-	local pale = math.min(color.R, color.G, color.B)
-	local strength = 0.24 - 0.12 * pale
-	emitter.Transparency = curve({ { 0, 1 }, { 0.35, 1 - strength }, { 0.65, 1 - strength }, { 1, 1 } })
+	paintHalo(slot)
 	emitter.Enabled = true
 end
 local function dropHalo(slot: any)
@@ -180,7 +195,7 @@ local function takeSpark(slot: any, source: any)
 	emitter.Lifetime = NumberRange.new(1.4, 2.8)
 	emitter.Speed = NumberRange.new(0.8, 2.2)
 	-- Lamps send their sparks up, crystals all around them
-	emitter.Acceleration = V3(0, if source.Warm then 1.1 else 0.2, 0)
+	emitter.Acceleration = V3(0, if source.Color.R > source.Color.B then 1.1 else 0.2, 0)
 	emitter.Rate = 2.2 * Client.Settings.Quality.Particles
 	emitter.Enabled = true
 end
@@ -247,7 +262,16 @@ local function survey(eye: Vector3)
 		if distance < reach and (not source.Lamp or source.Lamp.Enabled) and source.Part.Transparency < 1 then
 			source.Distance = distance
 			-- A large window far away counts as much as a small lamp nearby
-			source.Score = distance / (source.Size + 3)
+			source.Score = distance / (source.Size + 3) * (if source.Interest then 0.35 else 1)
+			-- Waystones change their colour; the slot is painted again
+			if source.Lamp and source.Lamp.Color ~= source.Color then
+				source.Color = source.Lamp.Color
+				for _, slot in halos do
+					if slot.Source == source then
+						takeHalo(slot, source)
+					end
+				end
+			end
 			table.insert(near, source)
 		end
 	end
@@ -345,9 +369,41 @@ end
 --------------------------------------------------------------------------------
 -- EVERY FRAME
 --------------------------------------------------------------------------------
+-- Warm light in a cold world, and a crimson outline around the one enemy that matters
+local function lightActors()
+	local root = Client.Movement.Root
+	local alive = root ~= nil and Client.State.isAlive()
+	heroLight.Enabled = alive
+	if alive then
+		local camera = Client.Camera.CFrame
+		heroSpot.WorldPosition = root.Position + V3(0, 5.5, 0) + camera.RightVector * 3.2 - camera.LookVector * 1.5
+		heroLight.Brightness = 0.55 + 0.35 * Glow.Focus
+	end
+	local target = Client.Targets.Lock
+	local owner = target and (target.Owner or target)
+	local body = owner and owner.Alive and owner.Body
+	local model = if body and body.Rig then body.Rig.Model else nil
+	if outline.Adornee ~= model then
+		outline.Adornee = model
+		outline.Enabled = model ~= nil
+	end
+end
+
 function Glow.Update(dt: number)
 	local eye = Client.Camera.CFrame.Position
 	local quality = Client.Settings.Quality
+	local fighting = Client.Bosses.Current ~= nil or Client.State.attribute("InCombat") == true
+	Glow.Focus = math.clamp(Glow.Focus + (if fighting then dt * 1.6 else -dt * 0.5), 0, 1)
+	local step = math.floor(Glow.Focus * 4 + 0.5) / 4
+	if step ~= dimmed then
+		dimmed = step
+		for _, slot in halos do
+			if slot.Source and not slot.Source.Interest then
+				paintHalo(slot)
+			end
+		end
+	end
+	lightActors()
 	look -= dt
 	if look <= 0 then
 		look = PERIOD
@@ -364,7 +420,7 @@ function Glow.Update(dt: number)
 		local source = slot.Source
 		if source then
 			local wave = 1 + 0.14 * math.sin(clock * 1.1 + source.Spot.X)
-			slot.Light.Brightness = MathUtil.approach(slot.Light.Brightness, 1.5 * wave, 2.5, dt)
+			slot.Light.Brightness = MathUtil.approach(slot.Light.Brightness, 1.5 * wave * (1 - 0.35 * Glow.Focus), 2.5, dt)
 		end
 	end
 
@@ -377,7 +433,7 @@ function Glow.Update(dt: number)
 		end
 		if shown then
 			lit += 1
-			local strength = shaft.Amount * (0.13 + 0.04 * math.sin(clock * 0.5 + (shaft.Phase or 0)))
+			local strength = shaft.Amount * (1 - 0.6 * Glow.Focus) * (0.13 + 0.04 * math.sin(clock * 0.5 + (shaft.Phase or 0)))
 			if math.abs(strength - shaft.Last) > 0.004 then
 				shaft.Last = strength
 				shaft.Beam.Transparency = curve({ { 0, 1 }, { 0.25, 1 - strength }, { 0.6, 1 - strength * 0.7 }, { 1, 1 } })
@@ -391,7 +447,7 @@ function Glow.Update(dt: number)
 	dustBox.CFrame = CFrame.new(eye + Client.Camera.forward() * 18)
 	skyBox.CFrame = CFrame.new(eye + Client.Camera.forward() * 110 + V3(0, 75, 0))
 	for _, entry in { { dust, air.Rate, air.Near }, { skyLights, air.Sky, air.Far } } do
-		local emitter: any, rate, color = entry[1], (entry[2] :: number) * quality.Particles, entry[3]
+		local emitter: any, rate, color = entry[1], (entry[2] :: number) * quality.Particles * (1 - 0.7 * Glow.Focus), entry[3]
 		if math.abs(emitter.Rate - rate) > 0.05 then
 			emitter.Rate = rate
 			emitter.Enabled = rate > 0
@@ -410,6 +466,20 @@ function Glow.Init()
 	skyLights = Particles.create(skyBox, "SkyLights", { Shape = Enum.ParticleEmitterShape.Box })
 	dust.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
 	skyLights.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	heroSpot = anchor("HeroLight")
+	heroLight = Instance.new("PointLight")
+	heroLight.Color = ColorConfig.Key
+	heroLight.Range = 13
+	heroLight.Enabled = false
+	heroLight.Parent = heroSpot
+	outline = Instance.new("Highlight")
+	outline.Name = "TargetOutline"
+	outline.DepthMode = Enum.HighlightDepthMode.Occluded
+	outline.FillTransparency = 1
+	outline.OutlineColor = ColorConfig.Danger
+	outline.OutlineTransparency = 0.25
+	outline.Enabled = false
+	outline.Parent = Client.Vfx.Pool.Folder
 	for _, tag in { "WorldLight", "GlowSource" } do
 		CollectionService:GetInstanceAddedSignal(tag):Connect(add)
 		CollectionService:GetInstanceRemovedSignal(tag):Connect(function(instance)

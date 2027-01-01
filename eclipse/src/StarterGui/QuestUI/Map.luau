@@ -292,7 +292,7 @@ return function(root: Frame, trove: any, Client: any, argument: any)
 		for boss, arena in WorldLayout.Arenas do
 			if (data.Unlocks.Bosses[boss] or 0) > 0 and onLayer(arena.Gate) then
 				local config = BossConfig.Bosses[boss]
-				mark({ Id = boss, Kind = "Boss", Name = if config then config.Name else boss, Position = arena.Center, Icon = "Boss", Color = C.Danger, Size = if compact then 26 else 30, From = 2.4, Order = 4 })
+				mark({ Id = boss, Kind = "Boss", Name = if config then config.Name else boss, Position = arena.Center, Icon = "Boss", Color = C.Soft, Size = if compact then 26 else 30, From = 2.4, Order = 4 })
 			end
 		end
 		for _, stone in WorldLayout.Waystones do
@@ -302,7 +302,13 @@ return function(root: Frame, trove: any, Client: any, argument: any)
 		end
 		local quest, spot = questGoal()
 		if quest and spot and onLayer(spot) then
-			questMark = mark({ Id = quest.Id, Kind = "Quest", Name = quest.Name, Position = spot, Icon = "Quest", Color = C.Gold, Text = C.Gold, Size = if compact then 30 else 34, From = 1, Order = 7, Quest = quest, Above = true })
+			-- Light falls on where to go next; everything else on the map stays in the dark
+			local at = Relief.project(spot)
+			for index, size_ in { 230, 196, 162, 128, 94, 60 } do
+				local glow = UI.new("Frame", marks, { Name = "Light" .. index, AnchorPoint = V2(0.5, 0.5), Position = scale(at.X, at.Y), Size = offset(size_, size_), BackgroundColor3 = C.Gold, BackgroundTransparency = 0.968, ZIndex = 1 })
+				UI.corner(glow, 0.5)
+			end
+			questMark = mark({ Id = quest.Id, Kind = "Quest", Name = quest.Name, Position = spot, Icon = "Quest", Color = C.Gold, Text = C.Gold, Size = if compact then 34 else 42, From = 1, Order = 7, Quest = quest, Above = true })
 		end
 		for _, player in Players:GetPlayers() do
 			if player ~= Players.LocalPlayer and player.Character and Client.Interface.Party then

@@ -19,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 local Client = require(script.Parent)
 local Eclipse = require(script.Eclipse)
 local Moon = require(script.Moon)
+local ColorConfig = require(ReplicatedStorage.Configurations.ColorConfig)
 local RegionConfig = require(ReplicatedStorage.Configurations.RegionConfig)
 local Signal = require(ReplicatedStorage.Modules.Signal)
 local WorldClock = require(ReplicatedStorage.Shared.WorldClock)
@@ -37,6 +38,7 @@ Sky.RegionChanged = Signal.new() -- (id, previous)
 Sky.Moment = WorldClock.now()
 Sky.UmbraChanged = Signal.new() -- (active)
 Sky.Underground = false
+Sky.Freed = false
 
 local effects: { [string]: any } = {}
 local shown: { [string]: any } = {} -- what is on screen right now
@@ -80,6 +82,14 @@ local function wanted(moment: any): { [string]: any }
 		goal.AirDecay = goal.AirDecay:Lerp(force.Horizon, strength * 0.6)
 		goal.Contrast += (force.Contrast - goal.Contrast) * strength
 		goal.Haze += strength * 0.6
+	end
+	-- Where the boss has fallen, colour comes back to the land
+	Sky.Freed = region.Seal ~= nil and (Client.State.get("Unlocks.Bosses." .. region.Seal) or 0) > 0
+	if Sky.Freed then
+		goal.Saturation += 0.12
+		goal.Exposure += 0.08
+		goal.Horizon = goal.Horizon:Lerp(ColorConfig.Life, 0.3)
+		goal.AirColor = goal.AirColor:Lerp(ColorConfig.Life, 0.14)
 	end
 	local weather = Client.Weather
 	if weather then
