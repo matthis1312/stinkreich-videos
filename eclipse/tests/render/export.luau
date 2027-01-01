@@ -43,9 +43,9 @@ end
 local workspace = emulator.dm:GetService("Workspace")
 for _, instance in workspace:GetDescendants() do
 	local class = instance.ClassName
-	if class == "Part" or class == "WedgePart" then
+	if class == "Part" or class == "WedgePart" or class == "CornerWedgePart" then
 		if instance.Transparency < 0.99 then
-			local shape = if class == "WedgePart" then 1 else 0
+			local shape = if class == "WedgePart" then 1 elseif class == "CornerWedgePart" then 4 else 0
 			if class == "Part" then
 				local name = instance.Shape.Name
 				if name == "Cylinder" then

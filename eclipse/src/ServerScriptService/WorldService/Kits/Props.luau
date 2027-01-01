@@ -32,31 +32,57 @@ function Props.prompt(part, action, object, options)
 	return prompt
 end
 
--- Waystone: a split moonstone needle with a rotating halo.
+-- Glowing parts named "Shine" change colour with the object they belong to (Scenery).
+local function shine(style)
+	return PartKit.with(style, { Collide = false, Shadow = false, Material = Enum.Material.Neon })
+end
+
+-- Waystone: a split moonstone needle inside six carved stones, and around its point a
+-- slowly turning crown of light.
 function Props.waystone(parent, definition)
 	local model = PartKit.model(parent, "Waystone_" .. definition.Id)
 	local base = definition.Position
+	local pale, gold = PartKit.with(PartKit.shade(P.ShrineStone, 1.14), { Collide = false }), PartKit.with(P.Gold, { Collide = false })
+	local glow = shine(P.WindowMoon)
 	PartKit.cylinder(model, CF(base + V3(0, 0.4, 0)), 5.4, 0.9, P.ShrineStone)
 	PartKit.cylinder(model, CF(base + V3(0, 1, 0)), 4.2, 0.7, P.KeepDark)
 	for index = 0, 5 do
 		local angle = index / 6 * math.pi * 2
-		PartKit.block(
-			model,
-			CF(base + V3(math.cos(angle) * 4.6, 1.3, math.sin(angle) * 4.6)) * A(0, -angle, rad(-14)),
-			V3(0.8, 2, 1.6),
-			P.ShrineStone
-		)
+		local stone = CF(base + V3(math.cos(angle) * 4.6, 1.5, math.sin(angle) * 4.6)) * A(0, -angle, rad(-10))
+		local tall = if index % 2 == 0 then 2.9 else 2.1
+		PartKit.block(model, stone * CF(0, tall / 2 - 1.1, 0), V3(0.8, tall, 1.6), P.ShrineStone)
+		PartKit.wedge(model, stone * CF(0, tall - 0.75, 0) * A(0, rad(90), 0), V3(1.6, 0.7, 0.8), pale)
+		PartKit.block(model, stone * CF(-0.42, tall / 2 - 0.9, 0), V3(0.1, tall * 0.56, 0.24), glow).Name = "Shine"
 	end
 	for _, side in { -1, 1 } do
-		local frame = CF(base + V3(side * 0.62, 6.4, 0)) * A(0, 0, side * rad(-3))
-		PartKit.block(model, frame, V3(1, 10.4, 2), P.MarbleDark)
-		PartKit.wedge(model, frame * CF(0, 6.2, 0) * A(0, side * rad(-90), 0), V3(2, 2, 1), P.MarbleDark)
+		-- Each half: a broad foot, a slimmer blade, a tip cut towards the gap
+		local frame = CF(base + V3(side * 0.66, 1, 0)) * A(0, 0, side * rad(-3))
+		PartKit.block(model, frame * CF(side * 0.16, 1.7, 0), V3(1.3, 3.4, 2.7), P.MarbleDark)
+		PartKit.block(model, frame * CF(0, 5.8, 0), V3(1, 8.6, 2), P.MarbleDark)
+		PartKit.wedge(model, frame * CF(side * 0.66, 5, 0) * A(0, side * rad(-90), 0), V3(1.5, 7, 0.4), PartKit.with(PartKit.shade(P.MarbleDark, 1.3), { Collide = false }))
+		PartKit.wedge(model, frame * CF(0, 12, 0) * A(0, side * rad(90), 0), V3(2, 3.8, 1), P.MarbleDark)
 	end
-	local core = PartKit.block(model, CF(base + V3(0, 6.6, 0)), V3(0.34, 9.6, 1.5), PartKit.with(P.WindowMoon, { Transparency = 0.1 }))
+	for _, band in { { 3.7, 2.9 }, { 8.1, 2.3 } } do
+		PartKit.block(model, CF(base + V3(0, band[1], 0)), V3(band[2] * 1.16, 0.34, band[2]), gold)
+	end
+	local core = PartKit.block(model, CF(base + V3(0, 6.8, 0)), V3(0.36, 10.4, 1.5), PartKit.with(P.WindowMoon, { Transparency = 0.1 }))
 	core.Name = "Core"
 	local light = PartKit.light(core, P.WindowMoon.Color, 1.8, 30, false)
 	light.Name = "WaystoneLight"
 	Particles.world(core, "Sparkle", { Color = Particles.colors(Color3.fromRGB(170, 184, 255)), Rate = 4 })
+	-- Crown: a tilted ring with four rays, so it sways while it turns
+	local crown = PartKit.model(model, "Crown")
+	local middle = CF(base + V3(0, 11, 0)) * A(rad(13), 0, 0)
+	for index = 0, 11 do
+		local turn = middle * A(0, index / 12 * math.pi * 2, 0)
+		PartKit.block(crown, turn * CF(0, 0, 3.1), V3(1.66, 0.16, 0.16), glow).Name = "Shine"
+		if index % 3 == 0 then
+			PartKit.block(crown, turn * CF(0, 0, 3.7), V3(0.16, 0.16, 0.9), glow).Name = "Shine"
+		end
+	end
+	crown.WorldPivot = CF(base + V3(0, 11, 0))
+	crown:SetAttribute("SpinSpeed", 22)
+	crown:AddTag("Spinner")
 	local root = PartKit.block(model, CF(base + V3(0, 3, 0)), V3(5, 6, 5), PartKit.with(P.DarkVoid, { Transparency = 1, Collide = false }))
 	root.Name = "Root"
 	model.PrimaryPart = root
@@ -69,36 +95,62 @@ function Props.waystone(parent, definition)
 	return model, root
 end
 
+-- Body and bands, the colour of the emblem on the lock, rays around it, light from within
 local CHEST_STYLES = {
-	Wooden = { Body = "Planks", Trim = "Rust", Glow = Color3.fromRGB(255, 214, 150) },
-	Iron = { Body = "KeepDark", Trim = "Iron", Glow = Color3.fromRGB(130, 190, 255) },
-	Royal = { Body = "BannerCrimson", Trim = "Gold", Glow = Color3.fromRGB(255, 196, 96) },
-	Eclipse = { Body = "MarbleDark", Trim = "VoidGlow", Glow = Color3.fromRGB(214, 110, 255) },
+	Wooden = { Body = "Planks", Trim = "Rust", Seal = "Iron", Rays = 0, Glow = Color3.fromRGB(255, 214, 150) },
+	Iron = { Body = "KeepDark", Trim = "Iron", Seal = "KeepTrim", Rays = 0, Glow = Color3.fromRGB(130, 190, 255) },
+	Royal = { Body = "BannerCrimson", Trim = "Gold", Seal = "GoldBright", Rays = 8, Glow = Color3.fromRGB(255, 196, 96) },
+	Eclipse = { Body = "MarbleDark", Trim = "VoidTrim", Seal = "VoidGlow", Rays = 10, Line = "VoidGlow", Glow = Color3.fromRGB(214, 110, 255) },
 }
 
 -- Chest facing -Z. The lid is its own model so the client can swing it open.
 function Props.chest(parent, frame, tier, id)
 	local look = CHEST_STYLES[tier]
 	local body, trim = PartKit.with(P[look.Body], { Collide = true }), PartKit.with(P[look.Trim], { Collide = false })
+	local seal, void = PartKit.with(P[look.Seal], { Collide = false }), PartKit.with(P.DarkVoid, { Collide = false })
+	local seam = PartKit.with(PartKit.shade(body, 0.6), { Collide = false, Shadow = false })
+	local line = if look.Line then PartKit.with(P[look.Line], {}) else nil
 	local model = PartKit.model(parent, "Chest_" .. id)
-	PartKit.block(model, frame * CF(0, 1.1, 0), V3(4.2, 2, 2.8), body)
-	for _, x in { -1.7, 0, 1.7 } do
-		PartKit.block(model, frame * CF(x, 1.1, 0), V3(0.4, 2.1, 2.95), trim)
+	PartKit.block(model, frame * CF(0, 1.25, 0), V3(4.2, 1.7, 2.8), body)
+	PartKit.block(model, frame * CF(0, 2.08, 0), V3(3.8, 0.08, 2.4), void)
+	PartKit.block(model, frame * CF(0, 0.45, 0), V3(4.5, 0.36, 3.1), trim)
+	PartKit.block(model, frame * CF(0, 1.3, -1.42), V3(4, 0.1, 0.08), seam)
+	for _, x in { -1, 1 } do
+		for _, z in { -1, 1 } do
+			PartKit.wedge(model, frame * CF(x * 1.94, 0.2, z * 1.24) * A(0, if z > 0 then 0 else rad(180), 0), V3(0.7, 0.5, 0.8), trim)
+			PartKit.block(model, frame * CF(x * 2, 1.25, z * 1.3), V3(0.4, 1.7, 0.4), trim)
+		end
+		PartKit.block(model, frame * CF(x * 1.12, 1.25, 0), V3(0.42, 1.74, 2.94), trim)
+		-- Handle
+		PartKit.block(model, frame * CF(x * 2.24, 1.42, 0), V3(0.16, 0.18, 1.1), trim)
+		if line then
+			PartKit.block(model, frame * CF(x * 1.12, 1.25, -1.49), V3(0.1, 1.4, 0.06), line)
+		end
 	end
-	PartKit.block(model, frame * CF(0, 0.2, 0), V3(4.5, 0.4, 3.1), trim)
+	PartKit.block(model, frame * CF(0, 1.5, -1.45), V3(0.9, 0.9, 0.2), trim)
+	PartKit.corner(model, frame * CF(-0.22, 0.86, -1.45) * A(0, 0, rad(180)), V3(0.45, 0.4, 0.2), trim)
+	PartKit.corner(model, frame * CF(0.22, 0.86, -1.45) * A(rad(180), 0, 0), V3(0.45, 0.4, 0.2), trim)
+
 	local lid = PartKit.model(model, "Lid")
 	for index = 0, 4 do
 		local angle = rad(-72 + index * 36)
-		PartKit.block(lid, frame * CF(0, 2.1, 0) * A(angle, 0, 0) * CF(0, 1.15, 0), V3(4.2, 0.3, 0.95), body)
+		PartKit.block(lid, frame * CF(0, 2.1, 0) * A(angle, 0, 0) * CF(0, 1.15, 0), V3(4.1, 0.3, 0.95), if index % 2 == 0 then body else PartKit.shade(body, 0.88))
 	end
-	for _, x in { -1.7, 1.7 } do
+	for _, x in { -1, 1 } do
 		for index = 0, 4 do
 			local angle = rad(-72 + index * 36)
-			PartKit.block(lid, frame * CF(x, 2.1, 0) * A(angle, 0, 0) * CF(0, 1.25, 0), V3(0.45, 0.3, 1), trim)
+			PartKit.block(lid, frame * CF(x * 1.12, 2.1, 0) * A(angle, 0, 0) * CF(0, 1.25, 0), V3(0.45, 0.3, 1), trim)
+			if line and index < 4 then
+				PartKit.block(lid, frame * CF(x * 1.12, 2.1, 0) * A(angle, 0, 0) * CF(0, 1.42, 0), V3(0.1, 0.06, 0.9), line)
+			end
 		end
-		PartKit.block(lid, frame * CF(x * 1.2, 2.5, 0), V3(0.25, 1.2, 2.1), trim)
+		-- Round end plates
+		PartKit.cylinder(lid, frame * CF(x * 1.92, 2.12, 0) * A(0, 0, rad(90)), 1.3, 0.24, trim)
+		PartKit.cylinder(lid, frame * CF(x * 1.96, 2.12, 0) * A(0, 0, rad(90)), 1, 0.24, seam)
 	end
-	PartKit.block(lid, frame * CF(0, 2.2, -1.55), V3(0.9, 1.1, 0.3), trim)
+	-- The lock: the dark sun, with a corona on the chests of kings and of the Eclipse
+	PartKit.block(lid, frame * CF(0, 2.24, -1.5), V3(0.8, 0.9, 0.24), trim)
+	PartKit.eclipse(lid, frame * CF(0, 2.02, -1.66), if look.Rays > 0 then 0.44 else 0.38, seal, void, look.Rays)
 	lid.WorldPivot = frame * CF(0, 2.1, 1.35)
 	local root = PartKit.block(model, frame * CF(0, 1.6, 0), V3(4.6, 3.2, 3.2), PartKit.with(P.DarkVoid, { Transparency = 1, Collide = false }))
 	root.Name = "Root"
@@ -115,21 +167,39 @@ function Props.chest(parent, frame, tier, id)
 	return model, root
 end
 
--- Echo Fragment: a hovering memory shard (collectible lore).
+-- Echo Fragment: a memory (collectible lore) that looks like a tiny eclipse, a dark pearl in
+-- two thin rings with splinters circling it. "Heart" is a model the client sways and turns.
 function Props.echo(parent, position, id)
 	local model = PartKit.model(parent, "Echo_" .. id)
-	local style = PartKit.with(P.WindowMoon, { Color = Color3.fromRGB(190, 172, 255) })
-	local core = PartKit.block(model, CF(position + V3(0, 3, 0)) * A(rad(45), 0, rad(35)), V3(0.9, 0.9, 0.9), style)
+	local tone = Color3.fromRGB(190, 172, 255)
+	local glow = shine(PartKit.with(P.WindowMoon, { Color = tone }))
+	local heart = PartKit.model(model, "Heart")
+	local middle = CF(position + V3(0, 3, 0))
+	local core = PartKit.ball(heart, middle.Position, 0.62, PartKit.with(P.DarkVoid, { Collide = false }))
 	core.Name = "Core"
+	for ring = 0, 1 do
+		local tilt = middle * A(rad(if ring == 0 then 78 else 20), 0, rad(if ring == 0 then 12 else -24))
+		local radius = if ring == 0 then 0.98 else 1.34
+		for index = 0, 9 do
+			local turn = tilt * A(0, index / 10 * math.pi * 2, 0)
+			PartKit.block(heart, turn * CF(0, 0, radius), V3(radius * 0.66, 0.1, 0.1), glow)
+		end
+	end
 	for index = 0, 2 do
 		local angle = index / 3 * math.pi * 2
-		PartKit.block(model, CF(position + V3(math.cos(angle) * 1.4, 3 + index * 0.3, math.sin(angle) * 1.4)) * A(angle, angle, 0), V3(0.3, 0.6, 0.3), style)
+		PartKit.corner(
+			heart,
+			middle * CF(math.cos(angle) * 1.8, index * 0.4 - 0.4, math.sin(angle) * 1.8) * A(angle, angle, 0.4),
+			V3(0.3, 0.66, 0.3),
+			glow
+		)
 	end
+	heart.WorldPivot = middle
 	local root = PartKit.block(model, CF(position + V3(0, 2.6, 0)), V3(4, 5, 4), PartKit.with(P.DarkVoid, { Transparency = 1, Collide = false }))
 	root.Name = "Root"
 	model.PrimaryPart = root
-	Particles.world(core, "Halo", { Color = Particles.colors(style.Color), Size = Particles.curve({ { 0, 2 }, { 0.5, 3 }, { 1, 2 } }) })
-	PartKit.light(core, style.Color, 1.3, 16, false)
+	Particles.world(core, "Halo", { Color = Particles.colors(tone), Size = Particles.curve({ { 0, 2 }, { 0.5, 3 }, { 1, 2 } }) })
+	PartKit.light(core, tone, 1.3, 16, false)
 	model:SetAttribute("Kind", "Echo")
 	model:SetAttribute("Id", id)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
@@ -150,6 +220,16 @@ function Props.updraft(parent, definition)
 		PartKit.with(P.WindowMoon, { Transparency = 0.75, Color = Color3.fromRGB(170, 214, 255) })
 	)
 	base.Name = "Base"
+	-- Ring of worn stones, four of them cut like vanes that the wind has polished
+	for index = 0, 11 do
+		local turn = CF(definition.Position) * A(0, index / 12 * math.pi * 2 + 0.2, 0) * CF(0, 0, definition.Radius * 0.8)
+		if index % 3 == 0 then
+			PartKit.wedge(model, turn * CF(0, 1, 0.3) * A(0, 0.5, rad(8)), V3(0.5, 2.6, definition.Radius * 0.26), PartKit.with(PartKit.shade(P.ShrineStone, 1.2), { Collide = false }))
+			PartKit.block(model, turn * CF(0, 0.5, -0.5) * A(0, 0.5, 0), V3(0.2, 0.3, definition.Radius * 0.2), PartKit.with(P.WindowMoon, { Color = Color3.fromRGB(170, 214, 255) }))
+		else
+			PartKit.block(model, turn * CF(0, 0.2, 0) * A(0, 0, 0.03 * (index % 3 - 1)), V3(definition.Radius * 0.38, 0.6, definition.Radius * 0.13), PartKit.with(P.ShrineStone, { Collide = false }))
+		end
+	end
 	for index = 0, 3 do
 		local angle = index * rad(90)
 		local offset = V3(math.cos(angle), 0, math.sin(angle)) * definition.Radius * 0.6
@@ -188,10 +268,21 @@ end
 -- Puzzle flame, lit by players during the "Four Lanterns" and shrine quests.
 function Props.flamePedestal(parent, position, id, color, label)
 	local model = PartKit.model(parent, "Flame_" .. id)
-	PartKit.block(model, CF(position + V3(0, 0.5, 0)), V3(4.4, 1, 4.4), P.ShrineStone)
-	PartKit.cylinder(model, CF(position + V3(0, 2.4, 0)), 0.9, 3.4, P.ShrineMoss)
-	PartKit.cylinder(model, CF(position + V3(0, 4.4, 0)), 1.9, 0.8, P.ShrineStone)
-	local coals = PartKit.cylinder(model, CF(position + V3(0, 4.9, 0)), 1.4, 0.24, PartKit.with(P.Magma, { Color = Color3.fromRGB(44, 40, 54) }))
+	local B = PartKit.carver(model, CF(position), 1, P.ShrineStone)
+	local gold, dark = PartKit.with(P.Gold, { Collide = false }), PartKit.with(P.DarkVoid, { Collide = false })
+	B.block({ 0, 0.4, 0 }, { 4.4, 0.8, 4.4 }, P.ShrineStone)
+	B.block({ 0, 1, 0 }, { 3, 0.5, 3 }, P.ShrineMoss, { 0, 45, 0 })
+	B.drum({ 0, 2.5, 0 }, 0.8, 3, P.ShrineMoss)
+	for index = 0, 3 do
+		local angle = rad(index * 90)
+		B.taper({ math.cos(angle) * 1.2, 1, math.sin(angle) * 1.2 }, { math.cos(angle) * 0.84, 3.6, math.sin(angle) * 0.84 }, 0.28, nil, 0.1)
+		B.eclipse({ math.sin(angle) * 2.22, 0.42, -math.cos(angle) * 2.22 }, 0.3, gold, dark, { 0, -index * 90, 0 })
+	end
+	B.egg({ 0, 4, 0 }, { 3.5, 1.5, 3.5 })
+	B.drum({ 0, 4.5, 0 }, 1.84, 0.5, P.ShrineStone)
+	B.drum({ 0, 4.66, 0 }, 1.94, 0.18, gold)
+	B.corona(4.7, 1.84, 8, 0.9, gold)
+	local coals = PartKit.cylinder(model, CF(position + V3(0, 4.84, 0)), 1.5, 0.24, PartKit.with(P.Magma, { Color = Color3.fromRGB(44, 40, 54) }))
 	coals.Name = "Coals"
 	local fire = Particles.world(coals, "Fire", { Enabled = false, Color = Particles.colors(Color3.new(1, 1, 1), color, color:Lerp(Color3.new(0, 0, 0), 0.6)) })
 	fire.Name = "Flame"

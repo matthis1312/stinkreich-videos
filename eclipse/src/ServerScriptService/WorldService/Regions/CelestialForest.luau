@@ -85,24 +85,53 @@ local function elderlight(root, ctx)
 	local rng = Random.new(211)
 	local base = V3(-960, 46, -130)
 	local bark = P.BarkPale
-	-- Trunk: five braided columns
+	local extra = Random.new(212)
+	-- Trunk: five braided strands, light running down the grooves between them
 	for strand = 0, 4 do
-		local previous
+		local points, radii, vein = {}, {}, nil
 		for step = 0, 7 do
 			local t = step / 7
 			local angle = strand / 5 * math.pi * 2 + t * 2.4
 			local spread = 9.5 * (1 - t * 0.62) + 2
-			local point = base + V3(math.cos(angle) * spread, -4 + t * 122, math.sin(angle) * spread)
-			if previous then
-				PartKit.rod(model, previous, point + (point - previous).Unit * 1.5, 7.4 - t * 2.9, bark)
-				if step % 2 == 0 then
-					local outward = V3(math.cos(angle), 0, math.sin(angle))
-					PartKit.rod(model, previous + outward * (7 - t * 2.6), point + outward * (6.6 - t * 2.6), 0.34, P.LeafGlow)
-				end
+			table.insert(points, base + V3(math.cos(angle) * spread, -4 + t * 122, math.sin(angle) * spread))
+			table.insert(radii, 7.4 - t * 2.9)
+			local groove = angle + 0.62
+			local seam = base + V3(math.cos(groove) * (spread + 4.6 - t * 1.8), -4 + t * 122, math.sin(groove) * (spread + 4.6 - t * 1.8))
+			if vein and step % 3 ~= strand % 3 then
+				PartKit.taper(model, vein, seam, 0.5, P.LeafGlow, 0)
 			end
-			previous = point
+			vein = seam
+		end
+		PartKit.limb(model, points, radii, bark)
+	end
+	-- A hollow towards the road, framed by a ring of light
+	local toward = V3(44, 0, 32).Unit
+	local hollow = CFrame.lookAt(base + V3(0, 13, 0) + toward * 17.4, base + V3(0, 13, 0) + toward * 40)
+	PartKit.ellipsoid(model, hollow * CF(0, 0, 2), V3(9.4, 14.4, 9), PartKit.with(P.DarkVoid, { Collide = false }))
+	for index = 0, 15 do
+		local angle = index / 16 * math.pi * 2
+		local nextAngle = (index + 1) / 16 * math.pi * 2
+		local function rim(a)
+			return (hollow * CF(math.cos(a) * 5.2, math.sin(a) * 7.8, -1.5)).Position
+		end
+		PartKit.rod(model, rim(angle), rim(nextAngle), 0.34, P.LeafGlow)
+	end
+	-- Halo that turns around the trunk once in two minutes
+	local halo = PartKit.model(model, "Halo")
+	local sides = 22
+	for index = 0, sides - 1 do
+		local angle = index / sides * math.pi * 2
+		local at = CF(base + V3(0, 64, 0)) * A(rad(7), 0, 0) * A(0, angle, 0)
+		if index % 11 ~= 4 then
+			PartKit.block(halo, at * CF(0, 0, 25), V3(6.4, 0.8, 0.8), P.LeafGlowViolet)
+		end
+		if index % 4 == 0 then
+			PartKit.block(halo, at * CF(0, 0, 25) * A(rad(45), 0, math.atan(1 / math.sqrt(2))), V3(2.2, 2.2, 2.2), P.LeafGlow)
 		end
 	end
+	halo.WorldPivot = CF(base + V3(0, 64, 0))
+	halo:SetAttribute("SpinSpeed", 3)
+	halo:AddTag("Spinner")
 	-- Buttress roots: high enough to walk beneath
 	for index = 1, 9 do
 		local angle = index / 9 * math.pi * 2 + rng:NextNumber(-0.14, 0.14)
@@ -122,12 +151,25 @@ local function elderlight(root, ctx)
 		local lift = if index % 2 == 0 then rng:NextNumber(18, 34) else rng:NextNumber(42, 62)
 		local elbow = crown + V3(math.cos(angle) * reach * 0.45, lift * 0.7, math.sin(angle) * reach * 0.45)
 		local tip = crown + V3(math.cos(angle + 0.12) * reach, lift, math.sin(angle + 0.12) * reach)
-		PartKit.rod(model, crown - V3(0, 10, 0), elbow, 3.6, PartKit.with(bark, { Collide = false }))
-		PartKit.rod(model, elbow, tip, 2, PartKit.with(bark, { Collide = false }))
+		PartKit.limb(model, { crown - V3(0, 12, 0), elbow, tip }, { 3.7, 2.3 }, PartKit.with(bark, { Collide = false }), 1.5)
 		local size = rng:NextNumber(58, 78)
 		local leaf = if index % 3 == 0 then P.LeafViolet else P.LeafTeal
-		PartKit.ellipsoid(model, CF(tip) * A(0, angle, rng:NextNumber(-0.1, 0.1)), V3(size, size * 0.42, size), PartKit.vary(leaf, rng, 0.12))
-		PartKit.ellipsoid(model, CF(tip + V3(rng:NextNumber(-20, 20), size * 0.2, rng:NextNumber(-20, 20))), V3(size * 0.62, size * 0.34, size * 0.62), PartKit.vary(leaf, rng, 0.14))
+		rng:NextNumber(-0.1, 0.1)
+		local tone = PartKit.vary(leaf, rng, 0.12)
+		-- One heavy cloud that throws the shadow, smaller ones that give it an outline
+		PartKit.ellipsoid(model, CF(tip) * A(0, angle, 0), V3(size * 0.86, size * 0.34, size * 0.86), PartKit.shade(tone, 0.84))
+		local top = tip + V3(rng:NextNumber(-20, 20) * 0.5, size * 0.17, rng:NextNumber(-20, 20) * 0.5)
+		PartKit.ellipsoid(model, CF(top), V3(size * 0.56, size * 0.3, size * 0.56), PartKit.with(PartKit.shade(PartKit.vary(leaf, rng, 0.14), 1.16), { Shadow = false }))
+		for lobe = 1, 4 do
+			local around = angle + lobe * rad(90) + extra:NextNumber(-0.5, 0.5)
+			local wide = size * extra:NextNumber(0.34, 0.5)
+			PartKit.ellipsoid(
+				model,
+				CF(tip + V3(math.cos(around) * size * 0.4, size * extra:NextNumber(-0.08, 0.1), math.sin(around) * size * 0.4)) * A(extra:NextNumber(-0.14, 0.14), around, 0),
+				V3(wide, wide * extra:NextNumber(0.46, 0.6), wide * 0.9),
+				PartKit.with(PartKit.shade(tone, extra:NextNumber(0.9, 1.12)), { Shadow = false })
+			)
+		end
 		-- Hanging star-seeds
 		for _ = 1, 3 do
 			local top = tip + V3(rng:NextNumber(-24, 24), -size * 0.14, rng:NextNumber(-24, 24))
@@ -136,8 +178,20 @@ local function elderlight(root, ctx)
 			PartKit.ball(model, top - V3(0, length + 1, 0), rng:NextNumber(0.9, 1.7), if index % 3 == 0 then P.LeafGlowViolet else P.LeafGlow)
 		end
 	end
-	PartKit.ellipsoid(model, CF(crown + V3(0, 74, 0)), V3(92, 44, 92), P.LeafTeal)
-	PartKit.ellipsoid(model, CF(crown + V3(14, 96, -10)), V3(58, 34, 58), P.LeafViolet)
+	-- The crown climbs in steps and ends in a light of its own
+	PartKit.ellipsoid(model, CF(crown + V3(0, 72, 0)), V3(82, 38, 82), PartKit.shade(P.LeafTeal, 0.84))
+	for index = 0, 6 do
+		local angle = index / 7 * math.pi * 2 + 0.3
+		local wide = extra:NextNumber(34, 46)
+		PartKit.ellipsoid(
+			model,
+			CF(crown + V3(math.cos(angle) * 34, 76 + (index % 3) * 5, math.sin(angle) * 34)) * A(0, angle, extra:NextNumber(-0.14, 0.14)),
+			V3(wide, wide * 0.52, wide),
+			PartKit.with(PartKit.shade(if index % 3 == 0 then P.LeafViolet else P.LeafTeal, extra:NextNumber(0.92, 1.12)), { Shadow = false })
+		)
+	end
+	PartKit.ellipsoid(model, CF(crown + V3(8, 94, -6)), V3(56, 30, 56), P.LeafViolet)
+	PartKit.ellipsoid(model, CF(crown + V3(-10, 104, 8)), V3(34, 20, 34), PartKit.with(PartKit.shade(P.LeafTeal, 1.16), { Shadow = false }))
 	local heart = PartKit.ball(model, base + V3(0, 26, 0), 4, P.LeafGlow)
 	PartKit.light(heart, Color3.fromRGB(120, 246, 226), 2.6, 60, false)
 	for index = 0, 3 do

@@ -218,6 +218,12 @@ for (const [input, output] of jobs) {
           const f = [[0, 1, 2], [0, 2, 3], [3, 2, 5], [3, 5, 4], [0, 4, 5], [0, 5, 1], [0, 3, 4], [1, 5, 2]]
           shape.setAttribute('position', new THREE.Float32BufferAttribute(f.flat().flatMap((i) => v[i]), 3))
           shape.computeVertexNormals()
+        } else if (part.shape === 'CornerWedge') {
+          shape = new THREE.BufferGeometry()
+          const v = [[-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, .5], [.5, .5, -.5]]
+          const f = [[0, 1, 2], [0, 2, 3], [1, 4, 2], [0, 4, 1], [3, 4, 0], [2, 4, 3]]
+          shape.setAttribute('position', new THREE.Float32BufferAttribute(f.flat().flatMap((i) => v[i]), 3))
+          shape.computeVertexNormals()
         } else shape = new THREE.BoxGeometry(1, 1, 1)
         const material = part.neon ? new THREE.MeshBasicMaterial({ color: rgb(part.color) }) : new THREE.MeshStandardMaterial({ color: rgb(part.color), roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide })
         material.transparent = part.clear > 0.02

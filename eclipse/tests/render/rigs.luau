@@ -39,8 +39,8 @@ local materials, materialIndex, parts, lights = {}, {}, {}, {}
 local function export(model)
 	for _, instance in model:GetDescendants() do
 		local class = instance.ClassName
-		if (class == "Part" or class == "WedgePart") and instance.Transparency < 0.99 then
-			local shape = if class == "WedgePart" then 1 else 0
+		if (class == "Part" or class == "WedgePart" or class == "CornerWedgePart") and instance.Transparency < 0.99 then
+			local shape = if class == "WedgePart" then 1 elseif class == "CornerWedgePart" then 4 else 0
 			if class == "Part" then
 				local name = instance.Shape.Name
 				shape = if name == "Cylinder" then 2 elseif name == "Ball" then 3 else 0

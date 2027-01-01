@@ -215,7 +215,9 @@ local function refreshEcho(echo: any)
 	echo.Taken = taken
 	for _, item in echo.Model:GetDescendants() do
 		if item:IsA("BasePart") and item.Name ~= "Root" then
-			item.Color = ColorConfig.Guide
+			if item.Material == Enum.Material.Neon then
+				item.Color = ColorConfig.Guide
+			end
 			item.LocalTransparencyModifier = if taken then 1 else 0
 		elseif item:IsA("Light") then
 			item.Color = ColorConfig.Guide
@@ -241,6 +243,11 @@ local function refreshWaystone(stone: any)
 		light.Brightness = if stone.Known then 2.2 else 2.8
 		light.Color = color
 		core.Color = color
+		for _, item in stone.Model:GetDescendants() do
+			if item.Name == "Shine" then
+				item.Color = color
+			end
+		end
 		local sparks = core:FindFirstChildOfClass("ParticleEmitter")
 		if sparks then
 			sparks.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.3))
@@ -426,10 +433,12 @@ function Scenery.Update(dt: number)
 
 	for _, echo in echoes do
 		if not echo.Taken and (echo.Spot - camera).Magnitude < 90 then
-			local core = echo.Model:FindFirstChild("Core")
-			if core then
-				echo.Home = echo.Home or core.Position
-				core.CFrame = CFrame.new(echo.Home + V3(0, math.sin(clock * 1.6 + echo.Spot.X) * 0.35, 0)) * CFrame.Angles(clock * 0.7, clock * 1.1, 0)
+			local heart = echo.Model:FindFirstChild("Heart")
+			if heart then
+				echo.Home = echo.Home or heart:GetPivot()
+				heart:PivotTo(
+					echo.Home * CFrame.new(0, math.sin(clock * 1.6 + echo.Spot.X) * 0.35, 0) * CFrame.Angles(math.sin(clock * 0.7) * 0.3, clock * 1.1, 0)
+				)
 			end
 		end
 	end

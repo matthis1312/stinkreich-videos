@@ -34,6 +34,8 @@ local function shapeOf(part)
 	local class = part.__c.name
 	if class == "WedgePart" then
 		return "wedge"
+	elseif class == "CornerWedgePart" then
+		return "corner"
 	elseif class == "Part" then
 		local shape = part.__p.Shape
 		if shape then
@@ -206,6 +208,12 @@ local function rayEntry(entry, ox, oy, oz, dx, dy, dz)
 	if entry.shape == "wedge" then
 		local length = sqrt(hy * hy + hz * hz)
 		if not plane(0, hz / length, -hy / length, 0) then
+			return nil
+		end
+	elseif entry.shape == "corner" then
+		-- Peak above (+X, -Z): one slope falls towards -X, the other towards +Z
+		local a, b = sqrt(hx * hx + hy * hy), sqrt(hy * hy + hz * hz)
+		if not (plane(-hy / a, hx / a, 0, 0) and plane(0, hz / b, hy / b, 0)) then
 			return nil
 		end
 	elseif entry.shape == "cylinder" then

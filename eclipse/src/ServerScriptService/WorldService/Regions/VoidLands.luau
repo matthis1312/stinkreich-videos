@@ -11,6 +11,7 @@ local WorldLayout = require(ReplicatedStorage.Configurations.WorldLayout)
 local Kits = script.Parent.Parent.Kits
 local P = require(Kits.Palette)
 local Gothic = require(Kits.Gothic)
+local Village = require(Kits.Village)
 local Nature = require(Kits.Nature)
 local Exotic = require(Kits.Exotic)
 
@@ -56,12 +57,10 @@ local function tornRoad(root, ctx)
 	Gothic.brazier(model, camp + V3(-2, 0, -2), 1.1, true, Color3.fromRGB(190, 100, 255))
 	for index = 0, 2 do
 		local tent = CF(camp + V3(-16 + index * 15, 0, -13 - (index % 2) * 5)) * A(0, 0.3 * (index - 1), 0)
-		for _, side in { -1, 1 } do
-			PartKit.block(model, tent * CF(side * 2.4, 3.2, 0) * A(0, 0, side * rad(36)), V3(0.25, 8, 9), P.BannerIndigo)
-		end
+		Village.tent(model, tent, 9.4, 6.4, 9, P.BannerIndigo)
 	end
 	for index = 1, 4 do
-		PartKit.block(model, CF(camp + V3(-10 + index * 3, 1.2, 8 + (index % 2) * 2.6)) * A(0, index, 0), V3(2.4, 2.4, 2.4), P.PlanksDark)
+		Village.crate(model, CF(camp + V3(-10 + index * 3, 0, 8 + (index % 2) * 2.6)) * A(0, index, 0), 2.4)
 	end
 	emitter(model, camp + V3(0, 4, 0), V3(50, 6, 50), "Void", { Rate = 5 })
 end

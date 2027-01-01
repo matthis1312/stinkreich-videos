@@ -13,6 +13,7 @@ local WorldLayout = require(ReplicatedStorage.Configurations.WorldLayout)
 local Kits = script.Parent.Parent.Kits
 local P = require(Kits.Palette)
 local Nature = require(Kits.Nature)
+local Statues = require(Kits.Statues)
 local Exotic = require(Kits.Exotic)
 
 local V3 = Vector3.new
@@ -79,7 +80,7 @@ local function landing(root, ctx)
 	-- Gate of Wings: the first thing a climber sees
 	local gate = c + V3(0, 0, -36)
 	for _, side in { -1, 1 } do
-		Exotic.wingedStatue(model, CF(gate + V3(side * 21, 0.4, 0)) * A(0, rad(180), 0), 1.75, side > 0)
+		Statues.winged(model, CF(gate + V3(side * 21, 0.4, 0)) * A(0, rad(180), 0), 1.75, side > 0)
 		Exotic.skyColumn(model, gate + V3(side * 11, 0.4, 0), 27, 2, false)
 		Exotic.skyColumn(model, gate + V3(side * 11, 0.4, 9), 27, 2, false)
 	end
@@ -121,13 +122,11 @@ local function garden(root, ctx)
 			local distance = if ring == 1 then 25 else 40
 			local p = spot("Garden", math.cos(angle) * distance, math.sin(angle) * distance)
 			if index % 2 == 0 then
-				PartKit.block(model, CF(p + V3(0, 1.6, 0)) * A(0, -angle, 0), V3(3, 4, 11), PartKit.vary(P.LeafTeal, rng, 0.16))
-				PartKit.block(model, CF(p + V3(0, 0.2, 0)) * A(0, -angle, 0), V3(4.4, 1.4, 12.4), P.SkyMarble)
+				Exotic.hedge(model, CF(p) * A(0, -angle, 0), PartKit.vary(P.LeafTeal, rng, 0.16))
 			elseif ring == 2 then
 				Nature.broadTree(model, p, rng:NextNumber(16, 24), rng, if index % 4 == 1 then P.LeafSakura else P.LeafViolet, P.BarkPale)
 			else
-				PartKit.cylinder(model, CF(p + V3(0, 1, 0)), 3.4, 2.4, P.SkyMarble)
-				PartKit.cylinder(model, CF(p + V3(0, 1.4, 0)), 2.7, 2, P.Water)
+				Exotic.basin(model, p)
 			end
 		end
 	end
@@ -149,10 +148,7 @@ local function archive(root, ctx)
 		local angle = index / 8 * math.pi * 2 + rad(22)
 		local frame = CF(c + V3(math.cos(angle) * 15, 2.8, math.sin(angle) * 15)) * A(0, -angle + rad(90), 0)
 		if index % 4 ~= 1 then
-			PartKit.block(model, frame * CF(0, 5, 0), V3(8, 10, 2), P.Planks)
-			for shelf = 0, 2 do
-				PartKit.block(model, frame * CF(0, 1.8 + shelf * 3, 0), V3(7.2, 2.3, 2.2), PartKit.vary(if shelf % 2 == 0 then P.BannerIndigo else P.BannerCrimson, rng, 0.4))
-			end
+			Exotic.bookshelf(model, frame, rng)
 		end
 	end
 	PartKit.cylinder(model, CF(c + V3(0, 4, 0)), 2.2, 4, P.SkyMarble)
@@ -164,8 +160,7 @@ local function archive(root, ctx)
 	for index = 1, 14 do
 		local angle, distance = rng:NextNumber(0, 6.28), rng:NextNumber(6, 28)
 		local book = CF(c + V3(math.cos(angle) * distance, rng:NextNumber(7, 19), math.sin(angle) * distance)) * A(rng:NextNumber(-0.6, 0.6), rng:NextNumber(0, 6), rng:NextNumber(-0.6, 0.6))
-		PartKit.block(model, book, V3(1.8, 0.5, 2.4), PartKit.vary(if index % 2 == 0 then P.BannerIndigo else P.BannerCrimson, rng, 0.4))
-		PartKit.block(model, book * CF(0.1, 0, 0), V3(1.7, 0.36, 2.3), PartKit.with(P.ShrineWall, { Collide = false }))
+		Exotic.book(model, book, PartKit.vary(if index % 2 == 0 then P.BannerIndigo else P.BannerCrimson, rng, 0.4))
 	end
 	for index = 0, 5 do
 		local angle = index / 6 * math.pi * 2
@@ -251,8 +246,7 @@ local function temple(root, ctx)
 	for _, side in { -1, 1 } do
 		for index = 0, 2 do
 			local p = c + V3(side * 64, 0, 44 - index * 44)
-			PartKit.cylinder(model, CF(p + V3(0, 3, 0)), 2.4, 6, P.SkyMarble)
-			local flame = PartKit.cylinder(model, CF(p + V3(0, 6.4, 0)), 1.7, 1, P.SkyGlow)
+			local flame = Exotic.skyBrazier(model, p)
 			PartKit.light(flame, P.SkyGlow.Color, 2, 40, false)
 			Particles.world(flame, "Fire", { Rate = 12, Color = Particles.colors(Color3.fromRGB(255, 244, 200), Color3.fromRGB(140, 180, 255)) })
 		end
@@ -272,7 +266,7 @@ local function ascent(root, ctx)
 	local c = spot("Ascent", 0, 0)
 	PartKit.cylinder(model, CF(c + V3(0, -0.2, 0)), 22, 2, P.SkyPaving)
 	for _, side in { -1, 1 } do
-		Exotic.wingedStatue(model, CF(c + V3(side * 15, 0.4, -10)) * A(0, rad(180), 0), 1.2, side < 0)
+		Statues.winged(model, CF(c + V3(side * 15, 0.4, -10)) * A(0, rad(180), 0), 1.2, side < 0)
 		Exotic.skyColumn(model, c + V3(side * 18, 0.4, 12), 15, 1.5, side > 0)
 	end
 	-- Great stair up to the temple gate
@@ -324,7 +318,7 @@ local function ascent(root, ctx)
 	local s = spot("Secret", 0, 0)
 	Nature.broadTree(secret, s + V3(-7, 0, -6), 30, rng, P.LeafAutumn, P.BarkPale)
 	PartKit.cylinder(secret, CF(s + V3(3, 0.2, 4)), 7, 1, P.SkyMarbleBlue)
-	Exotic.wingedStatue(secret, CF(s + V3(8, 0, -10)) * A(0, rad(140), 0), 0.8, true)
+	Statues.winged(secret, CF(s + V3(8, 0, -10)) * A(0, rad(140), 0), 0.8, true)
 	emitter(secret, s + V3(0, 8, 0), V3(30, 10, 30), "Petals", { Rate = 6, Color = Particles.colors(P.SkyGold.Color) })
 end
 

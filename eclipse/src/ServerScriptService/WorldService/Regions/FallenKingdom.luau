@@ -14,6 +14,7 @@ local Gothic = require(Kits.Gothic)
 local Village = require(Kits.Village)
 local Shrine = require(Kits.Shrine)
 local Nature = require(Kits.Nature)
+local Statues = require(Kits.Statues)
 local Exotic = require(Kits.Exotic)
 
 local V3 = Vector3.new
@@ -100,6 +101,7 @@ local function firstLight(root, ctx)
 		local angle = index / 6 * math.pi * 2
 		PartKit.block(model, CF(-20 + math.cos(angle) * 5, y + 0.5, 869 + math.sin(angle) * 5) * A(0, -angle, 0), V3(1, 0.4, 2.2), P.TimberDark)
 	end
+	Village.dummy(model, facing(V3(-20, y + 0.5, 869), V3(0, y, 884)))
 	for _ = 1, 9 do
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local distance = rng:NextNumber(36, 46)
@@ -158,7 +160,7 @@ local function pilgrimsPath(root, ctx)
 				if rng:NextNumber() < 0.6 then
 					Gothic.torch(model, position)
 				else
-					Gothic.mourner(model, CFrame.lookAt(position, position + direction), 0.9)
+					Statues.mourner(model, CFrame.lookAt(position, position + direction), 0.9)
 				end
 			end
 		end)
@@ -184,7 +186,7 @@ local function ashgate(root, ctx)
 	PartKit.cylinder(model, CF(0, y + 1, 468), 8, 2.4, P.KeepTrim)
 	PartKit.cylinder(model, CF(0, y + 1.3, 468), 6.9, 2.2, PartKit.with(P.Water, { Color = Color3.fromRGB(70, 84, 150) }))
 	PartKit.cylinder(model, CF(0, y + 3, 468), 1.7, 6, P.KeepDark)
-	Gothic.knightStatue(model, CF(0, y + 4.6, 468) * A(0, rad(180), 0), 0.62, { Broken = true })
+	Statues.knight(model, CF(0, y + 4.6, 468) * A(0, rad(180), 0), 0.62, { Broken = true })
 	for index = 0, 7 do
 		local angle = index / 8 * math.pi * 2 + rad(22)
 		Village.lamp(model, CFrame.lookAt(V3(math.cos(angle) * 25, y + 0.2, 468 + math.sin(angle) * 25), V3(0, y, 468)), nil, 12)
@@ -222,11 +224,9 @@ local function ashgate(root, ctx)
 	heat:AddTag("FlickerLight")
 	coals:SetAttribute("Ambient", "Forge")
 	coals:AddTag("AmbientSound")
-	PartKit.block(model, CF(forge + V3(1, 2.2, 1)), V3(1.8, 2.6, 1.6), P.Timber) -- anvil
-	PartKit.block(model, CF(forge + V3(1, 3.9, 1)), V3(1.5, 1, 3.6), P.Iron)
-	for index = 1, 5 do
-		PartKit.block(model, CF(forge + V3(12, 7, -8 + index * 1.2)) * A(0, 0, 0.1), V3(0.2, 5, 0.4), P.Iron)
-	end
+	Village.anvil(model, CF(forge + V3(1, 1, 1)))
+	Village.barrel(model, forge + V3(4, 1, 7), 0.9)
+	Village.tools(model, CF(forge + V3(12.2, 7.6, -7)) * A(0, rad(90), 0))
 
 	-- Outer ring: burnt and collapsed homes
 	local ruins = {
@@ -292,9 +292,9 @@ local function graveyard(root, ctx)
 	end
 	-- Mausoleum
 	Gothic.hall(model, CF(cx + 20, cy, cz - 34) * A(0, rad(180), 0), 18, 22, 13, { Hollow = true, Rise = 10, Glass = P.DarkVoid })
-	Gothic.mourner(model, CF(cx + 6, cy, cz - 20) * A(0, rad(180), 0), 1.4)
-	Gothic.mourner(model, CF(cx + 34, cy, cz - 20) * A(0, rad(180), 0), 1.4)
-	Gothic.knightStatue(model, CF(cx, cy, cz) * A(0, rad(-90), 0), 0.8, {})
+	Statues.mourner(model, CF(cx + 6, cy, cz - 20) * A(0, rad(180), 0), 1.4)
+	Statues.mourner(model, CF(cx + 34, cy, cz - 20) * A(0, rad(180), 0), 1.4)
+	Statues.knight(model, CF(cx, cy, cz) * A(0, rad(-90), 0), 0.8, {})
 	for index = 0, 13 do
 		local angle = index / 14 * math.pi * 2
 		local x, z = cx + math.cos(angle) * 50, cz + math.sin(angle) * 46
@@ -336,10 +336,7 @@ local function farmstead(root, ctx)
 		PartKit.block(model, CF(cx + 24 - index * 4.4, cy + 0.1, cz + 6), V3(2, 0.8, 30), PartKit.style(Enum.Material.Mud, 74, 62, 58))
 	end
 	-- Scarecrow
-	PartKit.block(model, CF(cx + 14, cy + 4, cz + 8), V3(0.4, 8, 0.4), P.TimberDark)
-	PartKit.block(model, CF(cx + 14, cy + 5.8, cz + 8), V3(6, 0.4, 0.4), P.TimberDark)
-	PartKit.block(model, CF(cx + 14, cy + 5, cz + 8), V3(2.2, 2.8, 1), PartKit.with(P.Canvas, {}))
-	PartKit.ball(model, V3(cx + 14, cy + 7.6, cz + 8), 0.9, P.Straw)
+	Village.scarecrow(model, facing(V3(cx + 14, cy, cz + 8), V3(cx - 10, cy, cz - 4)))
 	Village.fence(model, {
 		V3(cx - 40, ctx.ground(cx - 40, cz + 14), cz + 14), V3(cx - 34, ctx.ground(cx - 34, cz + 38), cz + 38),
 		V3(cx, ctx.ground(cx, cz + 44), cz + 44), V3(cx + 36, ctx.ground(cx + 36, cz + 32), cz + 32),
@@ -369,7 +366,7 @@ local function bridge(root, ctx)
 		for _, side in { -1, 1 } do
 			PartKit.block(model, CF(side * 13, 18, z), V3(6, 40, 6), P.KeepStone)
 			PartKit.cone(model, CF(side * 13, 38, z), 4.2, 9, 4, P.KeepTrim)
-			Gothic.mourner(model, CF(side * 10.6, deckY + 3.6, z) * A(0, side * rad(90), 0), 1.05)
+			Statues.mourner(model, CF(side * 10.6, deckY + 3.6, z) * A(0, side * rad(90), 0), 1.05)
 		end
 	end
 	for _, z in { 316 + 24, 292, 268 - 24 } do
@@ -472,8 +469,8 @@ local function keep(root, ctx)
 	local court = PartKit.model(root, "KeepCourtyard")
 	PartKit.block(court, CF(0, y - 0.6, 100), V3(30, 1.6, 96), P.KeepPaving)
 	PartKit.block(court, CF(0, y - 0.7, 96), V3(150, 1.6, 26), P.KeepPaving)
-	Gothic.knightStatue(court, CF(-36, y, 98) * A(0, rad(180), 0), 1.7, { Eyes = P.WindowVoid })
-	Gothic.knightStatue(court, CF(36, y, 98) * A(0, rad(180), 0), 1.7, { Eyes = P.WindowVoid, Broken = true })
+	Statues.knight(court, CF(-36, y, 98) * A(0, rad(180), 0), 1.7, { Eyes = P.WindowVoid })
+	Statues.knight(court, CF(36, y, 98) * A(0, rad(180), 0), 1.7, { Eyes = P.WindowVoid, Broken = true })
 	for index = 0, 2 do
 		for _, side in { -1, 1 } do
 			Gothic.brazier(court, V3(side * 17, y + 0.2, 132 - index * 28), 1.2)
@@ -482,14 +479,10 @@ local function keep(root, ctx)
 	-- Ruined chapel (west) and armoury (east)
 	Gothic.hall(court, CF(-84, y, 82) * A(0, rad(-90), 0), 28, 52, 24, { Hollow = true, Roofless = true, Rise = 20, Glass = P.WindowMoon })
 	Gothic.rubble(court, V3(-80, y, 80), 14, 14, P.KeepStone, rng)
-	Gothic.mourner(court, CF(-102, y, 82) * A(0, rad(-90), 0), 1.5)
+	Statues.mourner(court, CF(-102, y, 82) * A(0, rad(-90), 0), 1.5)
 	Gothic.hall(court, CF(86, y, 78) * A(0, rad(90), 0), 26, 46, 20, { Rise = 17 })
 	for index = 1, 4 do
-		local rack = CF(60, y, 58 + index * 9) * A(0, rad(90), 0)
-		PartKit.block(court, rack * CF(0, 2.6, 0), V3(5, 0.4, 0.5), P.Timber)
-		for blade = -1, 1 do
-			PartKit.block(court, rack * CF(blade * 1.5, 2.8, -0.4) * A(0.16, 0, 0), V3(0.35, 5, 0.14), P.Iron)
-		end
+		Village.rack(court, CF(60, y, 58 + index * 9) * A(0, rad(90), 0))
 	end
 	for _, spot in { V3(-108, y, 128), V3(104, y, 122), V3(-60, y, 128), V3(108, y, 44), V3(-108, y, 44) } do
 		Nature.deadTree(court, spot, rng:NextNumber(20, 30), rng)
@@ -506,7 +499,7 @@ local function keep(root, ctx)
 	for _, side in { -1, 1 } do
 		PartKit.block(terrace, CF(side * 23, y + 7, 43), V3(6, 15, 36), P.KeepStone)
 		PartKit.block(terrace, CF(side * 23, y + 15, 43), V3(7.4, 1.4, 37), P.KeepTrim)
-		Gothic.knightStatue(terrace, CF(side * 23, y + 15.6, 54) * A(0, rad(180), 0), 0.8, { Eyes = P.WindowVoid })
+		Statues.knight(terrace, CF(side * 23, y + 15.6, 54) * A(0, rad(180), 0), 0.8, { Eyes = P.WindowVoid })
 		Gothic.brazier(terrace, V3(side * 23, y + 15.6, 34), 1.2)
 		-- Balustrade along the terrace edge
 		for index = 0, 5 do
@@ -608,7 +601,7 @@ local function watchtower(root, ctx)
 	end
 	PartKit.cylinder(model, CF(base + V3(0, 59.4, 0)), 12, 1.2, P.KeepFloor)
 	Gothic.brazier(model, base + V3(0, 60, 5), 1.2, true, Color3.fromRGB(120, 160, 255))
-	Gothic.mourner(model, CF(base + V3(18, 0, 22)) * A(0, rad(40), 0), 1.2)
+	Statues.mourner(model, CF(base + V3(18, 0, 22)) * A(0, rad(40), 0), 1.2)
 	Gothic.rubble(model, base + V3(-14, 0, 14), 12, 12, P.KeepStone, rng)
 	for index = 1, 3 do
 		local angle = index * 2.1
@@ -624,18 +617,12 @@ local function barracks(root, ctx)
 	Gothic.hall(model, CF(base + V3(0, 0, -18)) * A(0, rad(180), 0), 24, 34, 15, { Hollow = true, Rise = 14, Roofless = true })
 	Gothic.squareTower(model, base + V3(-26, 0, -20), 12, 34, { RoofHeight = 20, Pinnacle = 7, WindowColumns = { 0 } })
 	for index = -2, 2 do
-		local x = base.X + index * 8
-		PartKit.cylinder(model, CF(x, base.Y + 2.6, base.Z + 20), 0.3, 5, P.Timber)
-		PartKit.block(model, CF(x, base.Y + 3.6, base.Z + 20), V3(3.6, 0.4, 0.4), P.Timber)
-		PartKit.cylinder(model, CF(x, base.Y + 3.2, base.Z + 20), 0.8, 2.4, P.Straw)
+		Village.dummy(model, CF(base.X + index * 8, base.Y, base.Z + 20) * A(0, index * 0.14, 0))
 	end
 	for _, side in { -1, 1 } do
 		-- Canvas tents
 		local tent = CF(base + V3(side * 24, 0, 12)) * A(0, side * 0.5, 0)
-		for _, s in { -1, 1 } do
-			PartKit.block(model, tent * CF(s * 2.8, 3.6, 0) * A(0, 0, s * rad(36)), V3(0.25, 9, 11), if side > 0 then P.BannerCrimson else P.Canvas)
-		end
-		PartKit.block(model, tent * CF(0, 3.6, 5.4), V3(0.4, 7.4, 0.4), P.Timber)
+		Village.tent(model, tent, 10.6, 7.2, 11, if side > 0 then P.BannerCrimson else P.Canvas)
 		Gothic.banner(model, CF(base + V3(side * 14, 14, 2)), 4, 11, P.BannerCrimson)
 		PartKit.cylinder(model, CF(base + V3(side * 14, 7, 2.4)), 0.3, 14, P.Timber)
 	end
@@ -688,9 +675,7 @@ local function descent(root, ctx)
 		local inner = V3(math.cos((a0 + a1) / 2), 0, math.sin((a0 + a1) / 2))
 		if index % 6 == 3 then
 			local post = center + inner * (radius - 4.6) + V3(0, (p0.Y + p1.Y) / 2, 0)
-			PartKit.cylinder(model, CF(post + V3(0, 3, 0)), 0.3, 7, P.DeepBronze)
-			local lamp = PartKit.ball(model, post + V3(0, 6.8, 0), 0.8, P.DeepGlow)
-			PartKit.light(lamp, P.DeepGlow.Color, 1.6, 30, false)
+			Exotic.deepLamp(model, post + V3(0, 6.8, 0), 6.8, 0.8, P.DeepGlow, 30)
 		end
 		if index % 13 == 6 then
 			Exotic.pylon(model, center + inner * 45.6 + V3(0, p0.Y - 22, 0), 44, 5, P.DeepGlow)
@@ -714,7 +699,7 @@ local function windspire(root, ctx)
 		Exotic.skyColumn(model, base + V3(math.cos(angle) * 28, 0.4, math.sin(angle) * 28), if broken then rng:NextNumber(5, 12) else 20, 1.7, broken)
 	end
 	for _, side in { -1, 1 } do
-		Exotic.wingedStatue(model, CF(base + V3(side * 14, 0.8, 20)) * A(0, rad(180), 0), 1.1, side > 0)
+		Statues.winged(model, CF(base + V3(side * 14, 0.8, 20)) * A(0, rad(180), 0), 1.1, side > 0)
 	end
 	-- The spire itself: an open lattice needle that hums in the wind
 	for index = 0, 5 do

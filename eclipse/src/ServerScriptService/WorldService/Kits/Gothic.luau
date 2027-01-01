@@ -343,33 +343,43 @@ function Gothic.flyingButtress(parent, foot, top, style)
 	end
 end
 
+-- Clustered pillar on a turned plinth. Broken ones end at different heights, with a piece
+-- of the capital lying at their foot.
 function Gothic.pillar(parent, position, height, radius, options)
 	options = options or {}
 	local style = options.Style or P.KeepTrim
+	local soft, dark = PartKit.with(style, { Collide = false }), PartKit.with(P.KeepDark, { Collide = false })
 	local broken = options.Broken
-	PartKit.block(parent, CF(position + V3(0, 0.8, 0)), V3(radius * 3, 1.6, radius * 3), P.KeepDark)
+	local rng = Random.new(math.floor(position.X * 13 + position.Z * 5))
+	PartKit.block(parent, CF(position + V3(0, 0.55, 0)), V3(radius * 3, 1.1, radius * 3), P.KeepDark)
+	PartKit.cylinder(parent, CF(position + V3(0, 1.36, 0)), radius * 1.44, 0.56, PartKit.shade(dark, 1.3))
 	PartKit.cylinder(parent, CF(position + V3(0, height / 2 + 1, 0)), radius, height, style)
 	-- Four attached shafts give the clustered gothic profile
 	for index = 0, 3 do
 		local angle = index * rad(90) + rad(45)
-		PartKit.cylinder(
-			parent,
-			CF(position + V3(math.cos(angle) * radius, height * (if broken then 0.42 else 0.5) + 1, math.sin(angle) * radius)),
-			radius * 0.34,
-			height * (if broken then 0.84 else 1),
-			style
-		)
+		local tall = height * (if broken then rng:NextNumber(0.5, 0.94) else 1)
+		PartKit.cylinder(parent, CF(position + V3(math.cos(angle) * radius, tall / 2 + 1, math.sin(angle) * radius)), radius * 0.34, tall, soft)
+	end
+	for index = 1, if height > 12 then 2 else 1 do
+		local y = 1 + height * (if height > 12 then index / 3 else 0.42)
+		PartKit.cylinder(parent, CF(position + V3(0, y, 0)), radius * 1.4, math.min(0.5, radius * 0.3), dark)
 	end
 	if broken then
-		local rng = Random.new(math.floor(position.X * 13 + position.Z * 5))
-		PartKit.block(
-			parent,
-			CF(position + V3(0, height + 1.4, 0)) * A(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, 3), rng:NextNumber(-0.3, 0.3)),
-			V3(radius * 1.5, radius * 1.4, radius * 1.4),
-			style
-		)
+		-- Jagged break: three splinters of different height, turned against each other
+		local spin = rng:NextNumber(0, 6)
+		for index = 0, 2 do
+			local splinter = CF(position + V3(0, height + 1, 0)) * A(0, spin + index * 2.1, 0)
+			local tall = radius * rng:NextNumber(0.5, 1.5)
+			PartKit.wedge(parent, splinter * CF(0, tall / 2 - 0.05, radius * 0.3), V3(radius * 1.05, tall, radius * 1.05), if index == 1 then PartKit.shade(soft, 0.86) else soft)
+		end
+		local turn = rng:NextNumber(0, 6)
+		local fallen = CF(position + V3(math.cos(turn) * radius * 2.5, radius * 0.5, math.sin(turn) * radius * 2.5)) * A(rng:NextNumber(0.3, 0.7), turn, rng:NextNumber(-0.3, 0.3))
+		PartKit.cylinder(parent, fallen, radius * 0.9, radius * 1.1, soft)
+		PartKit.block(parent, fallen * CF(0, radius * 0.7, 0), V3(radius * 2, radius * 0.4, radius * 2), dark)
 	else
-		PartKit.block(parent, CF(position + V3(0, height + 1.6, 0)), V3(radius * 3.2, 1.6, radius * 3.2), P.KeepDark)
+		PartKit.cylinder(parent, CF(position + V3(0, height + 0.9, 0)), radius * 1.44, 0.7, soft)
+		PartKit.cylinder(parent, CF(position + V3(0, height + 1.42, 0)), radius * 1.56, 0.5, PartKit.shade(dark, 1.3))
+		PartKit.block(parent, CF(position + V3(0, height + 2, 0)), V3(radius * 3.2, 0.8, radius * 3.2), P.KeepDark)
 	end
 end
 
@@ -412,120 +422,91 @@ function Gothic.banner(parent, frame, width, height, cloth, emblem)
 	end
 end
 
--- Standing fire bowl. Returns the bowl so callers can tag it.
+-- Standing fire bowl on curled legs, its rim cut like the corona of the dark sun.
+-- Returns the bowl so callers can tag it.
 function Gothic.brazier(parent, position, scale, lit, color)
 	scale = scale or 1
 	color = color or Color3.fromRGB(255, 150, 74)
+	local burning = lit ~= false
+	local B = PartKit.carver(parent, CF(position), scale, P.Iron)
+	local rust, char = PartKit.with(P.Rust, { Collide = false }), PartKit.with(P.DarkVoid, { Collide = false, Shadow = false })
 	for index = 0, 2 do
 		local angle = index / 3 * math.pi * 2
-		PartKit.rod(
-			parent,
-			position + V3(math.cos(angle) * 1.5, 0, math.sin(angle) * 1.5) * scale,
-			position + V3(math.cos(angle) * 0.7, 3.4, math.sin(angle) * 0.7) * scale,
-			0.16 * scale,
-			P.Iron
-		)
+		local x, z = math.cos(angle), math.sin(angle)
+		B.ball({ x * 1.86, 0.24, z * 1.86 }, 0.28)
+		B.rod({ x * 1.8, 0.3, z * 1.8 }, { x * 1.1, 0.8, z * 1.1 }, 0.17)
+		B.rod({ x * 1.12, 0.74, z * 1.12 }, { x * 0.56, 2.2, z * 0.56 }, 0.16)
+		B.rod({ x * 0.56, 2.1, z * 0.56 }, { x * 1.16, 3.6, z * 1.16 }, 0.16)
 	end
-	local bowl = PartKit.cylinder(parent, CF(position + V3(0, 3.8, 0) * scale), 1.5 * scale, 0.9 * scale, P.Iron)
+	B.drum({ 0, 2.16, 0 }, 0.72, 0.24, rust)
+	B.egg({ 0, 3.66, 0 }, { 2.9, 1.5, 2.9 })
+	local bowl = PartKit.cylinder(parent, CF(position + V3(0, 4, 0) * scale), 1.48 * scale, 0.6 * scale, P.Iron)
 	bowl.Name = "Bowl"
-	PartKit.cylinder(parent, CF(position + V3(0, 4.3, 0) * scale), 1.7 * scale, 0.3 * scale, P.Rust)
+	B.drum({ 0, 4.3, 0 }, 1.7, 0.24, rust)
+	B.corona(4.3, 1.6, 8, 1)
 	local coals = PartKit.cylinder(
 		parent,
 		CF(position + V3(0, 4.42, 0) * scale),
 		1.3 * scale,
 		0.2 * scale,
-		PartKit.with(P.Magma, { Color = if lit ~= false then color else Color3.fromRGB(40, 34, 40) })
+		PartKit.with(P.Magma, { Color = if burning then color else Color3.fromRGB(40, 34, 40) })
 	)
 	coals.Name = "Coals"
-	local fire = Particles.world(coals, "Fire", { Enabled = lit ~= false })
+	for index = 0, 2 do
+		local angle = index * 2.1 + position.X
+		B.rod({ math.cos(angle) * 1.1, 4.44, math.sin(angle) * 1.1 }, { -math.cos(angle) * 0.5, 4.8, -math.sin(angle) * 0.5 }, 0.17, char)
+		B.egg({ math.cos(angle + 1) * 0.72, 4.52, math.sin(angle + 1) * 0.72 }, { 0.56, 0.4, 0.5 }, char)
+	end
+	local fire = Particles.world(coals, "Fire", { Enabled = burning })
 	fire.Size = Particles.curve({ { 0, 1.6 * scale }, { 0.4, 2.5 * scale }, { 1, 0.4 * scale } })
-	Particles.world(coals, "Embers", { Enabled = lit ~= false })
+	Particles.world(coals, "Embers", { Enabled = burning })
 	local light = PartKit.light(coals, color, 2.2, 26 * scale, false)
 	light.Name = "FireLight"
-	light.Enabled = lit ~= false
+	light.Enabled = burning
 	light:SetAttribute("Flicker", true)
 	light:AddTag("FlickerLight")
 	return bowl, coals
 end
 
--- Wall or pole torch.
+-- Torch in the ground: a crooked pole held by stones, a wrapped head in an iron cage.
 function Gothic.torch(parent, position, color)
 	color = color or Color3.fromRGB(255, 156, 82)
-	PartKit.cylinder(parent, CF(position + V3(0, 2.6, 0)), 0.2, 5.2, P.TimberDark)
-	PartKit.cylinder(parent, CF(position + V3(0, 5.2, 0)), 0.45, 0.9, P.Iron)
-	local flame = PartKit.ball(parent, position + V3(0, 5.8, 0), 0.4, PartKit.with(P.Magma, { Color = color }))
+	local lean = A(rad(2.5), position.X % 6.28, rad(-3))
+	local B = PartKit.carver(parent, CF(position) * lean, 1, P.Iron)
+	B.drum({ 0, 2.4, 0 }, 0.2, 5.4, P.TimberDark)
+	B.drum({ 0, 3.5, 0 }, 0.28, 0.6, P.Rope)
+	B.drum({ 0, 4.9, 0 }, 0.34, 0.34)
+	B.drum({ 0, 5.5, 0 }, 0.56, 0.12)
+	for index = 0, 3 do
+		local angle = index * rad(90)
+		local x, z = math.cos(angle), math.sin(angle)
+		B.rod({ x * 0.3, 4.9, z * 0.3 }, { x * 0.66, 6.1, z * 0.66 }, 0.07)
+		if index < 3 then
+			local foot = angle * 1.33 + 0.4
+			PartKit.corner(
+				parent,
+				CF(position + V3(math.cos(foot) * 0.55, 0.3, math.sin(foot) * 0.55)) * A(0, -foot, 0),
+				V3(0.9, 0.8 + index * 0.14, 1),
+				PartKit.with(P.KeepDark, { Collide = false })
+			)
+		end
+	end
+	local flame = PartKit.ball(parent, (CF(position) * lean * CF(0, 5.7, 0)).Position, 0.42, PartKit.with(P.Magma, { Color = color }))
 	Particles.world(flame, "Fire", { Rate = 14, Size = Particles.curve({ { 0, 0.8 }, { 0.4, 1.2 }, { 1, 0.2 } }) })
 	local light = PartKit.light(flame, color, 1.6, 20, false)
 	light:AddTag("FlickerLight")
 	return flame
 end
 
--- Colossal knight resting on a greatsword; `scale` 1 is roughly 20 studs tall.
-function Gothic.knightStatue(parent, frame, scale, options)
-	options = options or {}
-	local stone = options.Style or P.KeepTrim
-	local dark = P.KeepDark
-	local function b(x, y, z, sx, sy, sz, style, rx, ry, rz)
-		PartKit.block(
-			parent,
-			frame * CF(x * scale, y * scale, z * scale) * A(rx or 0, ry or 0, rz or 0),
-			V3(sx, sy, sz) * scale,
-			style or stone
-		)
-	end
-	b(0, 1, 0, 9, 2, 8, dark)
-	b(0, 2.4, 0, 7.6, 1, 6.6, stone)
-	for _, side in { -1, 1 } do
-		b(side * 1.3, 5.2, 0, 1.9, 5, 2.2)
-		b(side * 1.3, 3.3, -0.5, 2.1, 0.9, 3)
-		b(side * 1.35, 7.4, -0.3, 2.2, 1.1, 2.4, dark)
-		-- Pauldrons and arms folded onto the hilt
-		b(side * 3, 13.6, 0, 2.6, 2, 3, dark, 0, 0, side * -0.3)
-		b(side * 2.7, 11.6, -0.8, 1.5, 3.4, 1.6, stone, 0.6, 0, side * 0.25)
-		b(side * 1.4, 10, -2.2, 1.3, 1.4, 2.8, stone, 0.25, side * -0.6, 0)
-	end
-	b(0, 9.2, 0, 4.2, 3, 2.6, dark)
-	b(0, 12, 0, 4.8, 4.2, 3.1)
-	b(0, 12.4, -1.6, 2.4, 2.8, 0.4, dark)
-	b(0, 9.6, 1.9, 5.4, 11, 0.5, dark, 0.08) -- cape
-	b(0, 15.8, 0, 2.3, 2.7, 2.5)
-	b(0, 15.7, -1.25, 0.5, 2.3, 0.3, dark)
-	b(0, 15.9, -1.3, 1.9, 0.35, 0.3, options.Eyes or dark)
-	for index = -1, 1 do
-		b(index * 0.8, 17.7 + (if index == 0 then 0.5 else 0), 0, 0.35, 1.8, 1.6, dark, 0, 0, -index * 0.2)
-	end
-	b(0, 6.2, -3, 1.3, 8.2, 0.5, dark) -- blade
-	b(0, 10.4, -3, 4, 0.6, 0.8)
-	b(0, 11.5, -3, 0.6, 2, 0.6, dark)
-	if options.Broken then
-		b(4.6, 2.6, -3.6, 2.1, 2.1, 2.1, stone, 0.5, 0.8, 0.3)
-	end
-end
-
--- Kneeling hooded mourner.
-function Gothic.mourner(parent, frame, scale, style)
-	style = style or P.KeepTrim
-	local function b(x, y, z, sx, sy, sz, s, rx, ry, rz)
-		PartKit.block(parent, frame * CF(x * scale, y * scale, z * scale) * A(rx or 0, ry or 0, rz or 0), V3(sx, sy, sz) * scale, s or style)
-	end
-	b(0, 0.6, 0, 6, 1.2, 6, P.KeepDark)
-	b(0, 2.4, 0.5, 4, 2.8, 4.4)
-	b(0, 4.8, 0.2, 3, 3.4, 2.6, style, -0.25)
-	b(0, 7.2, -0.8, 1.9, 2, 2, style, -0.35)
-	b(0, 7.5, -0.3, 2.5, 2.5, 2.3, style, -0.35)
-	for _, side in { -1, 1 } do
-		b(side * 1.5, 4.6, -1.3, 0.9, 0.9, 3, style, 0.5, side * 0.35)
-	end
-	b(0, 4.6, -2.6, 1, 1.4, 1)
-end
-
 -- Collapsed masonry.
 function Gothic.rubble(parent, center, radius, count, style, rng)
 	style = style or P.KeepStone
-	for _ = 1, count do
+	for index = 1, count do
 		local angle, distance = rng:NextNumber(0, math.pi * 2), math.sqrt(rng:NextNumber()) * radius
 		local size = rng:NextNumber(1, 3.6)
-		PartKit.block(
+		-- Hewn blocks between splinters, so the heap reads as a fallen wall
+		local shape = if index % 3 == 1 then PartKit.block elseif index % 3 == 2 then PartKit.wedge else PartKit.corner
+		shape(
 			parent,
 			CF(center + V3(math.cos(angle) * distance, size * 0.22, math.sin(angle) * distance))
 				* A(rng:NextNumber(-0.5, 0.5), rng:NextNumber(0, 6), rng:NextNumber(-0.5, 0.5)),

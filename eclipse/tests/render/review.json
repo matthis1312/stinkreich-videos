@@ -1,0 +1,1249 @@
+{
+ "models": [
+  {
+   "id": "rock",
+   "title": "Boulder",
+   "cells": [
+    {
+     "name": "Nature.rock",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      14
+     ]
+    },
+    {
+     "name": "Nature.rock",
+     "group": "CelestialForest",
+     "view": [
+      32,
+      14
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a weathered boulder half sunk in the ground",
+   "design": "Break the plain box into a faceted rock with an off-centre peak, slanted sides, one split-off shard leaning against it and a few pebbles at the foot",
+   "palette": "cold violet-grey slate, mossy green on the top faces",
+   "budget": 7
+  },
+  {
+   "id": "crystals",
+   "title": "Crystal cluster",
+   "cells": [
+    {
+     "name": "Nature.crystals",
+     "group": "ForgottenDepths",
+     "view": [
+      32,
+      10
+     ]
+    },
+    {
+     "name": "SingingHall#1",
+     "group": "ForgottenDepths",
+     "view": [
+      32,
+      10
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a cluster of five tall crystals",
+   "design": "Clean faceted quartz points whose tips sit exactly on the shaft with an off-centre peak, different heights and leans fanning out from one root, small shards around the foot, a brighter inner core",
+   "palette": "translucent teal with lighter edges",
+   "budget": 34
+  },
+  {
+   "id": "glowtree",
+   "title": "Glow tree",
+   "cells": [
+    {
+     "name": "Nature.glowTree",
+     "group": "CelestialForest",
+     "view": [
+      32,
+      8
+     ]
+    },
+    {
+     "name": "Nature.glowTree+",
+     "group": "CelestialForest",
+     "view": [
+      32,
+      8
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a slender magical tree, about nine players tall",
+   "design": "A gently curved tapering trunk with flaring roots, two or three forked branches, layered cloud-like leaf pads with a darker underside and lighter top, and hanging strands ending in tiny glowing buds",
+   "palette": "pale lavender bark, violet and teal leaves, mint glow",
+   "budget": 26
+  },
+  {
+   "id": "elderlight",
+   "title": "The Elderlight (landmark tree)",
+   "cells": [
+    {
+     "name": "Elderlight#1",
+     "group": "CelestialForest",
+     "view": [
+      32,
+      6
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a colossal sacred world tree, forty times as tall as a player",
+   "design": "A massive twisting trunk with huge buttress roots and a hollow in which a ring of light glows, strong branches, a full layered crown of many overlapping leaf clouds with a clear dome silhouette, hundreds of hanging light strands",
+   "palette": "pale lavender bark, violet and teal leaves, mint and lilac glow",
+   "budget": 230
+  },
+  {
+   "id": "blossom",
+   "title": "Blossom tree",
+   "cells": [
+    {
+     "name": "Nature.broadTree",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      8
+     ]
+    },
+    {
+     "name": "Nature.broadTree",
+     "group": "SkyKingdom",
+     "view": [
+      32,
+      8
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "an old blossoming cherry tree",
+   "design": "A bent trunk that forks into visible branches, a wide irregular crown of many smaller blossom clouds in three shades with gaps through which branches show, a few fallen petals",
+   "palette": "dark bark, pink blossoms from rose to near white",
+   "budget": 22
+  },
+  {
+   "id": "deadtree",
+   "title": "Dead tree",
+   "cells": [
+    {
+     "name": "Nature.deadTree",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      8
+     ]
+    },
+    {
+     "name": "Nature.deadTree",
+     "group": "VoidLands",
+     "view": [
+      32,
+      8
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a dead leafless tree",
+   "design": "A crooked trunk that tapers from a splayed root foot, a knot hole, branches that get thinner with every fork and end in points, one snapped branch stub",
+   "palette": "almost black violet-brown wood",
+   "budget": 22
+  },
+  {
+   "id": "pine",
+   "title": "Pine",
+   "cells": [
+    {
+     "name": "Nature.pine",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      8
+     ]
+    }
+   ],
+   "why": [
+    "proportion"
+   ],
+   "subject": "a tall dark pine",
+   "design": "A pointed top, five drooping tiers of branches with ragged lower edges that get smaller towards the top, a tapering trunk with root flare",
+   "palette": "dark blue-green needles",
+   "budget": 17
+  },
+  {
+   "id": "mushroom",
+   "title": "Giant mushroom",
+   "cells": [
+    {
+     "name": "Nature.mushroom",
+     "group": "CelestialForest",
+     "view": [
+      32,
+      4
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a giant glowing mushroom, twice as tall as a player",
+   "design": "A domed cap with pale spots and a rolled rim, visible glowing gills under the cap, a torn skirt ring on a slightly bent stem, two small mushrooms at the foot",
+   "palette": "pale cyan cap, lavender stem, mint glow",
+   "budget": 11
+  },
+  {
+   "id": "root",
+   "title": "Giant roots and tendrils",
+   "cells": [
+    {
+     "name": "Nature.root",
+     "group": "CelestialForest",
+     "view": [
+      32,
+      8
+     ]
+    },
+    {
+     "name": "Exotic.tendril",
+     "group": "VoidLands",
+     "view": [
+      32,
+      8
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a giant curling root and a curling corrupted tendril",
+   "design": "Smooth tapering curves without visible steps, a pointed tip that curls inwards, small side roots on the first, a row of thorns and glowing suckers on the second",
+   "palette": "pale lavender bark; dark purple flesh with magenta glow",
+   "budget": 15
+  },
+  {
+   "id": "waterfall",
+   "title": "Waterfall",
+   "cells": [
+    {
+     "name": "Nature.waterfall",
+     "group": "CelestialForest",
+     "view": [
+      62,
+      4
+     ]
+    },
+    {
+     "name": "Nature.waterfall",
+     "group": "SkyKingdom",
+     "view": [
+      32,
+      4
+     ]
+    }
+   ],
+   "why": [
+    "surface"
+   ],
+   "subject": "a tall thin magical waterfall",
+   "design": "Several strands of falling water of different width and depth instead of one flat sheet, bright streaks, a rocky lip at the top and a wide burst of foam and mist at the foot",
+   "palette": "pale blue water, white foam",
+   "budget": 16
+  },
+  {
+   "id": "monolith",
+   "title": "Rune stone",
+   "cells": [
+    {
+     "name": "Nature.monolith",
+     "group": "CelestialForest",
+     "view": [
+      32,
+      8
+     ]
+    },
+    {
+     "name": "Nature.monolith",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      8
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "an ancient standing stone with runes",
+   "design": "A tapered menhir with a chipped slanted top, a recessed carved face, the emblem of a black sun: a dark disc inside a thin bright ring above a column of small rune strokes, packing stones and moss at the foot",
+   "palette": "grey-green granite, soft cyan glow",
+   "budget": 14
+  },
+  {
+   "id": "knight",
+   "title": "Knight statue",
+   "cells": [
+    {
+     "name": "Gothic.knightStatue",
+     "group": "FallenKingdom",
+     "view": [
+      212,
+      8
+     ],
+     "after": "Statues.knight"
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a monumental stone statue of a guardian knight on a stepped plinth",
+   "design": "Believable human proportions, a closed helm with a narrow visor and a crest, layered round shoulder plates, tapered waist, greaves, both hands resting on the pommel of a greatsword that stands point down in front of him, a heavy cloak falling in folds",
+   "palette": "weathered pale limestone, dark slate plinth, one faint glow in the visor",
+   "budget": 46
+  },
+  {
+   "id": "mourner",
+   "title": "Mourner statue",
+   "cells": [
+    {
+     "name": "Gothic.mourner",
+     "group": "FallenKingdom",
+     "view": [
+      150,
+      8
+     ],
+     "after": "Statues.mourner"
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a stone statue of a hooded mourner",
+   "design": "A kneeling figure in a long hooded robe with soft folds, head bowed, the face lost in the shadow of the hood, hands cupped around a small light in the lap",
+   "palette": "weathered pale limestone, tiny warm light",
+   "budget": 18
+  },
+  {
+   "id": "winged",
+   "title": "Winged statue",
+   "cells": [
+    {
+     "name": "Exotic.wingedStatue",
+     "group": "SkyKingdom",
+     "view": [
+      180,
+      6
+     ],
+     "after": "Statues.winged"
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a marble statue of a winged guardian on a plinth",
+   "design": "A slender robed figure with believable proportions holding a tall spear, two layered wings with three rows of feathers that get longer towards the tip, one wing broken off half way, a thin golden halo",
+   "palette": "white marble, pale blue shadow feathers, gold trim",
+   "budget": 44
+  },
+  {
+   "id": "colossus",
+   "title": "Seated colossus",
+   "cells": [
+    {
+     "name": "Threshold#1",
+     "group": "ForgottenDepths",
+     "view": [
+      212,
+      8
+     ],
+     "after": "Statues.colossus"
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a colossal seated stone king carved from a cavern wall, seven times as tall as a player",
+   "design": "Sits upright on a throne with both hands on his knees, rounded shoulders, a strong brow and a braided stone beard, a bronze crown, a breastplate with a glowing gem, feet with sandals, cracks and broken fingers",
+   "palette": "blue-grey stone, old bronze, cold blue light",
+   "budget": 58
+  },
+  {
+   "id": "gravestone",
+   "title": "Gravestones",
+   "cells": [
+    {
+     "name": "Village.gravestone",
+     "group": "FallenKingdom",
+     "view": [
+      212,
+      10
+     ]
+    },
+    {
+     "name": "Village.gravestone+",
+     "group": "FallenKingdom",
+     "view": [
+      212,
+      10
+     ]
+    }
+   ],
+   "why": [
+    "surface",
+    "style"
+   ],
+   "subject": "two old gravestones with a grave slab",
+   "design": "One with a rounded top and the emblem of a black sun: a dark disc inside a thin bright ring carved in relief, one as a small obelisk, chipped edges, a crack, moss at the foot, and a burnt-down candle on the slab",
+   "palette": "pale weathered limestone, mossy green, warm candle",
+   "budget": 11
+  },
+  {
+   "id": "pylon",
+   "title": "Ancient pylon",
+   "cells": [
+    {
+     "name": "Exotic.pylon",
+     "group": "ForgottenDepths",
+     "view": [
+      32,
+      6
+     ]
+    },
+    {
+     "name": "Exotic.pylon",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      6
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a tall pylon of a lost underground civilisation",
+   "design": "Tapered stacked segments with chamfered corners and vertical ribs, carved bronze collars with glowing slots, a stepped foot, and a bronze cage at the top that holds a floating light",
+   "palette": "dark blue-grey stone, old bronze, cold blue light",
+   "budget": 30
+  },
+  {
+   "id": "deephouse",
+   "title": "Underground stone house",
+   "cells": [
+    {
+     "name": "Exotic.deepHouse",
+     "group": "ForgottenDepths",
+     "view": [
+      212,
+      10
+     ]
+    },
+    {
+     "name": "Exotic.deepHouse",
+     "group": "ForgottenDepths",
+     "view": [
+      122,
+      10
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a tall narrow stone house of an underground city",
+   "design": "Two stepped storeys with corner buttresses, a pointed doorway under a bronze lintel, framed narrow windows on every side, a parapet with merlons, pipes and a chimney, a small balcony",
+   "palette": "dark blue-grey stone, old bronze, warm amber windows",
+   "budget": 40
+  },
+  {
+   "id": "floatingrock",
+   "title": "Floating rock",
+   "cells": [
+    {
+     "name": "Exotic.floatingRock",
+     "group": "VoidLands",
+     "view": [
+      32,
+      6
+     ]
+    },
+    {
+     "name": "Exotic.floatingRock",
+     "group": "SkyKingdom",
+     "view": [
+      32,
+      6
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a chunk of rock floating in the air",
+   "design": "A broad faceted top and a long off-centre point underneath made of two or three stepped shards, smaller fragments hovering around it, a glowing seam",
+   "palette": "dark violet basalt with a magenta seam",
+   "budget": 14
+  },
+  {
+   "id": "rift",
+   "title": "Rift in the air",
+   "cells": [
+    {
+     "name": "Exotic.rift",
+     "group": "VoidLands",
+     "view": [
+      62,
+      6
+     ]
+    }
+   ],
+   "why": [
+    "surface",
+    "style"
+   ],
+   "subject": "a tear in reality standing in the air",
+   "design": "A jagged black crack that is wide in the middle and runs out into needle-sharp points, a thin bright rim, splinters breaking away and hanging around it, a cracked ring of light behind it",
+   "palette": "black core, hot magenta rim",
+   "budget": 26
+  },
+  {
+   "id": "column",
+   "title": "Columns, whole and broken",
+   "cells": [
+    {
+     "name": "Exotic.skyColumn",
+     "group": "SkyKingdom",
+     "view": [
+      32,
+      8
+     ]
+    },
+    {
+     "name": "Gothic.pillar",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      10
+     ]
+    }
+   ],
+   "why": [
+    "surface"
+   ],
+   "subject": "a tall marble column and a broken gothic column",
+   "design": "Fluted shaft with a slight taper, a double round base, a capital with scrolls and a square slab on top; the broken one ends in a jagged slanted break with a fallen piece beside it",
+   "palette": "white marble with gold ring; grey limestone",
+   "budget": 13
+  },
+  {
+   "id": "stall",
+   "title": "Market stall",
+   "cells": [
+    {
+     "name": "Village.stall",
+     "group": "FallenKingdom",
+     "view": [
+      212,
+      12
+     ]
+    }
+   ],
+   "why": [
+    "style",
+    "surface"
+   ],
+   "subject": "a small medieval market stall",
+   "design": "A striped cloth awning that sags a little and ends in a scalloped edge, a plank counter with cross braces, woven baskets with round fruit, hanging pots, a small lantern on a hook",
+   "palette": "faded blue and cream cloth, dark timber, warm fruit colours",
+   "budget": 42
+  },
+  {
+   "id": "cargo",
+   "title": "Crate and barrel",
+   "cells": [
+    {
+     "name": "Village.crate",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      14
+     ]
+    },
+    {
+     "name": "Village.barrel",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      14
+     ]
+    }
+   ],
+   "why": [
+    "surface",
+    "proportion"
+   ],
+   "subject": "a wooden crate and a wooden barrel",
+   "design": "Crate with a frame, diagonal brace, visible plank gaps and the emblem of a black sun: a dark disc inside a thin bright ring branded on one side; barrel with a real belly, three iron hoops and a lid set a little lower than the rim",
+   "palette": "brown wood, dark iron",
+   "budget": 12
+  },
+  {
+   "id": "cart",
+   "title": "Hand cart",
+   "cells": [
+    {
+     "name": "Village.cart",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      12
+     ]
+    }
+   ],
+   "why": [
+    "surface",
+    "proportion"
+   ],
+   "subject": "a wooden hay cart",
+   "design": "Spoked wheels with a hub and an iron tyre, rail sides, two shafts resting on the ground, a heap of hay with a pitchfork stuck in it",
+   "palette": "brown wood, straw yellow",
+   "budget": 46
+  },
+  {
+   "id": "lamp",
+   "title": "Street lamp",
+   "cells": [
+    {
+     "name": "Village.lamp",
+     "group": "FallenKingdom",
+     "view": [
+      62,
+      6
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a wrought iron street lamp",
+   "design": "A stepped stone foot, a post with two collars, a curled bracket, and a hanging four-sided lantern with a small pointed roof and the emblem of a black sun: a dark disc inside a thin bright ring as a finial",
+   "palette": "dark iron, warm or moon-blue light",
+   "budget": 18
+  },
+  {
+   "id": "deeplamp",
+   "title": "Lamp of the Depths",
+   "cells": [
+    {
+     "name": "Tunnels#1",
+     "group": "ForgottenDepths",
+     "view": [
+      32,
+      6
+     ],
+     "after": "Exotic.deepLamp"
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "an old bronze lamp post of an underground city",
+   "design": "A heavy foot with three claws, a ribbed post, a crown of four curved prongs that hold a glowing crystal",
+   "palette": "old bronze, cold blue crystal",
+   "budget": 12
+  },
+  {
+   "id": "board",
+   "title": "Notice board",
+   "cells": [
+    {
+     "name": "Village.board",
+     "group": "FallenKingdom",
+     "view": [
+      212,
+      8
+     ]
+    }
+   ],
+   "why": [
+    "style"
+   ],
+   "subject": "a roofed wooden notice board",
+   "design": "Six curled parchment notes of different size pinned at odd angles, one with a red wax seal, one torn, a drawing of the emblem of a black sun: a dark disc inside a thin bright ring, a candle lantern under the roof",
+   "palette": "dark timber, parchment, red wax",
+   "budget": 24
+  },
+  {
+   "id": "smithy",
+   "title": "Anvil and weapon rack",
+   "cells": [
+    {
+     "name": "Ashgate#2",
+     "group": "FallenKingdom",
+     "view": [
+      150,
+      16
+     ],
+     "after": "Village.anvil"
+    },
+    {
+     "name": "KeepCourtyard#1",
+     "group": "FallenKingdom",
+     "view": [
+      122,
+      10
+     ],
+     "after": "Village.rack"
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a blacksmith anvil on a tree stump and a weapon rack",
+   "design": "Anvil with a horn, waist and wide foot, a hammer lying on it; a slanted wooden rack that holds a sword, an axe and a spear which can be told apart at a glance",
+   "palette": "dark iron, worn steel, brown wood",
+   "budget": 24
+  },
+  {
+   "id": "dummy",
+   "title": "Practice dummy and scarecrow",
+   "cells": [
+    {
+     "name": "OldBarracks#2",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      8
+     ],
+     "after": "Village.dummy"
+    },
+    {
+     "name": "BarrowFarm#1",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      8
+     ],
+     "after": "Village.scarecrow"
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a straw practice dummy and a scarecrow",
+   "design": "Dummy with a straw body tied with rope, a dented helmet, a wooden shield arm and a painted target; scarecrow with a crooked pointed hat, button eyes, a stitched crooked smile, a patched coat with ragged sleeves and straw sticking out of them",
+   "palette": "straw, faded red and blue cloth, brown wood",
+   "budget": 28
+  },
+  {
+   "id": "tent",
+   "title": "Tents",
+   "cells": [
+    {
+     "name": "OldBarracks#1",
+     "group": "FallenKingdom",
+     "view": [
+      212,
+      10
+     ],
+     "after": "Village.tent"
+    },
+    {
+     "name": "TornRoad#2",
+     "group": "VoidLands",
+     "view": [
+      32,
+      10
+     ],
+     "after": "Village.tent"
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a small ridge tent at a camp",
+   "design": "Cloth that sags between two crossed poles, an open flap, guy ropes with pegs, patched canvas, a rolled blanket inside",
+   "palette": "faded red canvas, brown poles",
+   "budget": 20
+  },
+  {
+   "id": "fire",
+   "title": "Fire bowls and torches",
+   "cells": [
+    {
+     "name": "Gothic.brazier",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      10
+     ]
+    },
+    {
+     "name": "Gothic.torch",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      8
+     ]
+    },
+    {
+     "name": "TempleOfTheBrokenWing#2",
+     "group": "SkyKingdom",
+     "view": [
+      32,
+      10
+     ],
+     "after": "Exotic.skyBrazier"
+    },
+    {
+     "name": "FlamePedestal",
+     "group": "Props",
+     "view": [
+      32,
+      10
+     ]
+    }
+   ],
+   "why": [
+    "surface",
+    "style"
+   ],
+   "subject": "a wrought iron fire bowl on three legs, a torch, a marble fire column and a small stone pedestal with a cold fire bowl",
+   "design": "Round bowls with a rim and prongs, heaped coals and logs instead of a flat disc, pointed stylised flames, curled legs, a wrapped torch head",
+   "palette": "dark iron, white marble with gold, grey stone; orange embers",
+   "budget": 14
+  },
+  {
+   "id": "altar",
+   "title": "Altar",
+   "cells": [
+    {
+     "name": "Shrine.altar",
+     "group": "FallenKingdom",
+     "view": [
+      32,
+      10
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a small stone altar of a sun cult",
+   "design": "A carved block with a cloth runner, a broken ring of stone standing behind it, the emblem of a black sun: a dark disc inside a thin bright ring floating in its centre, candles of different height and an offering bowl",
+   "palette": "grey granite, moss, soft violet-white light",
+   "budget": 26
+  },
+  {
+   "id": "deepstall",
+   "title": "Abandoned night market stall",
+   "cells": [
+    {
+     "name": "Undermere#2",
+     "group": "ForgottenDepths",
+     "view": [
+      32,
+      10
+     ],
+     "after": "Exotic.deepStall"
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "an abandoned market stall in an underground city",
+   "design": "A torn cloth roof on four thin bronze posts, a stone counter with a cracked jar, an open box and an old scale, a small crystal lamp that still glows",
+   "palette": "indigo cloth, old bronze, cold blue light",
+   "budget": 22
+  },
+  {
+   "id": "foundry",
+   "title": "Cold foundry",
+   "cells": [
+    {
+     "name": "ColdFoundry#2",
+     "group": "ForgottenDepths",
+     "view": [
+      212,
+      8
+     ],
+     "after": "Exotic.furnace"
+    },
+    {
+     "name": "ColdFoundry#1",
+     "group": "ForgottenDepths",
+     "view": [
+      212,
+      20
+     ],
+     "after": "Statues.golem"
+    },
+    {
+     "name": "ColdFoundry#3",
+     "group": "ForgottenDepths",
+     "view": [
+      122,
+      8
+     ],
+     "after": "Exotic.titanHammer"
+    },
+    {
+     "name": "TheAnvil#1",
+     "group": "ForgottenDepths",
+     "view": [
+      180,
+      12
+     ],
+     "after": "Exotic.titanAnvil"
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a giant cold furnace, an unfinished stone golem lying on its back, a giant hammer and a giant cracked anvil",
+   "design": "Furnace with an arched mouth, grate, rivets, pipes and a chimney; golem with a clear head, chest with a dark socket, hands and feet; hammer with bronze bands and a wrapped shaft; anvil with horn, waist and foot, split by a glowing crack",
+   "palette": "dark blue-grey stone, black iron, old bronze, orange glow in the crack",
+   "budget": 46
+  },
+  {
+   "id": "gold",
+   "title": "Treasure heap",
+   "cells": [
+    {
+     "name": "UncountedVault#1",
+     "group": "ForgottenDepths",
+     "view": [
+      32,
+      14
+     ],
+     "after": "Exotic.hoard"
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a heap of treasure",
+   "design": "Rounded overlapping mounds of coins instead of pyramids, single large coins sticking out, a goblet, a crown, a small open chest and a sword handle half buried in it",
+   "palette": "gold with darker gaps, a few coloured gems",
+   "budget": 44
+  },
+  {
+   "id": "garden",
+   "title": "Hedge and basin",
+   "cells": [
+    {
+     "name": "HangingGarden#1",
+     "group": "SkyKingdom",
+     "view": [
+      32,
+      14
+     ],
+     "after": "Exotic.hedge"
+    },
+    {
+     "name": "HangingGarden#2",
+     "group": "SkyKingdom",
+     "view": [
+      32,
+      14
+     ],
+     "after": "Exotic.basin"
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a trimmed hedge in a marble planter and a small marble water basin",
+   "design": "Hedge with a rounded top, a clipped ball at each end and a few blossoms; basin with a moulded rim, a small tiered fountain and floating lilies",
+   "palette": "white marble, teal leaves, pale gold blossoms",
+   "budget": 12
+  },
+  {
+   "id": "library",
+   "title": "Bookshelf and floating book",
+   "cells": [
+    {
+     "name": "OpenArchive#2",
+     "group": "SkyKingdom",
+     "view": [
+      150,
+      8
+     ],
+     "after": "Exotic.bookshelf"
+    },
+    {
+     "name": "OpenArchive#4",
+     "group": "SkyKingdom",
+     "view": [
+      32,
+      14
+     ],
+     "after": "Exotic.book"
+    }
+   ],
+   "why": [
+    "proportion",
+    "surface"
+   ],
+   "subject": "a tall bookshelf and a book floating open in the air",
+   "design": "Shelf with a crown moulding and four boards, rows of books of different height, colour and lean, a gap, a few scrolls; the book lies open with curved pages, a ribbon and loose pages drifting away",
+   "palette": "brown wood, crimson, indigo and gold covers, cream pages",
+   "budget": 40
+  },
+  {
+   "id": "people",
+   "title": "Townsfolk",
+   "cells": [
+    {
+     "name": "Kaede",
+     "group": "People",
+     "view": [
+      14,
+      4
+     ]
+    },
+    {
+     "name": "Mira",
+     "group": "People",
+     "view": [
+      14,
+      4
+     ]
+    },
+    {
+     "name": "Fen",
+     "group": "People",
+     "view": [
+      14,
+      4
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "three stylised anime villagers",
+   "design": "Keep the chunky doll proportions. Kimono style collars that cross in a V below the neck, hair that hugs the head with soft side locks instead of stiff flaps, a small mouth and blush, mitten hands with a thumb, a cloth panel that closes the gap below the belt",
+   "palette": "as in the picture",
+   "budget": 112
+  },
+  {
+   "id": "armour",
+   "title": "Player armour",
+   "cells": [
+    {
+     "name": "MoonweaveMantle",
+     "group": "Armor",
+     "view": [
+      20,
+      6
+     ]
+    },
+    {
+     "name": "WardensPlate",
+     "group": "Armor",
+     "view": [
+      20,
+      6
+     ]
+    },
+    {
+     "name": "EclipseRegalia",
+     "group": "Armor",
+     "view": [
+      20,
+      6
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "three sets of fantasy armour worn by a blocky figure",
+   "design": "Full coverage without bare strips at the waist, thighs or upper arms, collars that cross in a V, layered shoulder plates instead of smooth bean shapes, a shaped breastplate with trim, the emblem of a black sun: a dark disc inside a thin bright ring on the chest of the darkest set",
+   "palette": "as in the picture",
+   "budget": 60
+  },
+  {
+   "id": "stag",
+   "title": "Cernwyn, the stag",
+   "cells": [
+    {
+     "name": "Cernwyn",
+     "group": "Bosses",
+     "view": [
+      62,
+      6
+     ]
+    }
+   ],
+   "why": [
+    "proportion",
+    "style"
+   ],
+   "subject": "a majestic giant white stag with antlers made of a star constellation",
+   "design": "Deep chest and slim waist, strong tapered haunches, slender legs with visible knees and fetlocks, an elegant wedge-shaped head with ears and a dark nose, a thick neck ruff of pointed fur",
+   "palette": "white with silver-blue shadows, mint starlight, gold hooves",
+   "budget": 165
+  },
+  {
+   "id": "guardian",
+   "title": "Ancient guardian",
+   "cells": [
+    {
+     "name": "AncientGuardian",
+     "group": "Foes",
+     "view": [
+      15,
+      6
+     ]
+    }
+   ],
+   "why": [
+    "surface",
+    "style"
+   ],
+   "subject": "a stone golem overgrown with moss",
+   "design": "Boulder-like limbs with chamfered edges and cracks, shoulder stones with hanging moss and small ferns instead of flat green tiles, a carved face with a brow, chunky fingers",
+   "palette": "grey slate, moss green, cold blue core",
+   "budget": 62
+  },
+  {
+   "id": "echo",
+   "title": "Echo fragment (collectible)",
+   "cells": [
+    {
+     "name": "Echo",
+     "group": "Props",
+     "view": [
+      32,
+      8
+     ]
+    }
+   ],
+   "why": [
+    "style"
+   ],
+   "subject": "a floating memory shard that the player collects",
+   "design": "A small a black sun: a dark disc inside a thin bright ring hovering upright, with four slim crystal splinters circling it",
+   "palette": "pale gold light, dark core",
+   "budget": 14
+  },
+  {
+   "id": "chest",
+   "title": "Treasure chests",
+   "cells": [
+    {
+     "name": "ChestEclipse",
+     "group": "Props",
+     "view": [
+      32,
+      12
+     ]
+    },
+    {
+     "name": "ChestWooden",
+     "group": "Props",
+     "view": [
+      32,
+      12
+     ]
+    }
+   ],
+   "why": [
+    "surface",
+    "style"
+   ],
+   "subject": "two treasure chests",
+   "design": "Curved lid with rounded end caps, corner braces with rivets, a proper lock plate with keyhole, feet; the dark one decorated with the emblem of a black sun: a dark disc inside a thin bright ring and thin glowing lines instead of solid glowing slabs",
+   "palette": "dark marble with magenta lines; brown wood with rusty iron",
+   "budget": 34
+  },
+  {
+   "id": "branch",
+   "title": "Gnarled branch (staff)",
+   "cells": [
+    {
+     "name": "GnarledBranch",
+     "group": "Weapons",
+     "view": [
+      74,
+      4
+     ]
+    }
+   ],
+   "why": [
+    "proportion"
+   ],
+   "subject": "a wizard staff made from a gnarled branch",
+   "design": "A crooked branch with several bends, knots and a stubby twig, whose top curls around a small glowing orb",
+   "palette": "brown wood, pale lilac orb",
+   "budget": 20
+  },
+  {
+   "id": "waystone",
+   "title": "Waystone",
+   "cells": [
+    {
+     "name": "Waystone",
+     "group": "Props",
+     "view": [
+      32,
+      8
+     ]
+    }
+   ],
+   "why": [
+    "style"
+   ],
+   "subject": "a fast travel monument",
+   "design": "A split dark needle with a bright core, a thin ring of light that hovers around its upper half like an eclipse, six carved stones around a round two-step base",
+   "palette": "dark marble, moon-blue light, pale stone",
+   "budget": 30
+  }
+ ]
+}

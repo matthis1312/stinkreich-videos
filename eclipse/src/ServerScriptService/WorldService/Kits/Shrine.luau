@@ -276,11 +276,50 @@ function Shrine.steps(parent, frame, width, rise, run, steps)
 end
 
 -- Offering altar with a floating orb.
+-- Altar: a carved block under a cloth, and behind the light a broken ring of stone, so the
+-- orb hangs in it like the sun on its darkest day. Returns the orb.
 function Shrine.altar(parent, frame, color)
-	PartKit.block(parent, frame * CF(0, 1, 0), V3(8, 2, 5), P.ShrineStone)
-	PartKit.block(parent, frame * CF(0, 2.6, 0), V3(6.6, 1.4, 3.8), P.ShrineMoss)
-	PartKit.block(parent, frame * CF(0, 3.5, 0), V3(7.4, 0.5, 4.6), P.ShrineStone)
+	local B = PartKit.carver(parent, frame, 1, P.ShrineStone)
+	local moss, pale = PartKit.with(P.ShrineMoss, { Collide = false }), PartKit.with(PartKit.shade(P.ShrineStone, 1.16), { Collide = false })
+	local gold, cloth, dark = PartKit.with(P.Gold, { Collide = false }), P.BannerIndigo, PartKit.with(P.DarkVoid, { Collide = false })
+	B.block({ 0, 0.5, 0 }, { 8, 1, 5 }, P.ShrineStone)
+	B.block({ 0, 2, 0 }, { 6, 2.4, 3.4 }, P.ShrineMoss)
+	for _, x in { -1, 1 } do
+		for _, z in { -1, 1 } do
+			B.block({ x * 2.9, 2.05, z * 1.6 }, { 0.8, 2.3, 0.8 })
+		end
+		-- The table top turns up at both ends
+		B.block({ x * 3.84, 3.66, 0 }, { 0.5, 0.9, 4.5 }, pale, { 0, 0, x * -24 })
+		B.block({ x * 1.66, 2, -1.72 }, { 1.3, 1.5, 0.14 }, PartKit.shade(moss, 0.7))
+	end
+	B.block({ 0, 3.4, 0 }, { 7.5, 0.5, 4.6 }, P.ShrineStone)
+	-- Runner with the sign of the dark sun
+	B.block({ 0, 3.68, 0 }, { 2.1, 0.08, 4.72 }, cloth)
+	B.block({ 0, 2.8, -2.36 }, { 2.1, 1.7, 0.1 }, cloth)
+	B.sheet({ -1.05, 1.95, -2.36 }, { 1.05, 1.95, -2.36 }, { 0, 1.2, -2.36 }, 0.1, cloth)
+	B.block({ 0, 3.5, -2.4 }, { 2.14, 0.12, 0.08 }, gold)
+	B.eclipse({ 0, 2.66, -2.42 }, 0.66, gold, dark)
+	-- Stone ring, three pieces of it lost
+	for index = 0, 13 do
+		if index ~= 3 and index ~= 4 and index ~= 8 then
+			local angle = (index + 0.5) / 14 * 360
+			local turn = frame * CF(0, 6.4, 1.3) * A(0, 0, rad(angle))
+			PartKit.block(parent, turn * CF(0, 2.7, 0), V3(1.28, 0.62, 0.8), if index % 2 == 0 then pale else moss)
+		end
+	end
+	B.block({ 0, 3.9, 1.3 }, { 2.2, 0.9, 1.2 })
 	local orb = PartKit.ball(parent, (frame * CF(0, 6.4, 0)).Position, 0.9, PartKit.with(P.WindowMoon, { Color = color }))
+	for index = 0, 2 do
+		local angle = rad(index * 120 + 30)
+		B.taper({ math.cos(angle) * 0.34, 3.6, math.sin(angle) * 0.34 }, { math.cos(angle) * 0.9, 5.7, math.sin(angle) * 0.9 }, 0.15, gold, 0.1)
+	end
+	-- Candles burnt down to different heights, a bowl of rice
+	for _, candle in { { -2.3, -0.8, 1.1 }, { -2.8, 0.1, 0.7 }, { -2.1, 0.5, 0.4 }, { 2.7, 0.7, 0.9 } } do
+		B.drum({ candle[1], 3.66 + candle[3] / 2, candle[2] }, 0.16, candle[3], PartKit.with(P.ShrineWall, { Collide = false, Shadow = false }))
+		B.egg({ candle[1], 3.86 + candle[3], candle[2] }, { 0.16, 0.36, 0.16 }, P.WindowWarm)
+	end
+	B.drum({ 2.3, 3.84, -0.5 }, 0.56, 0.36, PartKit.with(P.VermilionDark, { Collide = false }))
+	B.egg({ 2.3, 4.02, -0.5 }, { 0.9, 0.5, 0.9 }, PartKit.with(P.ShrineWall, { Collide = false }))
 	Particles.world(orb, "Halo", { Color = Particles.colors(color) })
 	Particles.world(orb, "Sparkle", { Color = Particles.colors(color) })
 	PartKit.light(orb, color, 2.2, 30, false)

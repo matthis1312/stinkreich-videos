@@ -14,6 +14,7 @@ local P = require(Kits.Palette)
 local Gothic = require(Kits.Gothic)
 local Shrine = require(Kits.Shrine)
 local Nature = require(Kits.Nature)
+local Statues = require(Kits.Statues)
 local Exotic = require(Kits.Exotic)
 
 local V3 = Vector3.new
@@ -45,29 +46,6 @@ local function emitter(parent, position, size, preset, overrides)
 	return part
 end
 
--- Seated colossus carved from the cavern wall. ~34 studs tall at scale 1. Front = -Z.
-local function colossus(parent, frame, scale, glow)
-	local function b(x, y, z, sx, sy, sz, style, rx, ry, rz)
-		PartKit.block(parent, frame * CF(x * scale, y * scale, z * scale) * A(rx or 0, ry or 0, rz or 0), V3(sx, sy, sz) * scale, style or P.DeepStone)
-	end
-	b(0, 2, 1, 20, 5, 18, P.DeepStoneDark)
-	b(0, 8, 5, 18, 14, 9, P.DeepStoneDark)
-	b(0, 17, 2, 13, 13, 8)
-	b(0, 20, -2.2, 9, 6, 1.4, P.DeepBronze)
-	b(0, 20, -3, 3, 3, 0.6, glow, 0, 0, rad(45))
-	b(0, 27, 1, 6, 6.6, 6)
-	b(0, 31, 1, 7.4, 2, 7, P.DeepBronze)
-	b(0, 27.6, -2.1, 4.2, 0.9, 0.5, glow)
-	b(0, 24.6, -2, 3.6, 3.4, 1.6, P.DeepTrim)
-	for _, side in { -1, 1 } do
-		b(side * 8.4, 20, 2, 5, 7, 7, P.DeepTrim, 0, 0, side * -0.16)
-		b(side * 9.4, 13, 0, 4, 9, 5)
-		b(side * 8.6, 8.6, -5, 4, 4, 11, P.DeepTrim)
-		b(side * 5, 6.4, -5, 5.6, 5, 12)
-		b(side * 5, 2.4, -10, 6, 8, 5, P.DeepTrim)
-	end
-end
-
 --------------------------------------------------------------------------------
 local function arrival(root, ctx)
 	local model = PartKit.model(root, "Arrival")
@@ -82,9 +60,7 @@ local function arrival(root, ctx)
 			Exotic.pylon(model, p, 30, 6, P.DeepGlow)
 		end
 		local lampPosition = onFloor("Arrival", math.cos(angle + 0.5) * 34, math.sin(angle + 0.5) * 34)
-		PartKit.cylinder(model, CF(lampPosition + V3(0, 4, 0)), 0.4, 9, P.DeepBronze)
-		local lamp = PartKit.ball(model, lampPosition + V3(0, 9, 0), 1, P.DeepGlow)
-		PartKit.light(lamp, P.DeepGlow.Color, 1.8, 36, false)
+		Exotic.deepLamp(model, lampPosition + V3(0, 9, 0), 9, 1, P.DeepGlow, 36, 1.8)
 	end
 	for index = 1, 10 do
 		local angle = rng:NextNumber(0, 6.28)
@@ -104,10 +80,8 @@ local function threshold(root, ctx)
 	local c = onFloor("Threshold", 0, 0)
 	for _, side in { -1, 1 } do
 		local p = onFloor("Threshold", side * 36, 4)
-		colossus(model, CFrame.lookAt(p, V3(c.X, p.Y, c.Z + 4)), 1.15, P.DeepGlow)
-		local lamp = PartKit.ball(model, onFloor("Threshold", side * 18, 10) + V3(0, 10, 0), 1, P.DeepGlow)
-		PartKit.light(lamp, P.DeepGlow.Color, 2, 44, false)
-		PartKit.cylinder(model, CF(lamp.Position - V3(0, 5, 0)), 0.4, 10, P.DeepBronze)
+		Statues.colossus(model, CFrame.lookAt(p, V3(c.X, p.Y, c.Z + 4)), 1.15, P.DeepGlow)
+		Exotic.deepLamp(model, onFloor("Threshold", side * 18, 10) + V3(0, 10, 0), 10, 1, P.DeepGlow, 44, 2)
 	end
 	PartKit.block(model, CF(c + V3(0, -0.6, 0)), V3(20, 2, 96), P.DeepStoneDark)
 	for index = -4, 4 do
@@ -172,8 +146,7 @@ local function undermere(root, ctx)
 		Exotic.chain(model, top, anchor, 2.6)
 		if index % 2 == 0 then
 			local middle = top:Lerp(anchor, 0.45) - V3(0, 9, 0)
-			PartKit.block(model, CF(middle), V3(4, 6, 4), P.DeepBronze)
-			local lamp = PartKit.block(model, CF(middle), V3(3.2, 4.6, 4.2), P.DeepGlowAmber)
+			local lamp = Exotic.greatLantern(model, middle, P.DeepGlowAmber)
 			PartKit.light(lamp, P.DeepGlowAmber.Color, 2.4, 60, false)
 		end
 	end
@@ -183,12 +156,8 @@ local function undermere(root, ctx)
 		local p = c + V3(math.cos(angle) * 30, 0, math.sin(angle) * 30)
 		local ground = floorAt(p.X, p.Z, c.Y)
 		local frame = CFrame.lookAt(V3(p.X, ground, p.Z), V3(c.X, ground, c.Z))
-		PartKit.block(model, frame * CF(0, 1.8, 0), V3(7, 3.4, 2.6), P.DeepTrim)
-		PartKit.block(model, frame * CF(0, 7.6, 0.4) * A(0.16, 0, 0), V3(9, 0.4, 6), if index % 2 == 0 then P.BannerIndigo else P.BannerCrimson)
-		for _, side in { -1, 1 } do
-			PartKit.cylinder(model, frame * CF(side * 3.9, 3.8, 1.8), 0.25, 8, P.DeepBronze)
-		end
-		Shrine.paperLantern(model, (frame * CF(0, 6, -1)).Position, 0.9, P.DeepGlowAmber.Color, index % 2 == 0)
+		Exotic.deepStall(model, frame, if index % 2 == 0 then P.BannerIndigo else P.BannerCrimson, index)
+		Shrine.paperLantern(model, (frame * CF(0, 5.6, -2.3)).Position, 0.9, P.DeepGlowAmber.Color, index % 2 == 0)
 	end
 	emitter(model, c + V3(0, 30, 0), V3(150, 50, 150), "Motes", { Rate = 14, Color = Particles.colors(P.DeepGlowAmber.Color) })
 	ctx.log(`Undermere: {houses} houses`)
@@ -201,7 +170,7 @@ local function blackMirror(root, ctx)
 	local center = V3(lake.X, lake.Level, lake.Z)
 	-- Drowned king: only head, shoulders and one raised hand above the surface
 	local king = CFrame.lookAt(center + V3(16, -26, -14), center + V3(-60, -26, 30))
-	colossus(model, king, 1.5, P.DeepGlow)
+	Statues.colossus(model, king, 1.5, P.DeepGlow)
 	PartKit.block(model, king * CF(-26, 36, -10) * A(0.3, 0, 0.1), V3(6, 30, 6), P.DeepStone)
 	for finger = -1, 2 do
 		PartKit.block(model, king * CF(-28 + finger * 2.1, 54, -13) * A(0.5, 0, 0), V3(1.6, 8, 1.8), P.DeepTrim)
@@ -296,28 +265,18 @@ local function foundry(root, ctx)
 	local c = onFloor("Foundry", 0, 0)
 	PartKit.block(model, CF(c + V3(0, 0, 0)), V3(38, 2, 26), P.DeepStoneDark)
 	-- Half-finished golem on the slab: Gorrath's younger brother
-	local body = CF(c + V3(0, 3.6, 0)) * A(0, 0.3, 0)
-	PartKit.block(model, body, V3(11, 5, 13), P.DeepStone)
-	PartKit.block(model, body * CF(0, 1.4, -10), V3(6, 4.6, 5.6), P.DeepTrim)
-	PartKit.block(model, body * CF(0, 2.9, -1), V3(4, 1, 4), P.DeepBronze)
-	for _, side in { -1, 1 } do
-		PartKit.block(model, body * CF(side * 8.4, -0.4, -2) * A(0, side * 0.3, 0), V3(4, 4, 12), P.DeepStone)
-		PartKit.block(model, body * CF(side * 3.4, -0.6, 11.4), V3(4.4, 4, 10), P.DeepStone)
-	end
+	Statues.golem(model, CF(c + V3(0, 3.6, 0)) * A(0, 0.3, 0))
 	-- Giant hammer and tongs along the wall
 	local hammer = CF(onFloor("Foundry", -20, 46)) * A(0, 0.5, rad(24))
-	PartKit.cylinder(model, hammer * CF(0, 17, 0), 1.4, 34, P.DeepBronze)
-	PartKit.block(model, hammer * CF(0, 34, 0), V3(16, 10, 10), P.Iron)
+	Exotic.titanHammer(model, hammer)
 	for index = 1, 3 do
 		local p = onFloor("Foundry", -44 + index * 22, -50)
-		PartKit.block(model, CF(p + V3(0, 10, 0)), V3(12, 20, 6), P.DeepStoneDark)
-		local mouth = PartKit.block(model, CF(p + V3(0, 6, 3.1)), V3(6, 8, 0.4), if index == 2 then P.Magma else P.DarkVoid)
+		local mouth = Exotic.furnace(model, CF(p) * A(0, rad(180), 0), index == 2)
 		if index == 2 then
 			PartKit.light(mouth, P.Magma.Color, 2.6, 46, false)
 			mouth:SetAttribute("Ambient", "Forge")
 			mouth:AddTag("AmbientSound")
 		end
-		PartKit.block(model, CF(p + V3(0, 21, 0)), V3(14, 2, 8), P.DeepBronze)
 	end
 	Gothic.rubble(model, onFloor("Foundry", 26, 20), 12, 12, P.DeepStone, rng)
 	emitter(model, c + V3(0, 14, 0), V3(80, 20, 80), "Embers", { Rate = 10 })
@@ -348,18 +307,12 @@ local function anvil(root, ctx)
 	-- The anvil that gave the place its name, split in two
 	local block = c + V3(0, 0, -74)
 	block = V3(block.X, floorAt(block.X, block.Z, c.Y), block.Z)
-	PartKit.block(model, CF(block + V3(0, 7, 0)), V3(24, 16, 14), P.Iron)
-	PartKit.block(model, CF(block + V3(-14, 18, 0)) * A(0, 0, rad(-7)), V3(26, 9, 18), P.Iron)
-	PartKit.block(model, CF(block + V3(15, 17, 0)) * A(0, 0, rad(10)), V3(26, 9, 18), P.Iron)
-	PartKit.block(model, CF(block + V3(0, 15, 0)), V3(5, 13, 12), P.Magma)
+	Exotic.titanAnvil(model, CF(block))
 	for index = 0, 3 do
 		local angle = index * rad(90) + rad(45)
 		Exotic.chain(model, c + V3(math.cos(angle) * 60, 88, math.sin(angle) * 60), c + V3(math.cos(angle) * 14, 62, math.sin(angle) * 14), 3.2)
 	end
-	local hammer = CF(c + V3(0, 60, 0))
-	PartKit.block(model, hammer, V3(30, 16, 18), P.Iron)
-	PartKit.block(model, hammer * CF(0, 14, 0), V3(5, 16, 5), P.DeepBronze)
-	PartKit.block(model, hammer * CF(0, -8.4, 0), V3(26, 1.2, 14), P.DeepGlowAmber)
+	Exotic.hangingHammer(model, CF(c + V3(0, 60, 0)))
 	Gothic.arch(model, CF(192, floorAt(192, -246, -334), -246), 22, 26, 6, P.DeepStone, P.DeepBronze)
 	emitter(model, c + V3(0, 10, 0), V3(120, 16, 120), "Embers", { Rate = 20 })
 	local _ = rng
@@ -373,7 +326,7 @@ local function vault(root, ctx)
 	for index = 1, 9 do
 		local angle = rng:NextNumber(0, 6.28)
 		local p = onFloor("HiddenVault", math.cos(angle) * rng:NextNumber(8, 24), math.sin(angle) * rng:NextNumber(8, 24))
-		PartKit.cone(model, CF(p), rng:NextNumber(2.4, 5), rng:NextNumber(2, 4), 7, P.GoldBright)
+		Exotic.hoard(model, p, rng:NextNumber(2.4, 5), rng:NextNumber(2, 4), index)
 	end
 	for index = 0, 3 do
 		local angle = index * rad(90)
@@ -400,9 +353,7 @@ local function tunnels(root, ctx)
 				local p = from + direction * distance + direction:Cross(Vector3.yAxis) * side * (tunnel.R * 0.5)
 				local ground = TerrainField.cavern(p.X, p.Z)
 				if ground then
-					PartKit.cylinder(model, CF(p.X, ground + 3.4, p.Z), 0.35, 7.6, P.DeepBronze)
-					local lamp = PartKit.ball(model, V3(p.X, ground + 7.6, p.Z), 0.9, P.DeepGlow)
-					PartKit.light(lamp, P.DeepGlow.Color, 1.6, 34, false)
+					Exotic.deepLamp(model, V3(p.X, ground + 7.6, p.Z), 7.6, 0.9, P.DeepGlow)
 					Nature.rock(model, V3(p.X, ground, p.Z) + direction * 9, rng:NextNumber(3, 6), rng, P.RockDepth)
 				end
 				side = -side
