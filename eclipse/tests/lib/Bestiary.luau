@@ -64,7 +64,11 @@ return function(part, parts)
 		world:server(function()
 			brain.alert(enemy, actor.player)
 		end)
+		-- Some begin with an attack from where they stand
 		pilot:run(1.6)
+		pilot:run(7, function()
+			return (seen.Shown - before).Magnitude > 2
+		end)
 		check("moves", seen.Shown and (seen.Shown - before).Magnitude > (if config.Keep then 0.3 else 2), seen.Shown and (seen.Shown - before).Magnitude)
 		-- Every attack, one after the other
 		for _, attack in config.Attacks do
