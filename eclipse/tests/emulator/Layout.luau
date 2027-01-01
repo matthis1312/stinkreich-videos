@@ -16,7 +16,7 @@ local Layout = {}
 local FAMILY_WIDTH = {
 	Bodoni = 0.46, Garamond = 0.42, AccanthisADFStd = 0.45, JosefinSans = 0.49, TitilliumWeb = 0.46, Jura = 0.52,
 	Montserrat = 0.57, GothamSSm = 0.57, BuilderSans = 0.48, SourceSansPro = 0.45, Nunito = 0.5, Merriweather = 0.54,
-	GrenzeGotisch = 0.42, Fondamento = 0.45, RomanAntique = 0.42,
+	GrenzeGotisch = 0.42, Guru = 0.42, Fondamento = 0.45, RomanAntique = 0.42,
 }
 local NARROW = "[ilIj%.,:;'|!%(%)%[%]f t1r]"
 local WIDE = "[MWmw@%%&]"
@@ -419,6 +419,12 @@ function Layout.solve(root)
 		y = Layout.TopInset
 		h -= Layout.TopInset
 	end
+	local notch = Layout.notches[rawget(root, "__dm")]
+	if notch and root.__c.name == "ScreenGui" and root.ScreenInsets.Name ~= "None" then
+		x += notch
+		w -= notch * 2
+		h -= notch * 0.45
+	end
 	local scale = childOf(root, "UIScale")
 	local map = {}
 	placeChildren(root, x, y, w, h, if scale then scale.Scale else 1, map)
@@ -427,6 +433,7 @@ end
 
 Layout.TopInset = 58
 Layout.viewports = setmetatable({}, { __mode = "k" })
+Layout.notches = setmetatable({}, { __mode = "k" }) -- width of the rounded edge of a phone
 
 function Layout.viewportFor(root)
 	local dm = rawget(root, "__dm")
@@ -456,9 +463,12 @@ function Layout.sizeOf(node)
 	return if rect then Vector2.new(rect.w, rect.h) else Vector2.zero
 end
 
+-- Like the engine, screen positions are counted from below the top bar.
 function Layout.positionOf(node)
 	local rect = rectOf(node)
-	return if rect then Vector2.new(rect.x, rect.y) else Vector2.zero
+	local root = rootOf(node)
+	local inset = if root and root.__c.name == "ScreenGui" then Layout.TopInset else 0
+	return if rect then Vector2.new(rect.x, rect.y - inset) else Vector2.zero
 end
 
 function Layout.canvasOf(node)

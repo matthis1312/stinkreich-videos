@@ -90,12 +90,13 @@ local function bindServer(name: string, handler: (...any) -> ())
 	end)
 end
 
-function Net.on(name: string, handler: (...any) -> ())
+-- On the client the connection is returned, so a view can end it together with itself.
+function Net.on(name: string, handler: (...any) -> ()): any
 	if isServer then
 		bindServer(name, handler)
-	else
-		remoteFor(name).OnClientEvent:Connect(handler)
+		return nil
 	end
+	return remoteFor(name).OnClientEvent:Connect(handler)
 end
 
 -- Client -> server

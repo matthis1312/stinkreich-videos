@@ -104,11 +104,19 @@ if enemy then
 	pilot:run(0.1)
 	world:check("lock-on lets go again", c.Targets.Lock == nil)
 	local before = enemy.Health
-	local began = os.clock()
 	local won = pilot:fight(enemy, 30, { Immortal = true })
 	world:check("clicking kills it", won, `{before} -> {enemy.Health}`)
-	world:check("numbers and sparks appeared", (c.Audio.Played.SwingSword or 0) > 0 and (c.Audio.Played.ImpactSword or 0) > 0)
-	_ = began
+	world:check("the fight can be heard", (function()
+		local swings, impacts = 0, 0
+		for name, count in c.Audio.Played do
+			if string.find(name, "^Swing") or name == "Thrust" then
+				swings += count
+			elseif string.find(name, "^Impact") then
+				impacts += count
+			end
+		end
+		return swings > 0 and impacts > 0
+	end)())
 	pilot:run(5)
 	world:check("its body is cleared away", c.Enemies.All[enemy.Id] == nil)
 end

@@ -144,11 +144,37 @@ local function onHumanoidDied(player: Player, character: Model)
 	end
 end
 
+-- All animation is written for bodies with fifteen parts. Whatever the game's avatar
+-- settings say, a six-part body is rebuilt from the same outfit.
+local function ensureR15(player: Player, character: Model): Model
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.RigType == Enum.HumanoidRigType.R15 then
+		return character
+	end
+	local ok, body = pcall(function()
+		local description = humanoid:GetAppliedDescription()
+		return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
+	end)
+	if not ok or not body then
+		Log.warn(`Could not rebuild {player.Name} as R15: {body}`)
+		return character
+	end
+	body.Name = player.Name
+	body:PivotTo(character:GetPivot())
+	player.Character = body
+	body.Parent = Workspace
+	character:Destroy()
+	return body
+end
+
 local function loadCharacter(player: Player): Model?
 	local ok, message = pcall(function()
 		player:LoadCharacterAsync()
 	end)
 	local character = player.Character
+	if ok and character then
+		character = ensureR15(player, character)
+	end
 	if not ok or not character then
 		Log.warn(`Could not load {player.Name}'s character: {message}`)
 		return nil
@@ -188,6 +214,27 @@ end
 
 local function lastWaystone(data: any): string
 	return if waystones[data.LastWaystone] and data.Unlocks.Waystones[data.LastWaystone] then data.LastWaystone else "Start"
+end
+
+-- Until there is a character, the world is streamed around what the title screen shows.
+local overture: Part? = nil
+local function prepareTitle(player: Player)
+	if not overture then
+		local part = Instance.new("Part")
+		part.Name = "Overture"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Transparency = 1
+		part.Size = Vector3.one
+		part.Position = WorldLayout.Overture.Eye
+		part.Parent = Workspace.World
+		overture = part
+	end
+	if not player.Character then
+		player.ReplicationFocus = overture
+	end
 end
 
 local function spawnPlayer(player: Player, school: string?)
@@ -345,6 +392,10 @@ end
 
 function WorldService.Start()
 	Net.on("RequestSpawn", spawnPlayer)
+	Players.PlayerAdded:Connect(prepareTitle)
+	for _, player in Players:GetPlayers() do
+		prepareTitle(player)
+	end
 	Net.on("Respawn", respawn)
 	Net.on("FastTravel", fastTravel)
 	RunService.Heartbeat:Connect(step)

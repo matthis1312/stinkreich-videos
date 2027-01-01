@@ -90,6 +90,7 @@ local CHORDS: { [any]: string } = {
 
 local GLYPHS: { [string]: { [string]: string } } = {
 	Keyboard = {
+		Move = "W A S D",
 		Light = "LMB",
 		Heavy = "RMB",
 		Dodge = "Q",
@@ -112,6 +113,7 @@ local GLYPHS: { [string]: { [string]: string } } = {
 		Skip = "Enter",
 	},
 	Gamepad = {
+		Move = "L",
 		Light = "X",
 		Heavy = "Y",
 		Dodge = "B",

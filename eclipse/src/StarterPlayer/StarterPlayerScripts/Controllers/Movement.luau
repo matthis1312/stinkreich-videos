@@ -669,6 +669,10 @@ function Movement.Init()
 				Movement.dash()
 			end
 		elseif action == "Jump" then
+			if Client.Input.Device == "Touch" and Movement.Mode == "Ground" and Movement.Humanoid then
+				-- Keys and gamepads jump through the engine; our own button has to ask for it
+				Movement.Humanoid.Jump = true
+			end
 			jumpPressed()
 		end
 	end)

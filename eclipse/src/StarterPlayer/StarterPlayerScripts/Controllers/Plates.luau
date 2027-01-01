@@ -44,8 +44,8 @@ local function create(): any
 	local name = make("TextLabel", gui, {
 		Size = UDim2.new(1, 0, 0, 17),
 		BackgroundTransparency = 1,
-		FontFace = Font.fromEnum(Enum.Font.TitilliumWeb),
-		TextSize = 14,
+		FontFace = Font.fromEnum(Enum.Font.SourceSans),
+		TextSize = 16,
 		TextColor3 = rgb(236, 232, 244),
 		TextTruncate = Enum.TextTruncate.AtEnd,
 	})

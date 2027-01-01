@@ -210,6 +210,7 @@ function Actor:level(level, weapon, armor)
 	local services = self.world.services
 	self.world:server(function()
 		services.PlayerData.set(self.player, "Level", level)
+		self.player:SetAttribute("Level", level)
 		services.PlayerData.set(self.player, "SkillPoints", level)
 		services.PlayerData.set(self.player, "AttributePoints", (level - 1) * 3)
 		for slot, id in { Weapon = weapon, Armor = armor } do

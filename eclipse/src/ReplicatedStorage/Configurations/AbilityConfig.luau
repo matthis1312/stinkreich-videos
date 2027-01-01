@@ -354,7 +354,7 @@ ability({
 	CastTime = 0.95,
 	Lock = 1.3,
 	Clip = "CastUltimate",
-	Icon = "Crown",
+	Icon = "Corona",
 	Aim = "Self",
 	Stagger = 80,
 	Description = "Wear the storm for ten seconds: faster steps, faster blades, and lightning in every strike.",

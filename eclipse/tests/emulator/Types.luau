@@ -226,4 +226,17 @@ Types.OverlapParams = paramsType("OverlapParams", {
 })
 Types.RaycastResult = { __robloxType = "RaycastResult" }
 
+-- A point of a Path2D. Plain data, like the engine's.
+Types.Path2DControlPoint = {
+	new = function(position, left, right)
+		local zero = roblox.UDim2.new()
+		for index, value in { position or zero, left or zero, right or zero } do
+			if typeof(value) ~= "UDim2" then
+				error(`invalid argument #{index} to 'Path2DControlPoint.new' (UDim2 expected, got {typeof(value)})`, 2)
+			end
+		end
+		return { __robloxType = "Path2DControlPoint", Position = position or zero, LeftTangent = left or zero, RightTangent = right or zero }
+	end,
+}
+
 return Types

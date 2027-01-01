@@ -361,6 +361,9 @@ WorldLayout.Waystones = {
 -- Where a new character opens their eyes: behind the torii, facing the valley.
 WorldLayout.Start = { Position = V3(0, 118, 899), Facing = V3(0, 0, -1) }
 
+-- What the title screen looks at: the valley from the edge of the shrine, the sun above the keep.
+WorldLayout.Overture = { Eye = V3(30, 138, 846), Target = V3(-176, 146, 300), Fov = 52 }
+
 --------------------------------------------------------------------------------
 -- LANDMARKS (discovery banners, map labels, exploration quests)
 --------------------------------------------------------------------------------
@@ -396,6 +399,58 @@ WorldLayout.Landmarks = {
 	{ Id = "HiddenVault", Name = "The Uncounted Vault", Region = "ForgottenDepths", Position = V3(-110, -306, -330), Radius = 40, Secret = true },
 	{ Id = "SecretIsle", Name = "Isle of the First Feather", Region = "SkyKingdom", Position = V3(222, 660, -1030), Radius = 26, Secret = true },
 	{ Id = "Undercroft", Name = "The Drowned Undercroft", Region = "FallenKingdom", Position = V3(-86, 14, 262), Radius = 22, Secret = true },
+}
+
+--------------------------------------------------------------------------------
+-- PLANS: outlines of what was built, drawn on the map. Only for the eye; the buildings
+-- themselves are made in WorldService/Regions.
+--	Wall  { x, z, x, z, ... }	Ring { x, z, radius }	House { x, z, width, depth, degrees }
+--------------------------------------------------------------------------------
+WorldLayout.Plans = {
+	{ Region = "FallenKingdom", Kind = "Bridge", Width = 15, Points = { 0, 354, 0, 229 } },
+	-- Hollowmoor Keep
+	{ Region = "FallenKingdom", Kind = "Wall", Width = 8, Points = { -25, 150, -125, 150, -125, -105, 125, -105, 125, 150, 25, 150 } },
+	{ Region = "FallenKingdom", Kind = "Wall", Width = 4, Points = { -12, 22, -48, 22, -48, -84, 48, -84, 48, 22, 12, 22 } },
+	{ Region = "FallenKingdom", Kind = "Ring", Points = { 0, -34, 26 } },
+	-- Ashgate
+	{ Region = "FallenKingdom", Kind = "Ring", Points = { 0, 468, 9 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { -44, 486, 26, 22, 0 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { 44, 452, 20, 20, 0 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { -43, 450, 18, 17, 0 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { 47, 487, 20, 22, 0 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { -58, 520, 20, 22, 48 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { 58, 524, 18, 24, -46 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { -78, 470, 20, 20, 90 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { 80, 486, 22, 20, 80 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { -72, 430, 18, 22, 118 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { 74, 432, 20, 24, -116 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { -30, 540, 16, 18, 22 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { 32, 546, 18, 18, -22 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { -38, 404, 18, 20, 149 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { 40, 404, 16, 20, -148 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { -88, 522, 17, 42, 0 } },
+	-- Around the valley
+	{ Region = "FallenKingdom", Kind = "Ring", Points = { 0, 884, 30 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { 218, 538, 20, 26, -40 } },
+	{ Region = "FallenKingdom", Kind = "Wall", Width = 3, Points = { -270, 404, -270, 470, -200, 470, -200, 404, -270, 404 } },
+	{ Region = "FallenKingdom", Kind = "Ring", Points = { -330, 40, 13 } },
+	{ Region = "FallenKingdom", Kind = "House", Points = { 300, -50, 44, 26, 0 } },
+	{ Region = "FallenKingdom", Kind = "Ring", Points = { 330, 160, 66 } },
+	{ Region = "FallenKingdom", Kind = "Ring", Points = { 330, 160, 46 } },
+	{ Region = "FallenKingdom", Kind = "Ring", Points = { 0, -540, 34 } },
+	-- Celestial Forest
+	{ Region = "CelestialForest", Kind = "Ring", Points = { -960, -130, 62 } },
+	{ Region = "CelestialForest", Kind = "Ring", Points = { -960, -130, 22 } },
+	{ Region = "CelestialForest", Kind = "Ring", Points = { -1010, -378, 66 } },
+	{ Region = "CelestialForest", Kind = "Ring", Points = { -634, 165, 12 } },
+	-- Void Lands
+	{ Region = "VoidLands", Kind = "Wall", Width = 4, Points = { 960, -144, 984, -110, 960, -76, 936, -110, 960, -144 } },
+	{ Region = "VoidLands", Kind = "House", Points = { 760, -270, 34, 30, 20 } },
+	{ Region = "VoidLands", Kind = "House", Points = { 806, -226, 28, 40, -14 } },
+	{ Region = "VoidLands", Kind = "House", Points = { 824, -282, 30, 26, 38 } },
+	{ Region = "VoidLands", Kind = "House", Points = { 776, -206, 24, 24, 8 } },
+	{ Region = "VoidLands", Kind = "Ring", Points = { 1070, -384, 72 } },
+	{ Region = "VoidLands", Kind = "Ring", Points = { 1070, -384, 50 } },
 }
 
 --------------------------------------------------------------------------------

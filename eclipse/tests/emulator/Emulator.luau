@@ -167,6 +167,7 @@ function Emulator:environment(context, script)
 		TweenInfo = Types.TweenInfo,
 		Random = Types.Random,
 		RaycastParams = Types.RaycastParams,
+		Path2DControlPoint = Types.Path2DControlPoint,
 		OverlapParams = Types.OverlapParams,
 		DateTime = {
 			now = function()

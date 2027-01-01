@@ -939,6 +939,25 @@ define("GuiObject", {
 	end,
 })
 define("ScrollingFrame", { ScrollToTop = function() end })
+define("Path2D", {
+	SetControlPoints = function(self, points)
+		if #points > 250 then
+			error("Path2D:SetControlPoints: too many control points", 2)
+		end
+		for _, point in points do
+			if type(point) ~= "table" or point.__robloxType ~= "Path2DControlPoint" then
+				error("Path2D:SetControlPoints expects Path2DControlPoint values", 2)
+			end
+		end
+		self.__points = table.clone(points)
+	end,
+	GetControlPoints = function(self)
+		return table.clone(rawget(self, "__points") or {})
+	end,
+	GetMaxControlPoints = function()
+		return 250
+	end,
+})
 define("TextBox", {
 	CaptureFocus = function(self)
 		Scheduler.context.focusedTextBox = self

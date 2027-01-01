@@ -397,12 +397,12 @@ gear("Material", "SkyFeather", "Sky Feather", "Epic", 30, {
 gear("Material", "VoidEssence", "Void Essence", "Epic", 40, {
 	Lore = "The jar is empty. That is how you know it is full.",
 	Region = "VoidLands",
-	Visual = { Icon = "Orb", Color = rgb(170, 70, 255) },
+	Visual = { Icon = "Essence", Color = rgb(170, 70, 255) },
 	Price = 320,
 })
 gear("Key", "DawnSeal", "Dawn Seal", "Legendary", 1, {
 	Lore = "One of five. Together they are a lock, or a key. The texts disagree.",
-	Visual = { Icon = "Sun", Color = rgb(255, 206, 120) },
+	Visual = { Icon = "Corona", Color = rgb(255, 206, 120) },
 })
 gear("Key", "EchoFragment", "Echo Fragment", "Rare", 1, {
 	Lore = "A memory someone was not finished with.",

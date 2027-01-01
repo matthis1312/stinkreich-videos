@@ -210,6 +210,7 @@ local typeDefaults = {
 }
 
 -- Corrections for defaults that the reflection database lacks or that differ for Instance.new.
+local E = roblox.Enum :: any
 local explicitDefaults = {
 	Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, JumpHeight = 7.2, JumpPower = 50, HipHeight = 2, AutoRotate = true },
 	Workspace = { DistributedGameTime = 0 },
@@ -218,6 +219,8 @@ local explicitDefaults = {
 	Camera = { ViewportSize = roblox.Vector2.new(1920, 1080), FieldOfView = 70, NearPlaneZ = -0.1 },
 	ProximityPrompt = { Enabled = true, MaxActivationDistance = 10, HoldDuration = 0 },
 	TextLabel = { TextTransparency = 0, BackgroundTransparency = 0 },
+	UIListLayout = { FillDirection = E.FillDirection.Vertical, HorizontalAlignment = E.HorizontalAlignment.Left, VerticalAlignment = E.VerticalAlignment.Top, SortOrder = E.SortOrder.Name },
+	UIGridLayout = { FillDirection = E.FillDirection.Horizontal, HorizontalAlignment = E.HorizontalAlignment.Left, VerticalAlignment = E.VerticalAlignment.Top, SortOrder = E.SortOrder.Name },
 }
 
 local function defaultFor(class, prop)
@@ -261,7 +264,12 @@ local function defaultFor(class, prop)
 		end
 		value = typeDefaults[typ]
 		if value == nil and string.sub(typ, 1, 4) == "Enum" and api.enums[string.sub(typ, 5)] then
-			value = (roblox.Enum :: any)[string.sub(typ, 5)]:GetEnumItems()[1]
+			-- Nearly every enum property starts at the item with the lowest value
+			for _, item in E[string.sub(typ, 5)]:GetEnumItems() do
+				if value == nil or item.Value < value.Value then
+					value = item
+				end
+			end
 		end
 	end
 	class.defaults[prop] = value

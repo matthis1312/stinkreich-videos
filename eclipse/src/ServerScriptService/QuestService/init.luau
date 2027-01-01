@@ -39,10 +39,11 @@ local function retrack(player: Player, data: any)
 	local best = ""
 	for id in data.Quests.Active do
 		local quest = QuestConfig.get(id)
-		if quest and (best == "" or quest.Type == "Main") then
+		if quest and quest.Type == "Main" then
 			best = id
 		end
 	end
+	-- With nothing chosen the interface points to the next part of the story
 	track(player, best)
 end
 
@@ -111,7 +112,9 @@ function QuestService.start(player: Player, id: string): boolean
 	catchUp(player, data, quest, active)
 	Services.PlayerData.set(player, "Quests.Active." .. id, active)
 	local tracked = QuestConfig.get(data.Quests.Tracked)
-	if not tracked or not data.Quests.Active[tracked.Id] or quest.Type == "Main" then
+	local free = not tracked or not data.Quests.Active[tracked.Id]
+	-- Quests that start by themselves do not push in front of anything
+	if quest.Type == "Main" or (free and quest.Giver) then
 		track(player, id)
 	end
 	Net.fire(player, "QuestEvent", "Started", id)
