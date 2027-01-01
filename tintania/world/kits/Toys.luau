@@ -210,14 +210,17 @@ function Toys.stove(pen, rng, height, radius)
 	pen:hoop("Deep", V(0, 2, 0), radius - 0.5, 1, 1.1, 14)
 	pen:disc("Glow", V(0, 2, 0), radius - 1, 0.3)
 	for index = 0, 2 do
-		pen:arc("Deep", CFrame.new(0, 2.2, 0) * A(rad(90), 0, 0), 0.8 + index, 0.3, 0.2, 7, nil, index * 2, index * 2 + 4.4)
+		pen:arc("Deep", CFrame.new(0, 2.2, 0) * A(rad(90), 0, 0), 0.8 + index, 0.3, 0.2, 5, nil, index * 2, index * 2 + 4.4)
 	end
 	for index = 1, 6 do
 		pen:block("Ink", A(0, index * math.pi / 3, 0) * CFrame.new(0, 0.6, -radius - 0.96), V(0.9, 0.4, 0.2))
 	end
 	-- Rings of warm air, shown and moved by the game
-	for index = 1, 5 do
-		pen:hoop(if index % 2 == 0 then "Light_Bloom" else "Pale_Bloom", V(0, 2.5 + (index - 0.5) * height / 5, 0), radius * (0.6 + (index % 3) * 0.14), 0.34, 0.24, 12)
+	for index = 1, 4 do
+		local ring = pen:group("Air", V(0, 2.5, 0), { Phase = (index - 1) / 4, Height = height })
+		ring.Hue = pen.Hue
+		ring.Shadow = false
+		ring:hoop(if index % 2 == 0 then "Light_Bloom" else "Pale_Bloom", V(0, (index - 0.5) * height / 4, 0), radius * (0.6 + (index % 3) * 0.14), 0.36, 0.24, 9)
 	end
 end
 
@@ -288,10 +291,10 @@ function Toys.spring(pen, rng, hue)
 	pen:with({ Solid = true }, function()
 		pen:disc("Fix", V(0, 0.55, 0), 5.2, 1.1, STONE)
 	end)
-	pen:hoop("Fix", V(0, 1.3, 0), 4.7, 0.9, 0.8, 16, rgb(234, 228, 234))
-	pen:disc("Always", V(0, 1.18, 0), 4.3, 0.3, paint)
-	pen:disc("Always", V(0.3, 1.36, -0.9), 2.2, 0.06, light)
-	pen:disc("Always", V(0.4, 1.4, -1), 1.1, 0.06, paint)
+	pen:disc("Fix", V(0, 1.36, 0), 5, 0.6, rgb(234, 228, 234))
+	pen:disc("Always", V(0, 1.55, 0), 4.3, 0.3, paint)
+	pen:disc("Always", V(0.3, 1.7, -0.9), 2.2, 0.06, light)
+	pen:disc("Always", V(0.4, 1.74, -1), 1.1, 0.06, paint)
 	-- Paint that ran over the rim
 	for index, turn in { 20, 65, 150, 200, 320 } do
 		local long = 0.7 + (index % 3) * 0.3
@@ -315,16 +318,16 @@ function Toys.spring(pen, rng, hue)
 	pen:arc("Ink", bucket * CFrame.new(0, 1.5, 0) * A(rad(-38), 0, 0), 2.3, 0.16, 0.16, 9, nil, 0, math.pi)
 	-- The pouring paint
 	local lip = (bucket * CFrame.new(0, 1.9, -1.5)).Position
-	local points = { lip + V(0, 0.2, 0.2), lip + V(0, -0.1, -0.7), lip + V(0, -1.6, -1.2), V(0, 1.2, lip.Z - 1.3) }
+	local points = { lip + V(0, 0.2, 0.2), lip + V(0, -0.1, -0.7), lip + V(0, -1.6, -1.2), V(0, 1.6, lip.Z - 1.3) }
 	for index = 1, 3 do
 		pen:strip("Always", points[index], points[index + 1], 1.9 - index * 0.2, 0.5, if index == 2 then light else paint, if index == 1 then Vector3.yAxis else Vector3.zAxis)
 	end
 	pen:ball("Always", points[2], 0.6, paint)
 	for index = 1, 4 do
 		local angle = index * 1.7
-		pen:ball("Always", V(math.cos(angle) * 2.6, 1.45, math.sin(angle) * 2.2 - 0.6), 0.28 + (index % 2) * 0.16, light)
+		pen:ball("Always", V(math.cos(angle) * 2.6, 1.76, math.sin(angle) * 2.2 - 0.6), 0.28 + (index % 2) * 0.16, light)
 	end
-	pen:point("Paint", V(0, 1.6, 0))
+	pen:point("Paint", V(0, 1.9, 0))
 	pen:point("Pour", CFrame.new(points[4]))
 end
 

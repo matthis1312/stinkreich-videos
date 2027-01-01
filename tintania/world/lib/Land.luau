@@ -35,21 +35,28 @@ end
 
 --[[
 	discs: { { x, z, radius } ... }, top: height of its surface.
-	options: Thickness (Step), Line = false leaves out the pen line, Name
+	options: Thickness (Step), Line = false leaves out the pen line, Name,
+	  Solid = false for water: nobody can stand on it, and nothing is placed on it
 ]]
 function Land:sheet(top, discs, color, options)
 	options = options or {}
 	local thickness = options.Thickness or Land.Step
 	for index, entry in discs do
 		local x, z, radius = entry[1], entry[2], entry[3]
-		disc(self.Folder, options.Name or "Ground", x, top, z, radius, thickness, color)
+		local part = disc(self.Folder, options.Name or "Ground", x, top, z, radius, thickness, color)
+		if options.Solid == false then
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CastShadow = false
+		else
+			table.insert(self.Sheets, { X = x, Z = z, R = radius, Top = top })
+		end
 		if options.Line ~= false then
 			local line = disc(self.Folder, "Ink", x, top - thickness + 0.14, z, radius + 0.42, 0.14, Paper.Hues.Ink)
 			line.CanCollide = false
 			line.CanQuery = false
 			line.CastShadow = false
 		end
-		table.insert(self.Sheets, { X = x, Z = z, R = radius, Top = top })
 		if index > 40 then
 			error("too many discs in a sheet")
 		end
@@ -85,6 +92,19 @@ function Land:hill(base, discs, count, shrink, from, to, drift)
 		self:sheet(top, sheet, from:Lerp(to, (level - 1) / math.max(count - 1, 1)))
 	end
 	return top
+end
+
+-- The underside of an island that floats: sheets that get smaller and smaller.
+function Land:root(top, discs, colors, height)
+	local count = #colors
+	for level = 1, count do
+		local sheet = {}
+		for _, entry in discs do
+			local shrink = 1 - ((level - 1) / count) ^ 1.25 * 0.94 - 0.05
+			table.insert(sheet, { entry[1], entry[2], entry[3] * shrink })
+		end
+		self:sheet(top - (level - 1) * height / count, sheet, colors[level], { Thickness = height / count, Name = "Strata", Line = level > 1 })
+	end
 end
 
 -- The layers below an island, seen at its cliffs.

@@ -193,6 +193,36 @@ function Shore.coral(pen, rng, size)
 	pen:body(V(0, 1.6 * size, 0), V(3.2 * size, 2 * size, 2 * size), true)
 end
 
+-- A castle of sand with flags of paper.
+function Shore.sandcastle(pen, rng)
+	pen:with({ Solid = true }, function()
+		pen:disc("Main", V(0, 0.7, 0), 6.6, 1.4)
+		pen:disc("Light", V(0, 1.9, 0), 5.4, 1.2)
+		pen:disc("Main", V(0, 5, 0), 2.9, 5.4)
+		pen:disc("Light", V(0, 8, 0), 3.3, 0.9)
+		for index = 1, 4 do
+			local angle = index * math.pi / 2 + math.pi / 4
+			local at = V(math.cos(angle) * 4.3, 0, math.sin(angle) * 4.3)
+			pen:disc(if index % 2 == 0 then "Main" else "Light", at + V(0, 3.4, 0), 1.5, 4.4)
+			pen:disc("Deep", at + V(0, 5.8, 0), 1.75, 0.6)
+			for step = 0, 1 do
+				pen:disc("Main", at + V(0, 6.4 + step * 0.7, 0), 1.2 - step * 0.5, 0.72)
+			end
+		end
+	end)
+	for index = 0, 5 do
+		pen:block("Main", A(0, index * math.pi / 3, 0) * CFrame.new(0, 8.9, -2.8), V(1.1, 1, 0.9))
+	end
+	pen:block("Ink", V(0, 3.4, -2.86), V(1.5, 2, 0.24))
+	pen:wheel("Ink", V(0, 4.4, -2.86), 0.75, 0.24)
+	pen:rod("Ink", V(0, 8, 0), V(0, 13, 0), 0.12)
+	pen:triangle("Fix", CFrame.new(1.3, 12, 0) * A(0, 0, rad(-90)) * CFrame.new(0, -1.2, 0), 1.8, 2.6, 0.14, rgb(238, 90, 86))
+	-- Bucket and spade
+	pen:disc("Fix", CFrame.new(7.6, 1, -2) * A(0, 0, rad(12)), 1.1, 1.9, rgb(90, 170, 240))
+	pen:disc("Fix", CFrame.new(7.4, 2, -2) * A(0, 0, rad(12)), 1.25, 0.3, rgb(140, 204, 255))
+	pen:rod("Fix", V(5.6, 0, -5), V(6.2, 3.6, -5.6), 0.16, rgb(255, 204, 72))
+end
+
 -- A deck chair.
 function Shore.chair(pen, rng)
 	for _, x in { -1.3, 1.3 } do

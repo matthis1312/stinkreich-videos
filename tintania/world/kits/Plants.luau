@@ -209,6 +209,53 @@ function Plants.bush(pen, rng, size)
 	pen:body(V(0, 0.9 * size, 0), V(1.8 * size, 4 * size, 4 * size), true)
 end
 
+--[[
+	Scenery that belongs to the ground. It has no hue of its own (role Fix) and takes its
+	colour together with the district.
+]]
+function Plants.hedge(pen, rng, size, greens)
+	local rows = { { 0, 1.9, 0.5, 1 }, { -1.5, 1.35, 0, 2 }, { 1.45, 1.2, -0.1, 2 }, { 0.3, 1, -0.6, 3 } }
+	for _, row in rows do
+		pen:wheel("Fix", V(row[1] * size, 0, row[3] * size), row[2] * size, 0.9 * size, greens[row[4]])
+	end
+	pen:body(V(0, 0.8 * size, 0), V(1.6 * size, 3.6 * size, 3.6 * size), true)
+end
+
+-- A fan of grass, three sheets cut to a point.
+function Plants.grass(pen, rng, size, greens)
+	pen.Shadow = false
+	for index = -1, 1 do
+		local tall = (2.6 - math.abs(index) * 0.7) * size
+		local side = if index > 0 then 1 else -1
+		pen:wedge("Fix", CFrame.new(index * 0.7 * size, tall / 2 - 0.1, math.abs(index) * 0.24) * CFrame.Angles(0, index * 0.5, rad(-index * 16)) * CFrame.Angles(0, side * math.pi / 2, 0), V(0.14, tall, 0.85 * size), greens[index + 2])
+	end
+end
+
+-- A handful of small flowers, flat like stickers.
+function Plants.stickers(pen, rng, size, colors)
+	pen.Shadow = false
+	for index = 1, 4 do
+		local angle = index * 1.7 + rng:NextNumber()
+		local at = V(math.cos(angle) * index * 0.55 * size, 0, math.sin(angle) * index * 0.5 * size)
+		local color = colors[rng:NextInteger(1, #colors)]
+		local tall = rng:NextNumber(0.5, 1.1) * size
+		local tilt = CFrame.new(at + V(0, tall, 0)) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), 0, rng:NextNumber(-0.4, 0.4))
+		pen:disc("Fix", tilt, 0.5 * size, 0.12, color)
+		pen:disc("Fix", tilt, 0.2 * size, 0.24, HEART)
+	end
+end
+
+-- Crumpled paper.
+function Plants.stone(pen, rng, size, color)
+	color = color or rgb(226, 220, 226)
+	local turn = CFrame.Angles(rng:NextNumber(0, 3), rng:NextNumber(0, 3), 0)
+	pen:with({ Solid = true }, function()
+		pen:block("Fix", CFrame.new(0, 0.7 * size, 0) * turn, V(2, 1.7, 1.8) * size, color)
+	end)
+	pen:wedge("Fix", CFrame.new(0.5 * size, 0.6 * size, 0.3 * size) * CFrame.Angles(0.4, rng:NextNumber(0, 6), 0.9), V(1.8, 1.4, 1.6) * size, color:Lerp(Color3.new(1, 1, 1), 0.3))
+	pen:wedge("Fix", CFrame.new(-0.5 * size, 0.5 * size, -0.4 * size) * CFrame.Angles(0.9, rng:NextNumber(0, 6), 0.3), V(1.6, 1.2, 1.5) * size, color:Lerp(Color3.new(0, 0, 0), 0.08))
+end
+
 -- Blades of grass, always the colour of the pen: a doodle on the margin.
 function Plants.tuft(pen, rng, size)
 	for index = -1, 1 do

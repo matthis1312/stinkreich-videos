@@ -16,7 +16,7 @@ for (const [i, cell] of cells.entries()) {
   const size = hi.clone().sub(lo), middle = lo.clone().add(hi).multiplyScalar(.5);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: color([.9, .9, .88]), roughness: 1 }));
   floor.receiveShadow = true; if (cell.floor !== false) scene.add(floor);
-  light(scene, middle, Math.max(size.x, size.y, size.z) * 1.1 + 4);
+  light(scene, middle, Math.max(size.x, size.y, size.z) * 1.1 + 4, { direction: [-.5, 1, -.62] });
   // A figure as tall as a player, for scale
   if (cell.figure !== false) {
     const skin = new THREE.MeshStandardMaterial({ color: color([.35, .36, .42]), roughness: 1 });

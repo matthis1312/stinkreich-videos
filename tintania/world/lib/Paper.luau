@@ -145,7 +145,8 @@ function Pen:_part(class, role, cframe, size, color)
 	local solid = self.Solid and kind ~= "Sketch" and kind ~= "Bloom"
 	part.CanCollide = solid
 	part.CanQuery = solid
-	part.CastShadow = self.Shadow and base ~= "Ink" and kind ~= "Sketch"
+	-- The shadow of a small part is never seen, but it costs as much as any other
+	part.CastShadow = self.Shadow and base ~= "Ink" and kind ~= "Sketch" and math.max(part.Size.X, part.Size.Y, part.Size.Z) >= 1.6
 	if base == "Glow" or base == "Shine" then
 		part.Material = NEON
 		part.CastShadow = false

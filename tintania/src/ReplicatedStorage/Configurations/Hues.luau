@@ -130,7 +130,7 @@ end
 ]]
 function Hues.sketch(color: Color3): Color3
 	local light = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B
-	local value = 0.56 + 0.41 * light ^ 0.9
+	local value = 0.45 + 0.52 * light
 	return Color3.new(value, value * 0.988, value * 0.958)
 end
 

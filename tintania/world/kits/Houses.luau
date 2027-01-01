@@ -242,6 +242,31 @@ function Houses.pencilTower(pen, rng, long, radius)
 	Houses.porthole(pen, A(0, rad(-140), 0) * CFrame.new(0, body * 0.76, -radius - 0.2), radius * 0.26)
 end
 
+-- The front of the castle: walls are rulers, the arch is a bent one.
+function Houses.castlegate(pen)
+	local RULER, RULER_DEEP = rgb(250, 214, 132), rgb(232, 180, 92)
+	pen:with({ Solid = true }, function()
+		for side = -1, 1, 2 do
+			pen:block("Fix", V(side * 10.4, 4.5, 0), V(8.6, 10, 1.6), RULER)
+			pen:block("Fix", V(side * 10.4, 9.8, 0), V(9, 0.8, 2.2), RULER_DEEP)
+			pen:block("Deep", V(side * 5.2, 5.4, 0), V(2.4, 11.8, 2.6))
+		end
+	end)
+	for side = -1, 1, 2 do
+		for index = 0, 9 do
+			pen:block("Ink", V(side * (6.7 + index * 0.84), 8.9 - (if index % 5 == 0 then 0.9 else 0.5), -0.84), V(0.13, if index % 5 == 0 then 1.8 else 1, 0.1))
+		end
+		pen:ball("Main", V(side * 5.2, 12.2, 0), 1.3)
+		pen:block("Main", V(side * 10.4, 5, -0.95), V(2.6, 4.6, 0.2))
+		pen:triangle("Main", CFrame.new(side * 10.4, 2.7, -0.95) * A(0, 0, math.pi), 2.6, 1.6, 0.2)
+		pen:ball("Fix", V(side * 10.4, 5.6, -1), 0.7, GOLD)
+	end
+	pen:arc("Main", CFrame.new(0, 9.4, 0), 4.9, 1.7, 2, 12, nil, 0, math.pi)
+	pen:arc("Light", CFrame.new(0, 9.4, 0), 6, 0.6, 2.4, 12, nil, 0, math.pi)
+	pen:wheel("Fix", V(0, 15.2, -0.4), 1.5, 2.4, GOLD)
+	pen:wheel("Main", V(0, 15.2, -0.5), 0.9, 2.5)
+end
+
 -- A fence of short pencils in every colour.
 function Houses.fence(pen, rng, length)
 	local colors = { rgb(238, 76, 86), rgb(255, 140, 48), rgb(255, 204, 52), rgb(74, 188, 98), rgb(52, 146, 240), rgb(148, 98, 232) }
@@ -325,8 +350,9 @@ function Houses.planter(pen, rng)
 end
 
 -- Flags on a line from a to b (relative to the model).
-function Houses.bunting(pen, a, b, sag)
-	local count = math.max(4, math.floor((b - a).Magnitude / 2.6))
+function Houses.bunting(pen, a, b, sag, step)
+	step = step or 2.6
+	local count = math.max(4, math.floor((b - a).Magnitude / step))
 	local last = a
 	local roles = { "Main", "Pale", "Deep", "Light" }
 	local across = (b - a) * V(1, 0, 1)
@@ -335,7 +361,7 @@ function Houses.bunting(pen, a, b, sag)
 		local point = a:Lerp(b, t) - V(0, math.sin(t * math.pi) * sag, 0)
 		pen:rod("Ink", last, point, 0.07)
 		local middle = (last + point) / 2
-		pen:triangle(roles[index % 4 + 1], CFrame.lookAt(middle, middle + V(-across.Z, 0, across.X)) * A(0, 0, math.pi) * CFrame.new(0, 0.05, 0), 1.5, 1.9, 0.12)
+		pen:triangle(roles[index % 4 + 1], CFrame.lookAt(middle, middle + V(-across.Z, 0, across.X)) * A(0, 0, math.pi) * CFrame.new(0, 0.05, 0), step * 0.58, step * 0.73, 0.12)
 		last = point
 	end
 end

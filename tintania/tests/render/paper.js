@@ -50,7 +50,7 @@ export function addParts(scene, parts) {
 export function light(scene, focus, extent, options = {}) {
   scene.add(new THREE.HemisphereLight(color(options.sky || [.93, .95, 1]), color(options.ground || [.72, .68, .66]), options.ambient ?? 2.05));
   const sun = new THREE.DirectionalLight(color(options.sun || [1, .96, .88]), options.power ?? 2.35);
-  const dir = new THREE.Vector3(...(options.direction || [-.5, 1, -.62])).normalize();
+  const dir = new THREE.Vector3(...(options.direction || [-.5, .95, .55])).normalize();
   sun.position.copy(focus).addScaledVector(dir, 900); sun.target.position.copy(focus);
   Object.assign(sun.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent, near: 10, far: 2200 });
   sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0005; sun.shadow.normalBias = Math.min(.35, extent / 300); sun.castShadow = true;

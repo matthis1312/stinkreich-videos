@@ -150,14 +150,15 @@ end
 
 -- A cloud to stand on: three discs of cotton paper.
 function Isles.cloudpad(pen, rng, radius)
+	local WHITE, SHADE, UNDER = rgb(255, 253, 250), rgb(226, 220, 250), rgb(188, 178, 236)
 	pen:with({ Solid = true }, function()
-		pen:disc("Pale", V(0, 0, 0), radius, 1.5)
-		pen:disc("Pale", V(radius * 0.72, -0.25, radius * 0.24), radius * 0.62, 1.2)
-		pen:disc("Pale", V(-radius * 0.7, -0.2, -radius * 0.3), radius * 0.66, 1.2)
+		pen:disc("Fix", V(0, 0, 0), radius, 1.5, WHITE)
+		pen:disc("Fix", V(radius * 0.72, -0.25, radius * 0.24), radius * 0.62, 1.2, WHITE)
+		pen:disc("Fix", V(-radius * 0.7, -0.2, -radius * 0.3), radius * 0.66, 1.2, WHITE)
 	end)
-	pen:disc("Light", V(0, -0.9, 0), radius * 0.86, 0.9)
-	pen:disc("Light", V(radius * 0.6, -1, radius * 0.2), radius * 0.5, 0.7)
-	pen:disc("Main", V(-radius * 0.3, -1.5, -radius * 0.1), radius * 0.5, 0.6)
+	pen:disc("Fix", V(0, -0.9, 0), radius * 0.86, 0.9, SHADE)
+	pen:disc("Fix", V(radius * 0.6, -1, radius * 0.2), radius * 0.5, 0.7, SHADE)
+	pen:disc("Fix", V(-radius * 0.3, -1.5, -radius * 0.1), radius * 0.5, 0.6, UNDER)
 end
 
 -- Landmark of the isles: a dome that opens to the stars.
