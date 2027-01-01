@@ -390,7 +390,7 @@ function CombatService.damage(player: Player, target: any, spec: any): (number, 
 
 	-- What the attacker gets out of it
 	if spec.Source ~= "Status" then
-		local foe = EnemyConfig.healthAt(96, target.Level)
+		local foe = EnemyConfig.healthAt(168, target.Level)
 		CombatService.giveAwakening(state, CombatConfig.Awakening.PerFoe * dealt / foe * (if target.Kind == "Boss" then CombatConfig.Awakening.BossFactor else 1))
 	end
 	if stats.Lifesteal > 0 and spec.Source ~= "Status" then
