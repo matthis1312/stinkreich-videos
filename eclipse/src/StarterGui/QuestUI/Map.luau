@@ -20,6 +20,7 @@ local RegionConfig = require(ReplicatedStorage.Configurations.RegionConfig)
 local Relief = require(script.Parent.Relief)
 local UI = require(ReplicatedStorage.Modules.UI)
 local WorldContent = require(ReplicatedStorage.Configurations.WorldContent)
+local BossConfig = require(ReplicatedStorage.Configurations.BossConfig)
 local WorldLayout = require(ReplicatedStorage.Configurations.WorldLayout)
 
 local C = UI.Theme
@@ -290,7 +291,7 @@ return function(root: Frame, trove: any, Client: any, argument: any)
 		end
 		for boss, arena in WorldLayout.Arenas do
 			if (data.Unlocks.Bosses[boss] or 0) > 0 and onLayer(arena.Gate) then
-				local config = Client.Bosses.config and Client.Bosses.config(boss)
+				local config = BossConfig.Bosses[boss]
 				mark({ Id = boss, Kind = "Boss", Name = if config then config.Name else boss, Position = arena.Center, Icon = "Boss", Color = C.Danger, Size = if compact then 26 else 30, From = 2.4, Order = 4 })
 			end
 		end

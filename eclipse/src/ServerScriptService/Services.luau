@@ -5,7 +5,7 @@
 	requiring one another, which keeps the dependency graph free of cycles:
 
 		local Services = require(ServerScriptService.Services)
-		Services.CombatService.damagePlayer(...)
+		Services.CombatService.damage(...)
 
 	Only use it inside functions that run after Init.
 ]]

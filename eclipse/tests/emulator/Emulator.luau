@@ -1190,7 +1190,15 @@ end
 function Emulator:hold(client, button, down)
 	Scheduler.context = client.context
 	local touch = client.context.input.touch == true
-	local object = inputObject(if touch then Enum.UserInputType.Touch else Enum.UserInputType.MouseButton1, nil, if down then Enum.UserInputState.Begin else Enum.UserInputState.End)
+	-- The same finger that came down goes up again
+	local holding = client.context.input.holding or {}
+	client.context.input.holding = holding
+	local object = holding[button]
+	if down or not object then
+		object = inputObject(if touch then Enum.UserInputType.Touch else Enum.UserInputType.MouseButton1, nil, Enum.UserInputState.Begin)
+	end
+	object.__p.UserInputState = if down then Enum.UserInputState.Begin else Enum.UserInputState.End
+	holding[button] = if down then object else nil
 	Instances.fire(button, if down then "InputBegan" else "InputEnded", object)
 	Instances.fire(button, if down then "MouseButton1Down" else "MouseButton1Up", 0, 0)
 	if not down then

@@ -84,11 +84,11 @@ return function(root: Frame, trove: any, Client: any)
 	end))
 
 	-- How to skip, shown quietly once a scene has run for a moment
-	local skip = UI.frame(root, { Name = "Skip", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -40, 1, -30), Size = offset(0, 34), AutomaticSize = Enum.AutomaticSize.X, Visible = false })
+	local skip = UI.frame(root, { Name = "Skip", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -40, 1, -30), Size = offset(0, UI.finger(34)), AutomaticSize = Enum.AutomaticSize.X, Visible = false })
 	UI.list(skip, "H", 10)
 	UI.key(skip, "Skip")
 	local skipText = UI.new("TextButton", skip, { Name = "Button", Text = "Skip", LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), BackgroundTransparency = 1, FontFace = C.Fonts.Strong, TextSize = 20, TextColor3 = C.Soft })
-	UI.pad(skipText, 6, 0)
+	UI.pad(skipText, if UI.finger(34) > 34 then 18 else 6, 0)
 	skipText.Activated:Connect(function()
 		Client.Cinematics.skip()
 	end)
