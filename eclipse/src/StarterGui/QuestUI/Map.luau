@@ -206,7 +206,7 @@ return function(root: Frame, trove: any, Client: any, argument: any)
 	local function mark(info: any): any
 		local spot = Relief.project(info.Position)
 		local wide = info.Size or (if compact then 30 else 32)
-		local hit = math.max(wide, if UI.Touch then 46 else wide)
+		local hit = UI.finger(wide)
 		local button = UI.new("TextButton", marks, { Name = info.Kind .. info.Id, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = V2(0.5, 0.5), Position = scale(spot.X, spot.Y), Size = offset(hit, hit), ZIndex = info.Order or 2 })
 		local plate = UI.new("Frame", button, { Name = "Plate", AnchorPoint = V2(0.5, 0.5), Position = scale(0.5, 0.5), Size = offset(wide, wide), BackgroundColor3 = C.Ink, BackgroundTransparency = if info.Bare then 1 else 0.25 })
 		UI.corner(plate, 0.5)
@@ -507,9 +507,9 @@ return function(root: Frame, trove: any, Client: any, argument: any)
 	end)
 
 	-- Buttons for everyone without a wheel
-	local tools = UI.frame(root, { Name = "Tools", AnchorPoint = V2(1, 1), Position = offset(edge + window.X - 12, top + window.Y - 12), Size = offset(0, if compact then 46 else 48), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 5 })
+	local tools = UI.frame(root, { Name = "Tools", AnchorPoint = V2(1, 1), Position = offset(edge + window.X - 12, top + window.Y - 12), Size = offset(0, UI.finger(48)), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 5 })
 	UI.list(tools, "H", 8, "Right")
-	local square = if compact then 46 else 48
+	local square = UI.finger(48)
 	UI.button(tools, { Icon = "Target", Name = "Here", Width = square, Height = square }, function()
 		local home = LAYER_OF[WorldLayout.regionAt(here)]
 		if home and home ~= layer then

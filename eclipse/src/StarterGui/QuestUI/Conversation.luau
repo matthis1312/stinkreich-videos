@@ -76,7 +76,7 @@ return function(root: Frame, trove: any, Client: any)
 		end
 		for order, choice in current.Choices do
 			local color = COLORS[choice.Kind] or C.Soft
-			local item = UI.new("TextButton", answers, { Name = "Answer" .. order, Text = "", AutoButtonColor = false, LayoutOrder = order, Size = offset(if compact then 440 else 540, if compact then 46 else 54), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.2 })
+			local item = UI.new("TextButton", answers, { Name = "Answer" .. order, Text = "", AutoButtonColor = false, LayoutOrder = order, Size = offset(if compact then 440 else 540, UI.finger(if compact then 46 else 54)), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.2 })
 			UI.corner(item)
 			local edge = UI.stroke(item, color, 0.7)
 			local inner = UI.frame(item, { Size = scale(1, 1) })

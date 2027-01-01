@@ -49,7 +49,7 @@ return function(root: Frame, trove: any, Client: any)
 	local tall = canvas.Y - top - (if compact then 12 else 44)
 	local wide = math.min(canvas.X - edge * 2, 1440)
 	local left = math.floor((canvas.X - wide) / 2)
-	local tabHigh = if compact then 44 else 52
+	local tabHigh = UI.finger(if compact then 44 else 52)
 	local bodyTop = top + tabHigh + (if compact then 4 else 12)
 	local bodyHigh = tall - tabHigh - (if compact then 4 else 12)
 	local gap = if compact then 12 else 22
@@ -94,7 +94,7 @@ return function(root: Frame, trove: any, Client: any)
 		local function row(quest: any, state: string, color: Color3)
 			order += 1
 			first = first or quest.Id
-			local item = UI.new("TextButton", list, { Name = quest.Id, Text = "", AutoButtonColor = false, LayoutOrder = order, Size = offset(width, if compact then 44 else 52), BackgroundColor3 = C.Raised, BackgroundTransparency = 0.7 })
+			local item = UI.new("TextButton", list, { Name = quest.Id, Text = "", AutoButtonColor = false, LayoutOrder = order, Size = offset(width, UI.finger(if compact then 44 else 52)), BackgroundColor3 = C.Raised, BackgroundTransparency = 0.7 })
 			UI.corner(item)
 			local line = UI.stroke(item, color, 1)
 			local icon = if state == "Done" then "Check" elseif state == "Ready" then "Check" elseif data.Quests.Tracked == quest.Id then "Target" else nil
@@ -265,7 +265,7 @@ return function(root: Frame, trove: any, Client: any)
 				end
 			end
 			local on = chosenRegion == pair[1]
-			local item = UI.new("TextButton", list, { Name = pair[2], Text = "", AutoButtonColor = false, LayoutOrder = 3 + index, Size = offset(width, if compact then 46 else 62), BackgroundColor3 = C.Raised, BackgroundTransparency = if on then 0.3 else 0.7 })
+			local item = UI.new("TextButton", list, { Name = pair[2], Text = "", AutoButtonColor = false, LayoutOrder = 3 + index, Size = offset(width, UI.finger(if compact then 46 else 62)), BackgroundColor3 = C.Raised, BackgroundTransparency = if on then 0.3 else 0.7 })
 			UI.corner(item)
 			UI.stroke(item, region.Color, if on then 0.1 else 1)
 			UI.text(item, region.Name, "Strong", { AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0), TextSize = if compact then 19 else 22 })

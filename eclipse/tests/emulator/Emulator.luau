@@ -11,6 +11,7 @@ local stdio = require("@lune/stdio")
 
 local Scheduler = require("./Scheduler")
 local Signals = require("./Signals")
+local Hits = require("./Hits")
 local Instances = require("./Instances")
 local Spatial = require("./Spatial")
 local Types = require("./Types")
@@ -914,10 +915,27 @@ local function fireService(dm, name, event, ...)
 	Instances.fire(service, event, ...)
 end
 
+-- Every sound is one second long; looped ones go on
+local function endSounds()
+	for sound, context in Instances.playing or {} do
+		if not rawget(sound, "__playing") then
+			Instances.playing[sound] = nil
+		elseif not sound.Looped and Scheduler.now - rawget(sound, "__started") >= 1 / math.max(sound.PlaybackSpeed, 0.05) then
+			Instances.playing[sound] = nil
+			sound.__playing = false
+			local previous = Scheduler.context
+			Scheduler.context = context
+			Instances.fire(sound, "Ended", sound.SoundId)
+			Scheduler.context = previous
+		end
+	end
+end
+
 function Emulator:step()
 	local dt = self.dt
 	Scheduler.now += dt
 	Scheduler.frame += 1
+	endSounds()
 	local started = realClock()
 
 	-- Server
@@ -1171,7 +1189,8 @@ function Emulator:hold(client, button, down)
 	Scheduler.context = self.server
 end
 
--- Clicks a GuiButton exactly like a player would: it has to be visible and enabled.
+-- Clicks a GuiButton exactly like a player would: it has to be visible, enabled, and nothing
+-- may lie over it. Lists are scrolled until it shows.
 function Emulator:click(client, button)
 	assert(button, "click: no button")
 	local node = button
@@ -1183,6 +1202,11 @@ function Emulator:click(client, button)
 			error(`click: {Instances.fullName(node)} is disabled`, 2)
 		end
 		node = rawget(node, "__parent")
+	end
+	Hits.reveal(button)
+	local why = button.Active and Hits.blocked(client, button)
+	if why then
+		error(`click: {Instances.fullName(button)}: {why}`, 2)
 	end
 	if button.Active == false and button.Interactable == false then
 		error(`click: {Instances.fullName(button)} is not interactable`, 2)

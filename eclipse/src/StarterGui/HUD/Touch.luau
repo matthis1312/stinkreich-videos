@@ -118,7 +118,7 @@ return function(root: Frame, trove: any, Client: any)
 
 	local _, weapon = round("Light", "Sword", 124, 104, 104)
 	round("Heavy", "Greatsword", 78, 92, 222)
-	round("Dodge", "Step", 84, 216, 70)
+	round("Dodge", "Dodge", 84, 216, 70)
 	round("Jump", "Up", 78, 214, 166)
 	round("Block", "Shield", 66, 312, 54)
 	round("LockOn", "Target", 56, 40, 300)
@@ -178,14 +178,16 @@ return function(root: Frame, trove: any, Client: any)
 	--------------------------------------------------------------------------------
 	-- PAGES
 	--------------------------------------------------------------------------------
-	local top = UI.frame(root, { Name = "Pages", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 4), Size = offset(0, 44), AutomaticSize = Enum.AutomaticSize.X })
-	UI.list(top, "H", 8, "Right")
+	local top = UI.frame(root, { Name = "Pages", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 4), Size = offset(0, UI.finger(44)), AutomaticSize = Enum.AutomaticSize.X })
+	UI.list(top, "H", 4, "Right")
+	local finger = UI.finger(44)
 	for index, entry in { { "Person", "Character" }, { "Skills", "Skills" }, { "Map", "Map" }, { "Journal", "Journal" }, { "Gear", "Settings" } } do
-		local button = UI.new("TextButton", top, { Name = entry[2], Text = "", AutoButtonColor = false, LayoutOrder = index, Size = offset(44, 44), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.35, Selectable = false })
-		UI.corner(button, 0.5)
-		UI.icon(button, entry[1], 24, C.Text, { AnchorPoint = Vector2.new(0.5, 0.5), Position = scale(0.5, 0.5) })
+		local button = UI.new("TextButton", top, { Name = entry[2], Text = "", AutoButtonColor = false, LayoutOrder = index, Size = offset(finger, finger), BackgroundTransparency = 1, Selectable = false })
+		local plate = UI.new("Frame", button, { Name = "Plate", AnchorPoint = Vector2.new(0.5, 0.5), Position = scale(0.5, 0.5), Size = offset(46, 46), BackgroundColor3 = C.Ink, BackgroundTransparency = 0.35 })
+		UI.corner(plate, 0.5)
+		UI.icon(plate, entry[1], 24, C.Text, { AnchorPoint = Vector2.new(0.5, 0.5), Position = scale(0.5, 0.5) })
 		UI.press(button, function(_, down)
-			button.BackgroundTransparency = if down then 0 else 0.35
+			plate.BackgroundTransparency = if down then 0 else 0.35
 		end, function()
 			Client.Interface.open(entry[2])
 		end)

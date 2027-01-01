@@ -426,6 +426,11 @@ function UI.press(button: GuiButton, change: (boolean, boolean) -> (), click: ((
 	end
 end
 
+-- What a finger can hit without aiming, in interface units. Other devices keep `size`.
+function UI.finger(size: number): number
+	return if UI.Touch then math.max(size, math.ceil(37 / UI.Scale)) else size
+end
+
 --[[
 	options:
 	  Text, Icon     what it says
@@ -436,14 +441,15 @@ end
 	  Sound          cue when used (default Click)
 ]]
 function UI.button(parent: Instance?, options: any, click: (() -> ())?, props: { [string]: any }?): any
-	local height = options.Height or (if UI.Touch then 58 else 46)
+	local height = UI.finger(options.Height or 46)
+	local width = options.Width and UI.finger(options.Width)
 	local style = options.Style or "Quiet"
 	local accent = options.Color or (if style == "Danger" then C.Danger else C.Corona)
 	local item = UI.new("TextButton", nil, {
 		Name = options.Name or options.Text or "Button",
 		Text = "",
 		AutoButtonColor = false,
-		Size = if options.Width then fromOffset(options.Width, height) else fromOffset(0, height),
+		Size = fromOffset(width or 0, height),
 		AutomaticSize = if options.Width then Enum.AutomaticSize.None else Enum.AutomaticSize.X,
 		BackgroundColor3 = if style == "Primary" then C.Corona:Lerp(Color3.new(1, 1, 1), 0.35) else C.Raised,
 	})
@@ -675,7 +681,7 @@ end
 ]]
 function UI.tabs(parent: Instance, props: { [string]: any }, entries: { any }, pick: (string) -> (), options: any?): any
 	options = options or {}
-	local holder = UI.frame(parent, { Name = "Tabs", AutomaticSize = Enum.AutomaticSize.X, Size = fromOffset(0, options.Height or (if UI.Touch then 54 else 44)) })
+	local holder = UI.frame(parent, { Name = "Tabs", AutomaticSize = Enum.AutomaticSize.X, Size = fromOffset(0, UI.finger(options.Height or 44)) })
 	for key, value in props do
 		(holder :: any)[key] = value
 	end
@@ -698,7 +704,8 @@ function UI.tabs(parent: Instance, props: { [string]: any }, entries: { any }, p
 		local button = UI.new("TextButton", holder, { Name = entry.Id, Text = "", AutoButtonColor = false, LayoutOrder = index, BackgroundColor3 = C.Raised, BackgroundTransparency = 1, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X })
 		UI.corner(button)
 		local inner = UI.frame(button, { Size = fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X })
-		UI.pad(inner, options.Pad or 14, 0)
+		-- A lone icon still has to be wide enough to hit
+		UI.pad(inner, math.max(options.Pad or 14, (UI.finger(0) - (options.IconSize or 20)) / 2), 0)
 		UI.list(inner, "H", 8)
 		local icon = if entry.Icon then UI.icon(inner, entry.Icon, options.IconSize or 20, C.Faint) else nil
 		local label = if entry.Text then UI.text(inner, entry.Text, "Strong", { TextColor3 = C.Faint, TextSize = options.TextSize or C.Size.Body, LayoutOrder = 1 }) else nil
@@ -723,7 +730,7 @@ end
 --------------------------------------------------------------------------------
 -- A value from a fixed list, changed with arrows.
 function UI.choice(parent: Instance, options: { string }, value: string, change: (string) -> ()): any
-	local size = if UI.Touch then 52 else 40
+	local size = UI.finger(40)
 	local holder = UI.frame(parent, { Name = "Choice", Size = fromOffset(280, size) })
 	local label = UI.text(holder, value, "Strong", { AnchorPoint = Vector2.new(0.5, 0.5), Position = fromScale(0.5, 0.5) })
 	local control = { Root = holder, Value = value }
@@ -747,12 +754,13 @@ function UI.choice(parent: Instance, options: { string }, value: string, change:
 end
 
 function UI.toggle(parent: Instance, value: boolean, change: (boolean) -> ()): any
-	local item = UI.new("TextButton", parent, { Name = "Toggle", Text = "", AutoButtonColor = false, Size = fromOffset(64, 32), BackgroundColor3 = C.Raised })
+	local button = UI.new("TextButton", parent, { Name = "Toggle", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = fromOffset(UI.finger(64) + 16, UI.finger(40)) })
+	local item = UI.new("Frame", button, { Name = "Pill", AnchorPoint = Vector2.new(1, 0.5), Position = fromScale(1, 0.5), Size = fromOffset(64, 32), BackgroundColor3 = C.Raised })
 	UI.corner(item, 0.5)
 	local edge = UI.stroke(item, C.Line, 0.5)
 	local knob = UI.new("Frame", item, { AnchorPoint = Vector2.new(0, 0.5), Size = fromOffset(22, 22), BackgroundColor3 = C.Faint, Position = UDim2.new(0, 5, 0.5, 0) })
 	UI.corner(knob, 0.5)
-	local control = { Root = item, Value = value }
+	local control = { Root = button, Value = value }
 	local function paint(instant: boolean?)
 		local on = control.Value
 		local info = if instant then TweenInfo.new(0) else C.Fast
@@ -763,7 +771,7 @@ function UI.toggle(parent: Instance, value: boolean, change: (boolean) -> ()): a
 		control.Value = on
 		paint()
 	end
-	UI.press(item, function(hot)
+	UI.press(button, function(hot)
 		edge.Transparency = if hot then 0.1 else 0.5
 	end, function()
 		control:Set(not control.Value)
@@ -776,7 +784,7 @@ end
 
 -- Drag, tap, or push left and right on a gamepad.
 function UI.slider(parent: Instance, low: number, high: number, step: number, value: number, change: (number) -> ()): any
-	local item = UI.new("TextButton", parent, { Name = "Slider", Text = "", AutoButtonColor = false, Size = fromOffset(280, if UI.Touch then 48 else 36), BackgroundTransparency = 1 })
+	local item = UI.new("TextButton", parent, { Name = "Slider", Text = "", AutoButtonColor = false, Size = fromOffset(280, UI.finger(36)), BackgroundTransparency = 1 })
 	local track = UI.new("Frame", item, { AnchorPoint = Vector2.new(0, 0.5), Position = fromScale(0, 0.5), Size = UDim2.new(1, -66, 0, 4), BackgroundColor3 = C.Raised })
 	UI.corner(track, 0.5)
 	local fill = UI.new("Frame", track, { Size = fromScale(0, 1), BackgroundColor3 = C.Corona })

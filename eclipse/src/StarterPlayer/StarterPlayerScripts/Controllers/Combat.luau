@@ -28,6 +28,7 @@ Combat.Blocking = false
 Combat.Hit = Signal.new() -- (count, step) a swing connected
 Combat.Hurt = Signal.new() -- (info) something hit the player
 Combat.Died = Signal.new() -- (info)
+Combat.Revived = Signal.new() -- () the same body may stand up again, or a new one
 Combat.Buffs = {} :: { [string]: number } -- name -> time it ends
 Combat.BuffChanged = Signal.new()
 
@@ -610,11 +611,18 @@ function Combat.Init()
 			Client.Camera.shake(0.28)
 		end
 	end)
-	Client.Movement.Spawned:Connect(function()
+	local function reset()
 		swing, buffered, plunging = nil, nil, nil
 		busyUntil = 0
 		Combat.Blocking = false
 		wantsBlock = false
+	end
+	Client.Movement.Spawned:Connect(reset)
+	player:GetAttributeChangedSignal("Dead"):Connect(function()
+		if not player:GetAttribute("Dead") then
+			reset()
+			Combat.Revived:Fire()
+		end
 	end)
 	Net.on("Hurt", hurt)
 	Net.on("Died", function(info: any)

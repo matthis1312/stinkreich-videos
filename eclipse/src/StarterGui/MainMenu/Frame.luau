@@ -76,7 +76,7 @@ return function(root: Frame, trove: any, Client: any, info: any)
 	end
 
 	-- What the player owns
-	local purse = UI.frame(top, { Name = "Purse", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -(edge + (if compact then 56 else 66)), 0.5, 0), Size = offset(0, 40), AutomaticSize = Enum.AutomaticSize.X })
+	local purse = UI.frame(top, { Name = "Purse", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -(edge + UI.finger(44) + (if compact then 2 else 20)), 0.5, 0), Size = offset(0, 40), AutomaticSize = Enum.AutomaticSize.X })
 	UI.list(purse, "H", if compact then 12 else 20, "Right")
 	local function coin(order: number, icon: string, color: Color3, path: string)
 		local item = UI.frame(purse, { Size = scale(0, 1), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = order })
@@ -90,6 +90,6 @@ return function(root: Frame, trove: any, Client: any, info: any)
 	coin(1, "Coin", C.Gold, "Gold")
 	coin(2, "Shard", C.Corona, "Inventory.Materials.EclipseShard")
 
-	UI.button(top, { Icon = "Close", Style = "Ghost", Name = "Close", Width = if UI.Touch then 52 else 44, Height = if UI.Touch then 52 else 44, Color = C.Text, Sound = "Hover" }, Interface.close, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -edge + 8, 0.5, 0) })
+	UI.button(top, { Icon = "Close", Style = "Ghost", Name = "Close", Width = 44, Height = 44, Color = C.Text, Sound = "Hover" }, Interface.close, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -edge + 8, 0.5, 0) })
 	return {}
 end

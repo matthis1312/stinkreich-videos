@@ -134,7 +134,7 @@ return function(root: Frame, trove: any, Client: any)
 	local attributeRows: { [string]: any } = {}
 	for index, id in ProgressionConfig.AttributeOrder do
 		local info = ProgressionConfig.Attributes[id]
-		local high = if compact then 44 else 56
+		local high = math.max(if compact then 44 else 56, UI.finger(0) + 2)
 		local row = UI.frame(person, { Name = id, LayoutOrder = 3 + index, Size = offset(wide, high) })
 		UI.new("Frame", row, { Name = "Mark", AnchorPoint = Vector2.new(0, 0.5), Position = scale(0, 0.5), Size = offset(3, high - 16), BackgroundColor3 = info.Color })
 		UI.text(row, info.Name, "Strong", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, if compact then 0.5 else 0.28, 0), TextSize = if compact then 20 else 22 })
@@ -142,17 +142,17 @@ return function(root: Frame, trove: any, Client: any)
 			UI.text(row, info.Description, "Tiny", { Position = offset(14, 29), Size = offset(wide - 150, 20), TextTruncate = Enum.TextTruncate.AtEnd })
 		end
 		local value = UI.text(row, "0", "Number", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -108, 0.5, 0), TextXAlignment = Enum.TextXAlignment.Right, TextSize = if compact then 23 else 27 })
-		local size = if UI.Touch then 42 else 38
+		local size = UI.finger(38)
 		local one = UI.button(row, { Icon = "Plus", Name = "One", Width = size, Height = size, Color = info.Color, IconSize = 19, Sound = "Learn" }, function()
 			Net.send("SpendAttribute", id, 1)
-		end, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -size - 8, 0.5, 0) })
+		end, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -size - 6, 0.5, 0) })
 		local five = UI.button(row, { Text = "5", Name = "Five", Width = size, Height = size, Color = info.Color, TextSize = 18, Sound = "Learn" }, function()
 			Net.send("SpendAttribute", id, math.min(5, State.get("AttributePoints") or 0))
 		end, { AnchorPoint = Vector2.new(1, 0.5), Position = scale(1, 0.5) })
 		attributeRows[id] = { Value = value, One = one, Five = five }
 	end
-	local respecRow = UI.frame(person, { Name = "Respec", LayoutOrder = 12, Size = offset(wide, if UI.Touch then 50 else 42) })
-	local respec = Cells.confirm(respecRow, { Text = "Take all points back", Style = "Ghost", Width = wide, Height = if UI.Touch then 48 else 40, TextSize = 18, Color = C.Faint }, "Press again to confirm", function()
+	local respecRow = UI.frame(person, { Name = "Respec", LayoutOrder = 12, Size = offset(wide, UI.finger(42)) })
+	local respec = Cells.confirm(respecRow, { Text = "Take all points back", Style = "Ghost", Width = wide, Height = 40, TextSize = 18, Color = C.Faint }, "Press again to confirm", function()
 		Net.send("Respec")
 	end)
 
@@ -207,14 +207,15 @@ return function(root: Frame, trove: any, Client: any)
 	local right = UI.panel(root, { Name = "Bag", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -edge, 0, top), Size = offset(rightWide, tall) }, { Solid = if compact then 0.8 else 0.8 })
 	local build: () -> ()
 	local filters
-	filters = UI.tabs(right, { Position = offset(bagEdge - 6, if compact then 6 else 14) }, FILTERS, function(id: string)
+	local tabHigh = UI.finger(if compact then 42 else 46)
+	filters = UI.tabs(right, { Position = offset(bagEdge - 6, if compact then 4 else 14) }, FILTERS, function(id: string)
 		filter = id
 		dirty = true
-	end, { Height = if compact then 42 else 46, Pad = if compact then 12 else 15, Gap = 2, IconSize = if compact then 22 else 23 })
+	end, { Height = tabHigh, Pad = if compact then 12 else 15, Gap = if UI.Touch then 0 else 2, IconSize = if compact then 22 else 23 })
 	filters:Select(filter)
-	local count = UI.text(right, "", "Small", { AnchorPoint = Vector2.new(1, 0), Position = offset(rightWide - bagEdge, if compact then 16 else 27), TextXAlignment = Enum.TextXAlignment.Right })
-	local gridTop = if compact then 54 else 74
-	local footHigh = if compact then 56 else 0
+	local count = UI.text(right, "", "Small", { AnchorPoint = Vector2.new(1, 0), Position = offset(rightWide - bagEdge, (if compact then 4 else 14) + tabHigh / 2 - 10), TextXAlignment = Enum.TextXAlignment.Right })
+	local gridTop = tabHigh + (if compact then 12 else 28)
+	local footHigh = if compact then UI.finger(46) + 10 else 0
 	local grid = UI.scroll(right, { Name = "Grid", Position = offset(bagEdge - 3, gridTop), Size = offset(inner + 3 + bagEdge - 4, tall - gridTop - (if compact then footHigh + 4 else sheetHigh + 6)) })
 	UI.pad(grid, 3, 3, 3, 8)
 	UI.new("UIGridLayout", grid, { CellSize = offset(cellSize, cellSize), CellPadding = offset(gap, gap), SortOrder = Enum.SortOrder.LayoutOrder })
@@ -323,7 +324,7 @@ return function(root: Frame, trove: any, Client: any)
 	----------------------------------------------------------------------------
 	local primary: any = nil
 	local function buttons(parent: Instance, specs: { any })
-		local row = UI.frame(parent, { Name = "Buttons", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, if compact then -24 else 0), Size = offset(sheetWide, if UI.Touch then 50 else 44) })
+		local row = UI.frame(parent, { Name = "Buttons", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, if compact then -24 else 0), Size = offset(sheetWide, UI.finger(44)) })
 		UI.list(row, "H", 8)
 		for index, spec in specs do
 			local made
@@ -349,11 +350,11 @@ return function(root: Frame, trove: any, Client: any)
 		end
 		UI.text(sheet, "Break down", "Name", { TextSize = if compact then 26 else 32 })
 		UI.text(sheet, "Choose what you can do without. Worn and locked gear is safe.", "Body", { Position = offset(0, if compact then 36 else 46), Size = offset(sheetWide, 0), Wrap = true, TextColor3 = C.Soft })
-		local quick = UI.frame(sheet, { Name = "Quick", Position = offset(0, if compact then 92 else 88), Size = offset(sheetWide, 44) })
+		local quick = UI.frame(sheet, { Name = "Quick", Position = offset(0, if compact then 92 else 88), Size = offset(sheetWide, UI.finger(44)) })
 		UI.list(quick, "H", 8)
 		for index, rarity in { "Common", "Uncommon", "Rare" } do
 			local info = RarityConfig.get(rarity)
-			UI.button(quick, { Text = info.Name, Color = info.Color, Height = if UI.Touch then 46 else 38, TextSize = 18 }, function()
+			UI.button(quick, { Text = info.Name, Color = info.Color, Height = 38, TextSize = 18 }, function()
 				local all = true
 				local found = {}
 				for uid, entry in State.get("Inventory.Items") or {} do
@@ -487,8 +488,8 @@ return function(root: Frame, trove: any, Client: any)
 	else
 		manyButton = UI.button(right, { Icon = "Ingot", Name = "Many", Style = "Ghost", Width = 40, Height = 40, IconSize = 21, Color = C.Soft }, function()
 			setMarking(true)
-		end, { AnchorPoint = Vector2.new(1, 0), Position = offset(rightWide - bagEdge + 6, 17) })
-		count.Position = offset(rightWide - bagEdge - 42, 27)
+		end, { AnchorPoint = Vector2.new(1, 0), Position = offset(rightWide - bagEdge + 6, 14 + (tabHigh - UI.finger(40)) / 2) })
+		count.Position = offset(rightWide - bagEdge - UI.finger(40) - 2, 14 + tabHigh / 2 - 10)
 	end
 
 	----------------------------------------------------------------------------
@@ -619,7 +620,7 @@ return function(root: Frame, trove: any, Client: any)
 			row.Value.Text = tostring(data.Attributes[id] or 0)
 			row.One.Root.Visible = free > 0
 			row.Five.Root.Visible = free >= 5
-			row.Value.Position = UDim2.new(1, if free > 0 then (if compact then -104 else -108) else 0, 0.5, 0)
+			row.Value.Position = UDim2.new(1, if free > 0 then -UI.finger(38) * 2 - 24 else 0, 0.5, 0)
 			spent += data.Attributes[id] or 0
 		end
 		respecRow.Visible = spent > 0

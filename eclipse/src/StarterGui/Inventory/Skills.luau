@@ -246,7 +246,7 @@ return function(root: Frame, trove: any, Client: any)
 			UI.list(holder, "H", if compact then 10 else 14, "Right")
 			local range = if config.Slot == "Ultimate" then { 4 } else { 1, 2, 3 }
 			for _, number in range do
-				local slot = Slots.new(holder, if compact then 48 else 60, "TextButton")
+				local slot = Slots.new(holder, UI.finger(if compact then 48 else 60), "TextButton")
 				slot.Root.Name = "Slot" .. number
 				slot.Root.LayoutOrder = number
 				local held = data.Abilities.Hotbar[tostring(number)]

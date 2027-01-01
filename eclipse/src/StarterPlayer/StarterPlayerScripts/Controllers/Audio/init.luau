@@ -39,7 +39,7 @@ local filters: { [string]: EqualizerSoundEffect } = {}
 local resolved: { [string]: any } = {} -- sample -> { Id, Speed, Volume, Original }
 local voices: { [string]: { any } } = {}
 local lastPlayed: { [string]: number } = {}
-local sounding = 0
+local sounding, recount = 0, 0 -- effects playing right now; music does not take their place
 local stage: BasePart -- attachments on it give sounds a place
 local flat: Folder -- sounds without one
 local random = Random.new()
@@ -153,10 +153,7 @@ local function voice(name: string): any
 	local sound = Instance.new("Sound")
 	sound.SoundId = resolved[name].Id
 	sound.RollOffMode = Enum.RollOffMode.InverseTapered
-	local item = { Sound = sound, Spot = spot, Started = 0 }
-	sound.Ended:Connect(function()
-		sounding = math.max(sounding - 1, 0)
-	end)
+	local item = { Sound = sound, Spot = spot, Started = 0, Group = "" }
 	table.insert(list, item)
 	return item
 end
@@ -185,7 +182,10 @@ function Audio.raw(name: string, group: string, volume: number, pitch: number, p
 	end
 	sound.TimePosition = 0
 	item.Started = os.clock()
-	sounding += 1
+	item.Group = group
+	if group ~= "Music" then
+		sounding += 1
+	end
 	sound:Play()
 	return item
 end
@@ -283,7 +283,25 @@ local function applyVolumes()
 	groups.Music.Volume = master * get("Music")
 end
 
+-- Counted afresh now and then: a voice that is cut off or reused never reports its end
+local function countVoices()
+	local count = 0
+	for _, list in voices do
+		for _, item in list do
+			if item.Group ~= "Music" and item.Sound.IsPlaying then
+				count += 1
+			end
+		end
+	end
+	sounding = count
+end
+
 function Audio.Update(dt: number)
+	recount -= dt
+	if recount <= 0 then
+		recount = 0.2
+		countVoices()
+	end
 	if math.abs(muffled - muffleGoal) > 0.01 then
 		muffled += (muffleGoal - muffled) * (1 - math.exp(-5 * dt))
 		for name, filter in filters do

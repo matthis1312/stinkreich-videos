@@ -756,6 +756,8 @@ define("Sound", {
 	Play = function(self)
 		self.__playing = true
 		self.__started = Scheduler.now
+		Instances.playing = Instances.playing or {}
+		Instances.playing[self] = Scheduler.context
 		Instances.stats.sounds = (Instances.stats.sounds or 0) + 1
 		Instances.fire(self, "Played", self.SoundId)
 	end,

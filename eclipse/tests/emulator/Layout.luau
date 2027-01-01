@@ -458,6 +458,14 @@ local function rectOf(node)
 end
 Layout.rectOf = rectOf
 
+-- Something changed within this frame: measure again.
+function Layout.forget(node)
+	local root = rootOf(node)
+	if root then
+		caches[root] = nil
+	end
+end
+
 function Layout.sizeOf(node)
 	local rect = rectOf(node)
 	return if rect then Vector2.new(rect.w, rect.h) else Vector2.zero
