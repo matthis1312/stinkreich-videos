@@ -1,6 +1,9 @@
 {
   "name": "Tintania",
-  "globIgnorePaths": ["**/.DS_Store", "**/*.md"],
+  "globIgnorePaths": [
+    "**/.DS_Store",
+    "**/*.md"
+  ],
   "tree": {
     "$className": "DataModel",
     "Workspace": {
@@ -13,23 +16,42 @@
         "SignalBehavior": "Deferred",
         "FallenPartsDestroyHeight": -400,
         "Gravity": 150,
-        "GlobalWind": [7, 0, -3]
+        "GlobalWind": [
+          7,
+          0,
+          -3
+        ]
       },
-      "Map": { "$path": "build/Map.rbxm" },
-      "Buildings": { "$path": "build/Buildings.rbxm" },
-      "Environment": { "$path": "build/Environment.rbxm" },
-      "InteractiveObjects": { "$path": "build/InteractiveObjects.rbxm" },
-      "SpawnLocations": { "$path": "build/SpawnLocations.rbxm" }
+      "Map": {
+        "$path": "build/Map.rbxm"
+      },
+      "Buildings": {
+        "$path": "build/Buildings.rbxm"
+      },
+      "Environment": {
+        "$path": "build/Environment.rbxm"
+      },
+      "InteractiveObjects": {
+        "$path": "build/InteractiveObjects.rbxm"
+      },
+      "SpawnLocations": {
+        "$path": "build/SpawnLocations.rbxm"
+      }
     },
-    "ReplicatedFirst": { "$path": "src/ReplicatedFirst" },
+    "ReplicatedFirst": {
+      "$path": "src/ReplicatedFirst"
+    },
     "ReplicatedStorage": {
       "$path": "src/ReplicatedStorage",
-      "RemoteEvents": { "$className": "Folder" },
-      "SharedAssets": { "$path": "build/SharedAssets.rbxm" }
+      "RemoteEvents": {
+        "$className": "Folder"
+      },
+      "SharedAssets": {
+        "$path": "build/SharedAssets.rbxm"
+      }
     },
-    "ServerScriptService": { "$path": "src/ServerScriptService" },
-    "ServerStorage": {
-      "Templates": { "$path": "build/Templates.rbxm" }
+    "ServerScriptService": {
+      "$path": "src/ServerScriptService"
     },
     "StarterGui": {
       "$path": "src/StarterGui",
@@ -52,8 +74,12 @@
         "HealthDisplayDistance": 0,
         "NameDisplayDistance": 90
       },
-      "StarterPlayerScripts": { "$path": "src/StarterPlayer/StarterPlayerScripts" },
-      "StarterCharacterScripts": { "$path": "src/StarterPlayer/StarterCharacterScripts" }
+      "StarterPlayerScripts": {
+        "$path": "src/StarterPlayer/StarterPlayerScripts"
+      },
+      "StarterCharacterScripts": {
+        "$path": "src/StarterPlayer/StarterCharacterScripts"
+      }
     },
     "Players": {
       "$properties": {
@@ -65,8 +91,16 @@
       "$properties": {
         "Technology": "ShadowMap",
         "LightingStyle": "Soft",
-        "Ambient": [0.52, 0.5, 0.58],
-        "OutdoorAmbient": [0.6, 0.59, 0.66],
+        "Ambient": [
+          0.52,
+          0.5,
+          0.58
+        ],
+        "OutdoorAmbient": [
+          0.6,
+          0.59,
+          0.66
+        ],
         "Brightness": 2.4,
         "ClockTime": 14.2,
         "GeographicLatitude": 34,
@@ -78,10 +112,14 @@
       }
     },
     "SoundService": {
-      "$properties": { "RespectFilteringEnabled": true }
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
     },
     "MaterialService": {
-      "$properties": { "Use2022Materials": true }
+      "$properties": {
+        "Use2022Materials": true
+      }
     }
   }
 }
