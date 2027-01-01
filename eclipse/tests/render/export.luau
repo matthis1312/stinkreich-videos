@@ -35,7 +35,11 @@ local function round(value)
 end
 
 local materials, materialIndex = {}, {}
-local parts, lights, counts = {}, {}, {}
+local parts, lights, counts, glows = {}, {}, {}, {}
+local function glow(part, color, size, lamp)
+	local p = part.Position
+	table.insert(glows, { round(p.X), round(p.Y), round(p.Z), round(color.R), round(color.G), round(color.B), round(size), if lamp then 1 else 0 })
+end
 local workspace = emulator.dm:GetService("Workspace")
 for _, instance in workspace:GetDescendants() do
 	local class = instance.ClassName
@@ -74,10 +78,14 @@ for _, instance in workspace:GetDescendants() do
 			local key = Instances.fullName(node)
 			counts[key] = (counts[key] or 0) + 1
 		end
+		if instance:HasTag("GlowSource") then
+			glow(instance, instance.Color, math.clamp(math.max(instance.Size.X, instance.Size.Y, instance.Size.Z) * 2.1, 2.6, 13), false)
+		end
 		local light = instance:FindFirstChildWhichIsA("PointLight")
 		if light and light.Enabled then
 			local p, color = instance.Position, light.Color
 			table.insert(lights, { round(p.X), round(p.Y), round(p.Z), round(color.R), round(color.G), round(color.B), light.Brightness, light.Range })
+			glow(instance, color, math.clamp(light.Range * 0.28, 4, 12), true)
 		end
 	end
 end
@@ -94,7 +102,17 @@ for index, name in names do
 	end
 end
 print(`{#parts} visible parts, {#lights} lights`)
-fs.writeFile(out, serde.encode("json", { materials = materials, parts = parts, lights = lights }))
+-- The moonlit profile of every region, so pictures follow the real configuration
+local profiles = {}
+for name, region in emulator:serverModule("ReplicatedStorage/Configurations/RegionConfig").Regions do
+	local profile = {}
+	for key, value in region.Night or region.Day do
+		profile[key] = if typeof(value) == "Color3" then { round(value.R), round(value.G), round(value.B) } else value
+	end
+	profiles[name] = profile
+end
+print(`{#glows} glow sources`)
+fs.writeFile(out, serde.encode("json", { materials = materials, parts = parts, lights = lights, glows = glows, profiles = profiles }))
 
 -- Terrain height data
 local Field = emulator:serverModule("ReplicatedStorage/Shared/TerrainField")

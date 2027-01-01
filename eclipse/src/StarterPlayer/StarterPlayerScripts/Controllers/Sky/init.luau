@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 
 local Client = require(script.Parent)
 local Eclipse = require(script.Eclipse)
+local Moon = require(script.Moon)
 local RegionConfig = require(ReplicatedStorage.Configurations.RegionConfig)
 local Signal = require(ReplicatedStorage.Modules.Signal)
 local WorldClock = require(ReplicatedStorage.Shared.WorldClock)
@@ -177,13 +178,19 @@ end
 --------------------------------------------------------------------------------
 -- APPLYING
 --------------------------------------------------------------------------------
+-- It is always night here. The moon climbs until midnight and sinks back the same way, so
+-- neither it nor the shadows ever jump.
+local function heavens(hour: number): number
+	return (24 - 3.6 * math.clamp(math.abs(hour - 24) / 10, 0, 1)) % 24
+end
+
 local function apply(moment: any)
 	local lift = bolt * bolt
 	Lighting.Ambient = shown.Ambient:Lerp(WHITE, lift * 0.25)
 	Lighting.OutdoorAmbient = shown.Outdoor:Lerp(WHITE, lift * 0.45)
 	Lighting.ColorShift_Top = shown.Shift
 	Lighting.Brightness = shown.Brightness + lift * 2.5
-	Lighting.ExposureCompensation = shown.Exposure + Client.Settings.get("Brightness") + lift * 0.5
+	Lighting.ExposureCompensation = shown.Exposure + (Client.Settings.get("Brightness") - 0.5) * 1.6 + lift * 0.5
 
 	local air = effects.Air
 	air.Density = math.clamp(shown.Density, 0, 1)
@@ -205,9 +212,10 @@ local function apply(moment: any)
 		effects.Clouds.Color = shown.Zenith:Lerp(shown.AirColor, 0.45)
 	end
 	-- Moving the clock makes the engine redraw every shadow; small steps are enough
-	if math.abs(moment.Clock - lastClock) > 0.012 then
-		lastClock = moment.Clock
-		Lighting.ClockTime = moment.Clock
+	local clock = heavens(moment.Hour)
+	if math.abs(clock - lastClock) > 0.012 then
+		lastClock = clock
+		Lighting.ClockTime = clock
 	end
 end
 
@@ -265,6 +273,12 @@ function Sky.Update(dt: number)
 		end
 	end
 	Eclipse.update(dt, moment, shown, RegionConfig.get(region))
+	Moon.update(dt, shown, Sky.Underground)
+end
+
+-- The hour the heavens show, which is always one of the night.
+function Sky.clock(): number
+	return Lighting.ClockTime
 end
 
 -- Jumps to the current profile at once (after travelling).
@@ -280,20 +294,21 @@ function Sky.Init()
 		end
 	end
 	effects.Air = make("Atmosphere", "EclipseAir", Lighting, { Offset = 0.2 })
-	effects.Sky = make("Sky", "EclipseSky", Lighting, { SunAngularSize = 0, MoonAngularSize = 15, StarCount = 3000, CelestialBodiesShown = true })
+	effects.Sky = make("Sky", "EclipseSky", Lighting, { SunAngularSize = 0, MoonAngularSize = 17, StarCount = 3000, CelestialBodiesShown = true })
 	effects.Grade = make("ColorCorrectionEffect", "EclipseGrade", Lighting, {})
 	effects.Events = make("ColorCorrectionEffect", "EclipseEvents", Lighting, { Enabled = false })
-	effects.Bloom = make("BloomEffect", "EclipseBloom", Lighting, { Intensity = 0.55, Size = 30, Threshold = 1.15 })
+	effects.Bloom = make("BloomEffect", "EclipseBloom", Lighting, { Intensity = 0.8, Size = 40, Threshold = 1.15 })
 	effects.Rays = make("SunRaysEffect", "EclipseRays", Lighting, { Intensity = 0.05, Spread = 0.7 })
 	effects.Focus = make("DepthOfFieldEffect", "EclipseFocus", Lighting, { FarIntensity = 0.08, NearIntensity = 0, FocusDistance = 90, InFocusRadius = 190 })
 	local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")
-	effects.Clouds = clouds or make("Clouds", "EclipseClouds", Workspace.Terrain, { Cover = 0.52, Density = 0.42 })
+	effects.Clouds = clouds or make("Clouds", "EclipseClouds", Workspace.Terrain, { Cover = 0.42, Density = 0.36 })
 	Sky.Effects = effects
 	-- The engine's own choice between soft and detailed lighting, where it exists
 	pcall(function()
 		(Lighting :: any).LightingStyle = Enum.LightingStyle.Realistic
 	end)
 	Eclipse.build()
+	Moon.build()
 	applyQuality()
 	Client.Settings.QualityChanged:Connect(applyQuality)
 end

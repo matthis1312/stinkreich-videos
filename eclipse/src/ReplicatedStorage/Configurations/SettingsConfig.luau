@@ -23,6 +23,9 @@ export type GraphicsPreset = {
 	EffectDistance: number,
 	RigDistance: number, -- beyond this enemies animate at reduced rate
 	WaterDetail: boolean,
+	Halos: number, -- soft glows around lamps, windows, crystals and mushrooms
+	GlowLights: number, -- glowing things without a lamp of their own that light their surroundings
+	Shafts: number, -- beams of moonlight
 }
 
 SettingsConfig.GraphicsOrder = { "Low", "Medium", "High", "Ultra" }
@@ -44,6 +47,9 @@ SettingsConfig.Graphics = {
 		EffectDistance = 140,
 		RigDistance = 60,
 		WaterDetail = false,
+		Halos = 14,
+		GlowLights = 0,
+		Shafts = 0,
 	},
 	Medium = {
 		Name = "Medium",
@@ -61,6 +67,9 @@ SettingsConfig.Graphics = {
 		EffectDistance = 220,
 		RigDistance = 110,
 		WaterDetail = false,
+		Halos = 44,
+		GlowLights = 6,
+		Shafts = 4,
 	},
 	High = {
 		Name = "High",
@@ -78,6 +87,9 @@ SettingsConfig.Graphics = {
 		EffectDistance = 340,
 		RigDistance = 170,
 		WaterDetail = true,
+		Halos = 96,
+		GlowLights = 14,
+		Shafts = 8,
 	},
 	Ultra = {
 		Name = "Ultra",
@@ -95,6 +107,9 @@ SettingsConfig.Graphics = {
 		EffectDistance = 520,
 		RigDistance = 260,
 		WaterDetail = true,
+		Halos = 170,
+		GlowLights = 24,
+		Shafts = 12,
 	},
 } :: { [string]: GraphicsPreset }
 

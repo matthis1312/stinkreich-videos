@@ -34,6 +34,13 @@ To bake the world into the place file instead, run this in Studio's command bar 
 
     require(game.ServerScriptService.WorldService.WorldBuilder).build()
 
+## Light
+
+Every region has two light profiles in `RegionConfig`; `Controllers/Sky` blends them. The sky always
+shows a night hour. `WorldService/Radiance` strengthens the lamps and tags what glows when the world
+is built; `Controllers/Glow` moves a fixed number of halos, lights and moonbeams to whatever matters
+most near the camera. The numbers per graphics preset are in `SettingsConfig`.
+
 ## Animation
 
 No animation assets. `Shared/Rig/Clips` holds key poses, `Animator` blends them and moves the

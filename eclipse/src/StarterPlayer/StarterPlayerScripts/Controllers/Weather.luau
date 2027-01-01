@@ -360,7 +360,7 @@ function Weather.Update(dt: number)
 	end
 	local clouds = Client.Sky.Effects and Client.Sky.Effects.Clouds
 	if clouds then
-		clouds.Cover = MathUtil.approach(clouds.Cover, 0.52 + ((style.Cover or 0.5) - 0.52) * Weather.Strength, 0.4, dt)
+		clouds.Cover = MathUtil.approach(clouds.Cover, 0.42 + ((style.Cover or 0.42) - 0.42) * Weather.Strength, 0.4, dt)
 	end
 	if Weather.Strength > 0.3 and open > 0 then
 		local clock = os.clock()

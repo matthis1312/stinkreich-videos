@@ -15,11 +15,12 @@ local PartKit = require(ReplicatedStorage.Modules.PartKit)
 local TerrainField = require(ReplicatedStorage.Shared.TerrainField)
 local WorldLayout = require(ReplicatedStorage.Configurations.WorldLayout)
 local Nature = require(script.Parent.Kits.Nature)
+local Radiance = require(script.Parent.Radiance)
 local TerrainBuilder = require(script.Parent.TerrainBuilder)
 local Log = require(ReplicatedStorage.Modules.Log).scope("World")
 
 local WorldBuilder = {}
-WorldBuilder.Version = 1
+WorldBuilder.Version = 2
 
 local REGIONS = { "FallenKingdom", "CelestialForest", "VoidLands", "SkyKingdom", "ForgottenDepths" }
 
@@ -84,6 +85,7 @@ function WorldBuilder.build(options)
 					Nature.lookout(folder, lookout, ground)
 				end
 			end
+			Radiance.apply(folder)
 			folder.Parent = regionsFolder
 			Log.debug(`{name}: {PartKit.Created - before} parts`)
 			task.wait()

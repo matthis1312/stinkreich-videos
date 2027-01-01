@@ -70,10 +70,12 @@
     },
     "Lighting": {
       "$properties": {
-        "Ambient": [0.16, 0.14, 0.24],
-        "OutdoorAmbient": [0.24, 0.22, 0.36],
-        "Brightness": 2.1,
-        "ClockTime": 11.6,
+        "Technology": "Future",
+        "LightingStyle": "Realistic",
+        "Ambient": [0.14, 0.13, 0.29],
+        "OutdoorAmbient": [0.24, 0.23, 0.46],
+        "Brightness": 2,
+        "ClockTime": 21,
         "GeographicLatitude": 60,
         "EnvironmentDiffuseScale": 0.75,
         "EnvironmentSpecularScale": 0.9,

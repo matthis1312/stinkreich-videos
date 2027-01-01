@@ -94,6 +94,8 @@ local function halo(parent: Instance, size: number, hole: number, strength: numb
 	end }
 end
 
+Eclipse.halo = halo
+
 function Eclipse.build()
 	folder = make("Folder", Workspace.CurrentCamera or Workspace, { Name = "Eclipse" })
 	disc = make("Part", folder, {
@@ -128,7 +130,7 @@ function Eclipse.build()
 		ClipsDescendants = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
-	glows = { halo(corona, 1, RIM, 0.55), halo(corona, 0.74, RIM, 0.75) }
+	glows = { halo(corona, 1, RIM, 0.55), halo(corona, 0.74, RIM, 0.75), halo(corona, 2.1, RIM, 0.22) }
 
 	-- Streamers of the corona: a few long, many short, none of them even
 	local random = Random.new(11)
@@ -221,6 +223,7 @@ function Eclipse.update(dt: number, moment: any, light: any, region: any)
 	local strength = Eclipse.Visible * breath * (0.72 + night * 0.28 + moment.Umbra * 0.3)
 	glows[1].Set(color:Lerp(light.AirColor, 0.35), math.min(strength, 1))
 	glows[2].Set(color, math.min(strength, 1))
+	glows[3].Set(light.Horizon:Lerp(color, 0.3), math.min(strength, 1))
 	spark.Set(rgb(255, 240, 255):Lerp(rgb(255, 228, 170), gold), math.min(strength * (0.85 + 0.15 * math.sin(clock * 1.3)) * (1 + gold), 1))
 	for _, ray in rays do
 		local wave = 0.7 + 0.3 * math.sin(clock * 0.4 + ray.Phase)

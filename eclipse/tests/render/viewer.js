@@ -12,13 +12,25 @@ renderer.setSize(width, height);
 renderer.shadowMap.enabled = params.shadows !== false;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = params.exposure ?? 1.25;
+
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
+const data = await load(params.scene);
+// The region's own night, translated into the units of this renderer
+function regionAt([x, y, z]) {
+  if (y < -120) return 'ForgottenDepths'; if (y > 330) return 'SkyKingdom';
+  return x < -430 ? 'CelestialForest' : x > 430 ? 'VoidLands' : 'FallenKingdom';
+}
+const night = data.profiles?.[params.region || regionAt(params.target)];
+renderer.toneMappingExposure = params.exposure ?? (night ? 0.86 * 2 ** night.Exposure : 1.25);
+const scaled = (c, k) => c.map(v => v * k);
 const L = Object.assign({
   fog: [0.36, 0.33, 0.55], fogDensity: 0.00085, ambient: [0.42, 0.4, 0.66], ambientPower: 1.15,
   key: [0.72, 0.74, 1.0], keyPower: 2.3, keyDir: [0.45, 0.62, 0.5], skyTop: [0.05, 0.05, 0.16], skyLow: [0.42, 0.3, 0.58],
-}, params.light || {});
+}, params.light || {}, night ? {
+  fog: scaled(night.AirColor, .8), fogDensity: night.Density * (night.Brightness ? .0027 : .0056), ambient: night.Outdoor, ambientPower: 1.9,
+  key: night.Shift, keyPower: night.Brightness * .62, skyTop: night.Zenith, skyLow: scaled(night.Horizon, .8),
+} : {});
 const color = a => new THREE.Color().setRGB(a[0], a[1], a[2], THREE.SRGBColorSpace);
 scene.fog = new THREE.FogExp2(color(L.fog), L.fogDensity);
 
@@ -73,7 +85,6 @@ function standard(material, transparent) {
   return m;
 }
 
-const data = await load(params.scene);
 if (!Array.isArray(data.lights)) data.lights = [];
 const terrainMeta = params.terrain === false ? null : await load(params.scene + '.meta');
 const eye = new THREE.Vector3(...params.eye), target = new THREE.Vector3(...params.target);
@@ -179,11 +190,25 @@ const middle = eye.clone().lerp(target, params.lightBias ?? 0.3);
 const near = data.lights.map(l => [new THREE.Vector3(l[0], l[1], l[2]).distanceTo(middle), l]).sort((a, b) => a[0] - b[0]).slice(0, params.maxLights ?? 26);
 for (const [, l] of near) { const p = new THREE.PointLight(color([l[3], l[4], l[5]]), l[6] * 190, l[7] * 1.5, 1.7); p.position.set(l[0], l[1], l[2]); scene.add(p); }
 
+// Halos and borrowed light of Controllers/Glow, with the numbers of the High preset
+if (data.glows) {
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128; const g = canvas.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.45)'); r.addColorStop(.6, 'rgba(255,255,255,.1)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); const map = new THREE.CanvasTexture(canvas);
+  const list = data.glows.map(q => ({ p: new THREE.Vector3(q[0], q[1], q[2]), c: color([q[3], q[4], q[5]]), size: q[6], lit: q[7] })).map(q => ({ ...q, d: q.p.distanceTo(eye) })).filter(q => q.d < 510).sort((a, b) => a.d / (a.size + 3) - b.d / (b.size + 3));
+  for (const q of list.slice(0, 96)) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: q.c, transparent: true, opacity: .34 - .18 * Math.min(q.c.r, q.c.g, q.c.b), blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    sprite.scale.setScalar(q.size * 2); sprite.position.copy(q.p).add(eye.clone().sub(q.p).setLength(Math.min(q.size * .25, 2))); scene.add(sprite);
+  }
+  const used = [];
+  for (const q of list) if (!q.lit && q.d < 110 && used.length < 14 && !used.some(u => u.p.distanceTo(q.p) < 13)) { used.push(q); const light = new THREE.PointLight(q.c, 260, (10 + q.size * 1.3) * 1.5, 1.7); light.position.copy(q.p); scene.add(light); }
+}
+
 const camera = new THREE.PerspectiveCamera(params.fov ?? 60, width / height, 0.5, 20000);
 camera.position.copy(eye); camera.lookAt(target);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(width, height), params.bloom ?? 0.42, 0.7, 0.82));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(width, height), params.bloom ?? (night ? 0.5 : 0.42), 0.7, 0.82));
 composer.addPass(new OutputPass());
 composer.render();
 document.title = 'done';

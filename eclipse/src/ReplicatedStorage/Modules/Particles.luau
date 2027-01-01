@@ -194,6 +194,41 @@ Particles.Presets = {
 		LightInfluence = 0,
 		LockedToPart = true,
 	},
+	-- One breath of light after the other, so a lamp glows without ever blinking
+	Aura = {
+		Texture = Particles.Textures.Glow,
+		Transparency = curve({ { 0, 1 }, { 0.35, 0.8 }, { 0.65, 0.8 }, { 1, 1 } }),
+		Lifetime = NumberRange.new(3.2, 4),
+		Rate = 0.85,
+		Speed = NumberRange.new(0, 0),
+		LightEmission = 1,
+		LightInfluence = 0,
+		LockedToPart = true,
+	},
+	Stardust = {
+		Texture = Particles.Textures.Spark,
+		Size = curve({ { 0, 0 }, { 0.3, 0.2 }, { 0.5, 0.1 }, { 0.7, 0.24 }, { 1, 0 } }),
+		Transparency = FADE,
+		Lifetime = NumberRange.new(5, 9),
+		Rate = 0,
+		Speed = NumberRange.new(0.2, 1),
+		SpreadAngle = Vector2.new(180, 180),
+		Acceleration = Vector3.new(0.1, 0.12, 0),
+		LightEmission = 1,
+		LightInfluence = 0,
+	},
+	SkyLights = {
+		Texture = Particles.Textures.Glow,
+		Size = curve({ { 0, 0 }, { 0.25, 1.9 }, { 0.75, 1.5 }, { 1, 0 } }),
+		Transparency = FADE,
+		Lifetime = NumberRange.new(12, 19),
+		Rate = 0,
+		Speed = NumberRange.new(0.5, 2),
+		SpreadAngle = Vector2.new(180, 180),
+		Acceleration = Vector3.new(0.1, 0.1, 0),
+		LightEmission = 1,
+		LightInfluence = 0,
+	},
 } :: { [string]: any }
 
 -- Creates an emitter from a preset with optional overrides.

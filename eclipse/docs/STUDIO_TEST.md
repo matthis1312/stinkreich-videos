@@ -13,6 +13,7 @@ the documentation describes it. Tests press real keys, buttons and fingers:
 - a walkable way to every camp, chest, person and boss gate (all regions but the sky islands)
 - saving, two sessions at once, 20 kinds of forged messages
 - length of fights on every level
+- halos, borrowed lights and moonbeams stay within the limits of each graphics preset
 
 ## Only Studio can show this
 
@@ -20,7 +21,10 @@ An emulator is not Roblox. Please go through this once and note what is wrong:
 
 - [ ] The game starts, the loading screen goes away, no red lines in *View → Output*
 - [ ] How long the world takes to build, and whether there are holes in the ground
-- [ ] Light: too dark or too bright? `Controllers/Sky`, and `Lighting` properties in Studio
+- [ ] Light: too dark or too bright? First the *Brightness* slider in the game's settings. For good:
+      `Exposure`, `Ambient` and `Outdoor` per region in `Configurations/RegionConfig`
+- [ ] Glow: too strong? `Intensity` and `Threshold` of the bloom in `Controllers/Sky`; halos in `Controllers/Glow`
+- [ ] Moonbeams, stardust and the ring around the moon look soft, with no hard edges
 - [ ] The Eclipse stands in the sky above the castle and looks right
 - [ ] The body of your avatar in armour: nothing sticks out, weapons lie in the hand
 - [ ] Running, jumping, gliding, climbing the vines: does it feel good?
