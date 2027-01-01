@@ -20,7 +20,7 @@ local WorldLayout = require(ReplicatedStorage.Configurations.WorldLayout)
 
 local Content = {}
 
-local CHEST_RESPAWN = 20 * 3600
+local CHEST_RESPAWN = WorldContent.ChestRespawn
 local REACH = 24
 
 -- Drops a position hint onto the surface below it.

@@ -89,6 +89,7 @@ local function obelisk(root, ctx)
 		Exotic.ring(spinner, frame, orbit[1], orbit[3], 22, { Style = P.VoidStone, Glow = P.VoidGlow, Gap = 0.22, Drift = 1.5, Rng = rng })
 		spinner.WorldPivot = frame * A(rad(-90), 0, 0)
 		spinner:SetAttribute("SpinSpeed", orbit[4])
+		spinner.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 		spinner:AddTag("Spinner")
 	end
 	for index = 0, 6 do

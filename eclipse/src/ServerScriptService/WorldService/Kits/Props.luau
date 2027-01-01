@@ -25,7 +25,7 @@ function Props.prompt(part, action, object, options)
 	prompt.MaxActivationDistance = options.Distance or 11
 	prompt.RequiresLineOfSight = false
 	prompt.Style = Enum.ProximityPromptStyle.Custom
-	prompt.KeyboardKeyCode = Enum.KeyCode.F
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
 	prompt.Parent = part
 	return prompt

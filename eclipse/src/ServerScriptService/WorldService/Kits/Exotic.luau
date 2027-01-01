@@ -182,6 +182,7 @@ function Exotic.halo(parent, frame, radius, segments, style, tag)
 	model.WorldPivot = frame
 	if tag then
 		model:SetAttribute("SpinSpeed", tag)
+		model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 		model:AddTag("Spinner")
 	end
 	return model

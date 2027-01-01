@@ -124,6 +124,8 @@ function Hazards.telegraph(source: any, spec: any, onLand: (() -> ())?): any
 		Lead = spec.Lead,
 		Style = spec.Style,
 		Shake = spec.Shake,
+		Fall = spec.Fall, -- something drops from above
+		Heavy = spec.Unblockable, -- cannot be blocked
 	})
 	function handle.Cancel()
 		if not handle.Cancelled and not handle.Landed then

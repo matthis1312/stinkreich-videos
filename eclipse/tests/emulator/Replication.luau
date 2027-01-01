@@ -150,14 +150,32 @@ local function build(client, data, parent)
 	return copy
 end
 
+-- A replicated reference arrives. Characters are announced the way the engine does it.
+local function assignReference(copy, prop, value)
+	local previous = copy.__p[prop]
+	if prop == "Character" and copy.__c.name == "Player" then
+		if previous and previous ~= value then
+			Instances.fire(copy, "CharacterRemoving", previous)
+		end
+		copy.__p[prop] = value
+		Instances.changed(copy, prop, value)
+		if value then
+			Instances.fire(copy, "CharacterAdded", value)
+			Instances.fire(copy, "CharacterAppearanceLoaded", value)
+		end
+		return
+	end
+	copy.__p[prop] = value
+	Instances.changed(copy, prop, value)
+end
+
 local function resolveReferences(client)
 	local remaining = {}
 	for _, item in client.unresolved do
 		local copy, prop, target = item[1], item[2], item[3]
 		local mapped = client.map[target]
 		if mapped then
-			copy.__p[prop] = mapped
-			Instances.changed(copy, prop, mapped)
+			assignReference(copy, prop, mapped)
 		elseif not rawget(target, "__destroyed") then
 			table.insert(remaining, item)
 		end
@@ -210,8 +228,7 @@ local function apply(client, operation)
 			if virtual and virtual.set then
 				virtual.set(copy, value)
 			else
-				copy.__p[operation.prop] = value
-				Instances.changed(copy, operation.prop, value)
+				assignReference(copy, operation.prop, value)
 			end
 		end
 	elseif kind == "attr" then

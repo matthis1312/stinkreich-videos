@@ -32,6 +32,11 @@ function MathUtil.damp(rate: number, dt: number): number
 	return 1 - math.exp(-rate * dt)
 end
 
+-- Moves a value toward its goal at a rate that does not depend on the frame rate.
+function MathUtil.approach(value: any, goal: any, rate: number, dt: number): any
+	return value + (goal - value) * (1 - math.exp(-rate * dt))
+end
+
 -- Smallest signed difference between two angles in radians.
 function MathUtil.angleDelta(from: number, to: number): number
 	return (to - from + math.pi) % (2 * math.pi) - math.pi

@@ -341,6 +341,26 @@ end
 
 local WATER = Enum.Material.Water
 
+-- Height of the water surface above a point that is inside water, otherwise nil.
+function Spatial.waterAt(workspace, position)
+	local terrain = stateOf(workspace).terrain
+	local vx, vz = floor(position.X / 4), floor(position.Z / 4)
+	local vy = floor((position.Y - 1) / 4)
+	local material, occupancy = voxelAt(terrain, vx, vy, vz)
+	if material ~= WATER then
+		return nil
+	end
+	for _ = 1, 40 do
+		local nextMaterial, nextOccupancy = voxelAt(terrain, vx, vy + 1, vz)
+		if nextMaterial ~= WATER then
+			break
+		end
+		vy += 1
+		occupancy = nextOccupancy
+	end
+	return (vy + occupancy) * 4
+end
+
 local function terrainRay(terrain, ox, oy, oz, dx, dy, dz, ignoreWater, limit)
 	if #terrain.ops == 0 then
 		return nil

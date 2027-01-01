@@ -183,6 +183,7 @@ local function bells(root, ctx)
 		local bell = Exotic.bellTower(model, c, info[2], { Width = 12 })
 		bell.Name = "Bell" .. info[1]
 		bell:SetAttribute("BellId", info[1])
+		bell:AddTag("Bell")
 		for side = 0, 3 do
 			local angle = side * rad(90) + rad(45)
 			Exotic.skyColumn(model, c + V3(math.cos(angle) * 16, 0, 4 + math.sin(angle) * 16), 10 + (side + index) % 3 * 3, 1.2, (side + index) % 3 == 0)

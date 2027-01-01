@@ -646,7 +646,7 @@ virtual("Humanoid", {
 	},
 	FloorMaterial = {
 		get = function(self)
-			return if rawget(self, "__airborne") then Enum.Material.Air else Enum.Material.Grass
+			return if rawget(self, "__airborne") then Enum.Material.Air elseif rawget(self, "__swimming") then Enum.Material.Water else rawget(self, "__floor") or Enum.Material.Grass
 		end,
 	},
 	Jump = {

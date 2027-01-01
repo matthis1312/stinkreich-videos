@@ -28,7 +28,8 @@ local function paint(color, text)
 end
 
 -- options: Place, Regions ("A,B" or nil for all), Terrain (false to skip), Verbose, Studio,
--- Streaming, Before(emulator) runs ahead of the server scripts
+-- Streaming, Before(emulator) runs ahead of the server scripts, Client (true to run the
+-- real client scripts of every player who joins; server specs leave them out)
 function Harness.boot(options)
 	options = options or {}
 	local place = options.Place or process.env.ECLIPSE_PLACE or "build/test.rbxl"
@@ -40,6 +41,7 @@ function Harness.boot(options)
 	local self = setmetatable({ emulator = emulator, passed = 0, failed = 0, actors = {}, accounts = {}, started = os.clock() }, Harness)
 	local workspace = emulator.dm:GetService("Workspace")
 	self.workspace = workspace
+	self.withClient = options.Client == true
 	if options.Regions then
 		workspace:SetAttribute("BuildRegions", options.Regions)
 	end
@@ -131,6 +133,7 @@ function Harness:join(name, school, options)
 		return count
 	end)()
 	options.userId = self.accounts[name]
+	options.headless = not self.withClient
 	local client = self.emulator:addClient(options)
 	local actor = setmetatable({ world = self, client = client, player = client.serverPlayer, received = {}, name = name }, Actor)
 	table.insert(self.actors, actor)

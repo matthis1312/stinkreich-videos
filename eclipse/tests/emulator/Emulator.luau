@@ -619,6 +619,13 @@ function Emulator:addClient(options)
 	Instances.fire(players, "PlayerAdded", serverPlayer)
 
 	Scheduler.context = context
+	context.headless = options.headless == true
+	if context.headless then
+		-- Only the connection: the player's scripts do not run
+		Scheduler.context = self.server
+		Scheduler.flush()
+		return client
+	end
 	self:runDescendantScripts(context, dm:GetService("ReplicatedFirst"), "LocalScript")
 	local starterScripts = dm:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts")
 	if starterScripts then
@@ -700,11 +707,17 @@ function Emulator:stepCharacter(client, dt)
 	local move = rawget(humanoid, "__move") or Vector3.zero
 	local cframe = root.CFrame
 	local position = cframe.Position
-	local override = nil
+	local planeForce, lineForce, fullForce = nil, nil, nil
 	local facing = nil
 	for _, child in root:GetChildren() do
 		if child:IsA("LinearVelocity") and child.Enabled and child.MaxForce > 0 then
-			override = child
+			if child.VelocityConstraintMode == Enum.VelocityConstraintMode.Plane then
+				planeForce = child
+			elseif child.VelocityConstraintMode == Enum.VelocityConstraintMode.Line then
+				lineForce = child
+			else
+				fullForce = child
+			end
 		elseif child:IsA("AlignOrientation") and child.Enabled then
 			facing = child
 		end
@@ -713,17 +726,28 @@ function Emulator:stepCharacter(client, dt)
 	local grounded = not rawget(humanoid, "__airborne")
 	local horizontal
 	local vertical = velocity.Y
-	if override then
-		local target = override.VectorVelocity
-		if override.VelocityConstraintMode == Enum.VelocityConstraintMode.Plane then
-			horizontal = Vector3.new(target.X, 0, target.Z)
-			vertical -= gravity * dt
-		elseif override.ForceLimitsEnabled and override.ForceLimitMode == Enum.ForceLimitMode.PerAxis and override.MaxAxesForce.Y <= 1 then
-			horizontal = Vector3.new(target.X, 0, target.Z)
-			vertical -= gravity * dt
-		else
-			horizontal = Vector3.new(target.X, 0, target.Z)
-			vertical = target.Y
+	local override = planeForce or fullForce
+
+	-- Swimming: chest under the surface
+	local water = Spatial.waterAt and Spatial.waterAt(workspace, position)
+	local swimming = water ~= nil and position.Y < water + 0.6
+	if swimming ~= (rawget(humanoid, "__swimming") == true) then
+		humanoid.__swimming = swimming
+		humanoid:ChangeState(if swimming then Enum.HumanoidStateType.Swimming else Enum.HumanoidStateType.Freefall)
+		humanoid.__airborne = not swimming
+		grounded = false
+	end
+
+	if planeForce then
+		local plane = planeForce.PlaneVelocity
+		local primary, secondary = planeForce.PrimaryTangentAxis, planeForce.SecondaryTangentAxis
+		local target = primary * plane.X + secondary * plane.Y
+		horizontal = Vector3.new(target.X, 0, target.Z)
+	elseif fullForce then
+		local target = fullForce.VectorVelocity
+		horizontal = Vector3.new(target.X, 0, target.Z)
+		if not (fullForce.ForceLimitsEnabled and fullForce.ForceLimitMode == Enum.ForceLimitMode.PerAxis and fullForce.MaxAxesForce.Y <= 1) then
+			vertical = target.Y + gravity * dt
 		end
 	else
 		local wanted = Vector3.new(move.X, 0, move.Z) * humanoid.WalkSpeed
@@ -732,18 +756,27 @@ function Emulator:stepCharacter(client, dt)
 			wanted = Vector3.zero
 		end
 		horizontal = current:Lerp(wanted, math.min(1, dt * (if grounded then 14 else 5)))
-		if rawget(humanoid, "__jump") and grounded and humanoid.JumpHeight > 0 then
-			vertical = math.sqrt(2 * gravity * humanoid.JumpHeight)
-			humanoid.__airborne = true
+	end
+	if rawget(humanoid, "__jump") and grounded and humanoid.JumpHeight > 0 then
+		vertical = math.sqrt(2 * gravity * humanoid.JumpHeight)
+		humanoid.__airborne = true
+		grounded = false
+		humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	end
+	humanoid.__jump = false
+	if lineForce then
+		vertical = lineForce.LineVelocity * lineForce.LineDirection.Y
+		if vertical > 0.5 and grounded then
 			grounded = false
-			humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+			humanoid.__airborne = true
+			humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
-		humanoid.__jump = false
-		if not grounded then
-			vertical -= gravity * dt
-		else
-			vertical = 0
-		end
+	elseif swimming then
+		vertical = vertical + (math.clamp((water - 0.4 - position.Y) * 4, -6, 10) - vertical) * math.min(1, dt * 6)
+	elseif not grounded then
+		vertical -= gravity * dt
+	else
+		vertical = math.min(vertical, 0)
 	end
 
 	-- Horizontal move with step-up and wall blocking
@@ -786,7 +819,7 @@ function Emulator:stepCharacter(client, dt)
 			end
 			grounded = true
 		end
-	elseif grounded and not override then
+	elseif grounded then
 		grounded = false
 		humanoid.__airborne = true
 		humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
@@ -915,7 +948,7 @@ function Emulator:step()
 		end
 		-- Character scripts replicated with a fresh character
 		local character = client.player.Character
-		if character and client.scriptedCharacter ~= character then
+		if character and client.scriptedCharacter ~= character and not context.headless then
 			client.scriptedCharacter = character
 			self:runDescendantScripts(context, character, "LocalScript")
 		end
@@ -988,7 +1021,7 @@ end
 local function inputObject(userInputType, keyCode, state, position, delta)
 	local object = Instances.construct("InputObject")
 	object.__p.UserInputType = userInputType
-	object.__p.KeyCode = keyCode or Enum.KeyCode.Unknown
+	object.__p.KeyCode = keyCode or Enum.KeyCode.None
 	object.__p.UserInputState = state
 	object.__p.Position = position or Vector3.zero
 	object.__p.Delta = delta or Vector3.zero
@@ -1021,6 +1054,9 @@ function Emulator:press(client, key, processed)
 	Scheduler.context = context
 	local isMouse = key.EnumType == Enum.UserInputType
 	context.input.keys[key] = true
+	if key == Enum.KeyCode.Space or key == Enum.KeyCode.ButtonA then
+		context.input.jump = true -- what the engine's own control script does
+	end
 	local isPad = not isMouse and string.find(key.Name, "Button") or not isMouse and string.find(key.Name, "DPad")
 	local kind = if isMouse then key elseif isPad then Enum.UserInputType.Gamepad1 else Enum.UserInputType.Keyboard
 	context.input.lastType = kind
@@ -1036,7 +1072,11 @@ function Emulator:release(client, key)
 	Scheduler.context = context
 	local isMouse = key.EnumType == Enum.UserInputType
 	context.input.keys[key] = nil
-	local kind = if isMouse then key else Enum.UserInputType.Keyboard
+	if key == Enum.KeyCode.Space or key == Enum.KeyCode.ButtonA then
+		context.input.jump = false
+	end
+	local isPad = not isMouse and (string.find(key.Name, "Button") or string.find(key.Name, "DPad"))
+	local kind = if isMouse then key elseif isPad then Enum.UserInputType.Gamepad1 else Enum.UserInputType.Keyboard
 	local object = inputObject(kind, if isMouse then nil else key, Enum.UserInputState.End, Vector3.new(context.input.mouse.X, context.input.mouse.Y, 0))
 	dispatchAction(context, object, Enum.UserInputState.End)
 	Instances.fire(client.dm:GetService("UserInputService"), "InputEnded", object, false)
@@ -1061,6 +1101,71 @@ function Emulator:moveMouse(client, delta)
 		inputObject(Enum.UserInputType.MouseMovement, nil, Enum.UserInputState.Change, Vector3.new(context.input.mouse.X, context.input.mouse.Y, 0), Vector3.new(delta.X, delta.Y, 0)),
 		false
 	)
+	Scheduler.flush()
+	Scheduler.context = self.server
+end
+
+function Emulator:wheel(client, amount)
+	Scheduler.context = client.context
+	local object = inputObject(Enum.UserInputType.MouseWheel, nil, Enum.UserInputState.Change, Vector3.new(0, 0, amount))
+	Instances.fire(client.dm:GetService("UserInputService"), "InputChanged", object, false)
+	Scheduler.flush()
+	Scheduler.context = self.server
+end
+
+-- Gamepad sticks: `stick` is Enum.KeyCode.Thumbstick1/2, value has Y up like the engine.
+function Emulator:stick(client, stick, x, y)
+	local context = client.context
+	Scheduler.context = context
+	context.input.lastType = Enum.UserInputType.Gamepad1
+	local object = inputObject(Enum.UserInputType.Gamepad1, stick, Enum.UserInputState.Change, Vector3.new(x, y, 0))
+	Instances.fire(client.dm:GetService("UserInputService"), "InputChanged", object, false)
+	Scheduler.flush()
+	Scheduler.context = self.server
+end
+
+-- One finger: phase is "Began", "Moved" or "Ended". Buttons under the finger are not hit
+-- automatically; use click or hold for those.
+function Emulator:touch(client, id, phase, x, y, processed)
+	local context = client.context
+	Scheduler.context = context
+	context.input.lastType = Enum.UserInputType.Touch
+	context.input.fingers = context.input.fingers or {}
+	local service = client.dm:GetService("UserInputService")
+	local object = context.input.fingers[id]
+	if phase == "Began" then
+		object = inputObject(Enum.UserInputType.Touch, nil, Enum.UserInputState.Begin, Vector3.new(x, y, 0))
+		context.input.fingers[id] = object
+		Instances.fire(service, "InputBegan", object, processed == true)
+		Instances.fire(service, "TouchStarted", object, processed == true)
+	elseif object then
+		object.__p.Delta = Vector3.new(x, y, 0) - object.__p.Position
+		object.__p.Position = Vector3.new(x, y, 0)
+		if phase == "Moved" then
+			object.__p.UserInputState = Enum.UserInputState.Change
+			Instances.fire(service, "InputChanged", object, processed == true)
+			Instances.fire(service, "TouchMoved", object, processed == true)
+		else
+			object.__p.UserInputState = Enum.UserInputState.End
+			context.input.fingers[id] = nil
+			Instances.fire(service, "InputEnded", object, processed == true)
+			Instances.fire(service, "TouchEnded", object, processed == true)
+		end
+	end
+	Scheduler.flush()
+	Scheduler.context = self.server
+end
+
+-- Presses a GuiButton down (and up again), for buttons that react to being held.
+function Emulator:hold(client, button, down)
+	Scheduler.context = client.context
+	local touch = client.context.input.touch == true
+	local object = inputObject(if touch then Enum.UserInputType.Touch else Enum.UserInputType.MouseButton1, nil, if down then Enum.UserInputState.Begin else Enum.UserInputState.End)
+	Instances.fire(button, if down then "InputBegan" else "InputEnded", object)
+	Instances.fire(button, if down then "MouseButton1Down" else "MouseButton1Up", 0, 0)
+	if not down then
+		Instances.fire(client.dm:GetService("UserInputService"), "InputEnded", object, true)
+	end
 	Scheduler.flush()
 	Scheduler.context = self.server
 end

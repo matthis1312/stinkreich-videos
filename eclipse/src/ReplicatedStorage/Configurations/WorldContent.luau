@@ -12,6 +12,8 @@ local V3 = Vector3.new
 
 local WorldContent = {}
 
+WorldContent.ChestRespawn = 20 * 3600 -- seconds until a chest fills up again
+
 --------------------------------------------------------------------------------
 -- ENEMY CAMPS
 --------------------------------------------------------------------------------

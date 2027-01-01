@@ -9,6 +9,7 @@
         "StreamingMinRadius": 320,
         "StreamingTargetRadius": 2048,
         "ModelStreamingBehavior": "Improved",
+        "SignalBehavior": "Deferred",
         "StreamOutBehavior": "Opportunistic",
         "FallenPartsDestroyHeight": -1500,
         "Gravity": 180,
@@ -48,6 +49,7 @@
     "StarterPlayer": {
       "$properties": {
         "EnableMouseLockOption": false,
+        "DevTouchMovementMode": "Scriptable",
         "CharacterMaxSlopeAngle": 60,
         "CharacterUseJumpPower": false,
         "CharacterJumpHeight": 8.5,
