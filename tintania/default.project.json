@@ -1,0 +1,87 @@
+{
+  "name": "Tintania",
+  "globIgnorePaths": ["**/.DS_Store", "**/*.md"],
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 360,
+        "StreamingTargetRadius": 1600,
+        "ModelStreamingBehavior": "Improved",
+        "StreamOutBehavior": "Opportunistic",
+        "SignalBehavior": "Deferred",
+        "FallenPartsDestroyHeight": -400,
+        "Gravity": 150,
+        "GlobalWind": [7, 0, -3]
+      },
+      "Map": { "$path": "build/Map.rbxm" },
+      "Buildings": { "$path": "build/Buildings.rbxm" },
+      "Environment": { "$path": "build/Environment.rbxm" },
+      "InteractiveObjects": { "$path": "build/InteractiveObjects.rbxm" },
+      "SpawnLocations": { "$path": "build/SpawnLocations.rbxm" }
+    },
+    "ReplicatedFirst": { "$path": "src/ReplicatedFirst" },
+    "ReplicatedStorage": {
+      "$path": "src/ReplicatedStorage",
+      "RemoteEvents": { "$className": "Folder" },
+      "SharedAssets": { "$path": "build/SharedAssets.rbxm" }
+    },
+    "ServerScriptService": { "$path": "src/ServerScriptService" },
+    "ServerStorage": {
+      "Templates": { "$path": "build/Templates.rbxm" }
+    },
+    "StarterGui": {
+      "$path": "src/StarterGui",
+      "$properties": {
+        "ScreenOrientation": "LandscapeSensor",
+        "ShowDevelopmentGui": false
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "EnableMouseLockOption": false,
+        "CharacterMaxSlopeAngle": 62,
+        "CharacterUseJumpPower": false,
+        "CharacterJumpHeight": 9.5,
+        "CharacterWalkSpeed": 22,
+        "LoadCharacterAppearance": true,
+        "AutoJumpEnabled": false,
+        "CameraMaxZoomDistance": 70,
+        "CameraMinZoomDistance": 5,
+        "HealthDisplayDistance": 0,
+        "NameDisplayDistance": 90
+      },
+      "StarterPlayerScripts": { "$path": "src/StarterPlayer/StarterPlayerScripts" },
+      "StarterCharacterScripts": { "$path": "src/StarterPlayer/StarterCharacterScripts" }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": true,
+        "RespawnTime": 2
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "ShadowMap",
+        "LightingStyle": "Soft",
+        "Ambient": [0.52, 0.5, 0.58],
+        "OutdoorAmbient": [0.6, 0.59, 0.66],
+        "Brightness": 2.4,
+        "ClockTime": 14.2,
+        "GeographicLatitude": 34,
+        "EnvironmentDiffuseScale": 0.5,
+        "EnvironmentSpecularScale": 0.25,
+        "ShadowSoftness": 0.25,
+        "GlobalShadows": true,
+        "ExposureCompensation": 0
+      }
+    },
+    "SoundService": {
+      "$properties": { "RespectFilteringEnabled": true }
+    },
+    "MaterialService": {
+      "$properties": { "Use2022Materials": true }
+    }
+  }
+}
