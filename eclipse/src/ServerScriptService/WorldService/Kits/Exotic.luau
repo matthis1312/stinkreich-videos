@@ -34,7 +34,7 @@ function Exotic.floatingRock(parent, position, size, rng, style)
 	local frame = CF(position) * A(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, 6), rng:NextNumber(-0.3, 0.3))
 	local reach = rng:NextNumber(0.7, 1.2)
 	local extra = Random.new(math.floor(position.X * 31 + position.Z * 17 + position.Y * 7))
-	local columns = if size < 5 then 5 elseif size < 10 then 7 else 9
+	local columns = if size < 5 then 4 elseif size < 14 then 5 else 7
 	for index = 0, columns - 1 do
 		local t = index / (columns - 1)
 		local angle = index * 2.4 + extra:NextNumber(-0.24, 0.24)
@@ -44,17 +44,17 @@ function Exotic.floatingRock(parent, position, size, rng, style)
 		local wide = size * extra:NextNumber(0.3, 0.38)
 		local tone = PartKit.shade(style, extra:NextNumber(0.74, 1.12))
 		if index > 0 then
-			tone = PartKit.with(tone, { Collide = index < 5 })
+			tone = PartKit.with(tone, { Collide = index < 5, Shadow = index < 3 })
 		end
 		local column = frame * CF(math.cos(angle) * distance, 0, math.sin(angle) * distance * 0.84) * A(0, angle * 1.7, 0)
 		PartKit.block(parent, column * CF(0, (top - foot) / 2, 0), V3(wide, top + foot, wide * 0.88), tone)
-		if index == 0 or size >= 10 or (size >= 5 and index % 2 == 1) then
+		if index == 0 or size >= 14 or (size >= 5 and index % 2 == 1) then
 			-- Sheared off at a slant
 			PartKit.wedge(parent, column * CF(0, -foot - wide * 0.34, 0) * A(rad(180), 0, 0), V3(wide, wide * 0.7, wide * 0.88), tone)
 		end
 	end
 	if style.Color.R + style.Color.G < 0.9 then
-		for index = 0, 2 do
+		for index = 0, if size < 5 then 0 else 2 do
 			PartKit.block(
 				parent,
 				frame * CF(0, size * (index * 0.12 - 0.2), 0) * A(0, 0.5 + index * 1.05, 0),
@@ -63,7 +63,7 @@ function Exotic.floatingRock(parent, position, size, rng, style)
 			)
 		end
 	end
-	if size > 5 then
+	if size > 8 then
 		local loose = adrift(parent)
 		for index = 1, 2 do
 			local angle = index * 2.6 + extra:NextNumber(0, 1.6)
@@ -182,7 +182,7 @@ function Exotic.tendril(parent, base, direction, height, radius, style)
 		table.insert(points, points[index] + step)
 		table.insert(radii, radius * (1.08 - t * 0.9))
 	end
-	PartKit.limb(parent, points, radii, style)
+	PartKit.limb(parent, points, radii, style, 1.7)
 	local thorn = PartKit.with(PartKit.shade(style, 1.35), { Collide = false, Shadow = false })
 	local across = flat:Cross(Vector3.yAxis).Unit
 	for index = 2, 5 do
@@ -193,7 +193,9 @@ function Exotic.tendril(parent, base, direction, height, radius, style)
 		end
 		local r = radii[index]
 		local middle = points[index]:Lerp(points[index + 1], 0.5)
-		PartKit.taper(parent, middle + outward * r * 0.7, middle + outward * r * 1.9 - along * r * 0.5, r * 0.22, thorn, 0.4)
+		if index % 2 == 0 then
+			PartKit.taper(parent, middle + outward * r * 0.7, middle + outward * r * 1.9 - along * r * 0.5, r * 0.22, thorn, 0.4)
+		end
 		if index < 5 then
 			PartKit.ellipsoid(parent, CFrame.lookAt(middle - outward * r * 0.92, middle - outward * r * 2), V3(r * 0.62, r * 0.62, r * 0.24), P.VoidGlowPink)
 		end
@@ -207,18 +209,19 @@ end
 -- Fluted column with a scrolled capital, or a broken one with a drum lying beside it.
 function Exotic.skyColumn(parent, position, height, radius, broken)
 	local marble, blue = PartKit.with(P.SkyMarble, { Collide = false }), PartKit.with(P.SkyMarbleBlue, { Collide = false })
-	local gold = PartKit.with(P.SkyGold, { Collide = false })
+	local gold = PartKit.with(P.SkyGold, { Collide = false, Shadow = false })
 	local function ring(y, wide, tall, style)
 		PartKit.cylinder(parent, CF(position + V3(0, y, 0)), radius * wide, tall, style)
 	end
 	PartKit.block(parent, CF(position + V3(0, 0.5, 0)), V3(radius * 3, 1, radius * 3), P.SkyMarbleBlue)
 	ring(1.3, 1.44, 0.7, marble)
 	ring(1.8, 1.22, 0.4, gold)
-	-- Squares turned inside a round core leave twelve sharp ridges
+	-- Squares turned inside a round core leave eight sharp ridges
 	local shaft = CF(position + V3(0, 1.6 + height / 2, 0))
 	PartKit.cylinder(parent, shaft, radius * 0.9, height, P.SkyMarble)
-	for turn = 0, 2 do
-		PartKit.block(parent, shaft * CF(0, -0.06 * turn, 0) * A(0, rad(turn * 30), 0), V3(radius * 1.41, height - 0.1, radius * 1.41), if turn == 1 then blue else marble)
+	local ridge = { [0] = PartKit.with(marble, { Shadow = false }), PartKit.with(blue, { Shadow = false }) }
+	for turn = 0, 1 do
+		PartKit.block(parent, shaft * CF(0, -0.06 * turn, 0) * A(0, rad(turn * 45), 0), V3(radius * 1.41, height - 0.1, radius * 1.41), ridge[turn])
 	end
 	if not broken then
 		ring(height + 1.3, 1.12, 0.4, gold)
@@ -226,7 +229,6 @@ function Exotic.skyColumn(parent, position, height, radius, broken)
 		for _, side in { -1, 1 } do
 			local scroll = CF(position + V3(side * radius * 1.26, height + 1.86, 0)) * A(rad(90), 0, 0)
 			PartKit.cylinder(parent, scroll, radius * 0.44, radius * 2.6, marble)
-			PartKit.cylinder(parent, scroll, radius * 0.18, radius * 2.7, gold)
 		end
 		PartKit.block(parent, CF(position + V3(0, height + 2.75, 0)), V3(radius * 3.2, 0.7, radius * 3.2), P.SkyMarbleBlue)
 	else
@@ -463,7 +465,7 @@ end
 -- Monumental pylon: three tapering storeys, runes in sunken panels, a caged light on top.
 function Exotic.pylon(parent, base, height, width, glow)
 	glow = glow or P.DeepGlow
-	local bronze, void = PartKit.with(P.DeepBronze, { Collide = false }), PartKit.with(P.DarkVoid, { Collide = false })
+	local bronze, void = PartKit.with(P.DeepBronze, { Collide = false, Shadow = false }), PartKit.with(P.DarkVoid, { Collide = false, Shadow = false })
 	local function at(x, y, z)
 		return CF(base + V3(x, y, z))
 	end
@@ -475,7 +477,7 @@ function Exotic.pylon(parent, base, height, width, glow)
 		local y = foot + storey * (index + 0.5)
 		-- Two crossed slabs leave a deep notch at every corner
 		PartKit.block(parent, at(0, y, 0), V3(w, storey, w * 0.66), P.DeepStone)
-		PartKit.block(parent, at(0, y, 0), V3(w * 0.66, storey, w), PartKit.shade(P.DeepStone, 1.1))
+		PartKit.block(parent, at(0, y, 0), V3(w * 0.66, storey, w), PartKit.with(PartKit.shade(P.DeepStone, 1.1), { Shadow = false }))
 		for turn = 0, 270, 90 do
 			local face = at(0, y, 0) * A(0, rad(turn), 0) * CF(0, 0, -w / 2 - 0.02)
 			if index == 1 then
@@ -504,9 +506,9 @@ end
 function Exotic.deepHouse(parent, frame, width, depth, height, rng, glow, dead)
 	glow = glow or P.DeepGlowAmber
 	local style = PartKit.vary(P.DeepStone, rng, 0.12)
-	local soft = PartKit.with(PartKit.shade(style, 1.14), { Collide = false })
-	local trim, bronze = PartKit.with(P.DeepTrim, { Collide = false }), PartKit.with(P.DeepBronze, { Collide = false })
-	local void = PartKit.with(P.DarkVoid, { Collide = false })
+	local soft = PartKit.with(PartKit.shade(style, 1.14), { Collide = false, Shadow = false })
+	local trim, bronze = PartKit.with(P.DeepTrim, { Collide = false, Shadow = false }), PartKit.with(P.DeepBronze, { Collide = false })
+	local void = PartKit.with(P.DarkVoid, { Collide = false, Shadow = false })
 	local upper = height * rng:NextNumber(0.45, 0.75)
 	local w2, d2, z2 = width * 0.72, depth * 0.72, depth * 0.08
 	PartKit.block(parent, frame * CF(0, height / 2 - 2, 0), V3(width, height + 4, depth), style)
@@ -571,7 +573,6 @@ function Exotic.deepLamp(parent, position, drop, size, glow, range, strength)
 		PartKit.taper(parent, foot + V3(0, 0.9, 0), foot + V3(math.cos(angle) * 1.5, -0.2, math.sin(angle) * 1.5), 0.3, bronze, 0.1)
 	end
 	PartKit.cylinder(parent, CF(foot + V3(0, 1, 0)), 0.52, 0.5, bronze)
-	PartKit.cylinder(parent, CF(foot + V3(0, drop * 0.62, 0)), 0.46, 0.3, bronze)
 	PartKit.cylinder(parent, CF(position - V3(0, size * 1.15, 0)), size * 0.66, size * 0.34, bronze)
 	for index = 0, 3 do
 		local angle = index * rad(90) + rad(45)
@@ -580,9 +581,8 @@ function Exotic.deepLamp(parent, position, drop, size, glow, range, strength)
 	end
 	local lamp = PartKit.ball(parent, position, size, PartKit.with(glow, { Transparency = 1 }))
 	lamp.Name = "Lamp"
-	for _, flip in { 0, 180 } do
-		PartKit.peak(parent, CF(position) * A(rad(flip), rad(45), 0), V3(1, 1.25, 1) * size, glow)
-	end
+	-- A cube that stands on its corner, like the lights of the pylons
+	PartKit.block(parent, CF(position) * A(rad(45), 0, math.atan(1 / math.sqrt(2))), V3(1, 1, 1) * size * 1.04, glow)
 	PartKit.light(lamp, glow.Color, strength or 1.6, range or 34, false)
 	return lamp
 end
@@ -597,7 +597,7 @@ function Exotic.chain(parent, top, bottom, link, style)
 		local piece = frame * CF(0, 0, -(index - 0.5) * delta.Magnitude / count) * A(0, 0, if index % 2 == 0 then rad(90) else 0)
 		for _, side in { -1, 1 } do
 			PartKit.block(parent, piece * CF(side * link * 0.42, 0, 0), V3(link * 0.22, link * 0.26, link * 1.9), PartKit.with(style, { Collide = false }))
-			PartKit.block(parent, piece * CF(0, 0, side * link * 0.86), V3(link, link * 0.26, link * 0.24), PartKit.with(style, { Collide = false }))
+			PartKit.block(parent, piece * CF(0, 0, side * link * 0.86), V3(link, link * 0.26, link * 0.24), PartKit.with(style, { Collide = false, Shadow = false }))
 		end
 	end
 end

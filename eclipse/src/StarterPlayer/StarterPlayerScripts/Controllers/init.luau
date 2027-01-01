@@ -42,6 +42,7 @@ local ORDER = {
 	"Sky",
 	"Weather",
 	"Scenery",
+	"Detail",
 	"Glow",
 	"Beacon",
 	"Foliage",

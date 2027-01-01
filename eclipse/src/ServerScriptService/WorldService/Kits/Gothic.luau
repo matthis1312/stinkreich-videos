@@ -434,8 +434,7 @@ function Gothic.brazier(parent, position, scale, lit, color)
 		local angle = index / 3 * math.pi * 2
 		local x, z = math.cos(angle), math.sin(angle)
 		B.ball({ x * 1.86, 0.24, z * 1.86 }, 0.28)
-		B.rod({ x * 1.8, 0.3, z * 1.8 }, { x * 1.1, 0.8, z * 1.1 }, 0.17)
-		B.rod({ x * 1.12, 0.74, z * 1.12 }, { x * 0.56, 2.2, z * 0.56 }, 0.16)
+		B.rod({ x * 1.8, 0.3, z * 1.8 }, { x * 0.56, 2.2, z * 0.56 }, 0.17)
 		B.rod({ x * 0.56, 2.1, z * 0.56 }, { x * 1.16, 3.6, z * 1.16 }, 0.16)
 	end
 	B.drum({ 0, 2.16, 0 }, 0.72, 0.24, rust)
@@ -443,7 +442,7 @@ function Gothic.brazier(parent, position, scale, lit, color)
 	local bowl = PartKit.cylinder(parent, CF(position + V3(0, 4, 0) * scale), 1.48 * scale, 0.6 * scale, P.Iron)
 	bowl.Name = "Bowl"
 	B.drum({ 0, 4.3, 0 }, 1.7, 0.24, rust)
-	B.corona(4.3, 1.6, 8, 1)
+	B.corona(4.3, 1.6, 6, 1.1)
 	local coals = PartKit.cylinder(
 		parent,
 		CF(position + V3(0, 4.42, 0) * scale),
@@ -454,8 +453,7 @@ function Gothic.brazier(parent, position, scale, lit, color)
 	coals.Name = "Coals"
 	for index = 0, 2 do
 		local angle = index * 2.1 + position.X
-		B.rod({ math.cos(angle) * 1.1, 4.44, math.sin(angle) * 1.1 }, { -math.cos(angle) * 0.5, 4.8, -math.sin(angle) * 0.5 }, 0.17, char)
-		B.egg({ math.cos(angle + 1) * 0.72, 4.52, math.sin(angle + 1) * 0.72 }, { 0.56, 0.4, 0.5 }, char)
+		B.rod({ math.cos(angle) * 1.1, 4.44, math.sin(angle) * 1.1 }, { -math.cos(angle) * 0.5, 4.8, -math.sin(angle) * 0.5 }, 0.19, char)
 	end
 	local fire = Particles.world(coals, "Fire", { Enabled = burning })
 	fire.Size = Particles.curve({ { 0, 1.6 * scale }, { 0.4, 2.5 * scale }, { 1, 0.4 * scale } })

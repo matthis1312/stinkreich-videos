@@ -31,7 +31,7 @@ local function roots(parent, position, radius, count, style, extra)
 	end
 end
 
--- Three leaf clouds that read as one: dark below, lighter outside, brightest on top.
+-- Leaf clouds that read as one: dark below, brightest on top, `outer` adds one at the side.
 local function canopy(parent, center, size, flat, tone, angle, extra, outer)
 	local function cloud(at, wide, shade, shadow)
 		PartKit.ellipsoid(
@@ -60,19 +60,22 @@ function Nature.deadTree(parent, position, height, rng, style)
 	local cursor = position - V3(0, 1.5, 0)
 	local radius = height * 0.055
 	local segments = 4
-	roots(parent, position, radius * 1.1, 3, twig, extra)
+	roots(parent, position, radius * 1.1, 2, twig, extra)
 	for index = 1, segments do
 		local length = height * 0.62 / segments
 		local target = cursor + (lean + V3(rng:NextNumber(-0.2, 0.2), 0, rng:NextNumber(-0.2, 0.2))).Unit * length
 		PartKit.limb(parent, { cursor, target }, { radius * 1.06 }, if index <= 2 then style else soft)
 		if index >= 2 then
-			for _ = 1, 2 do
+			for branch = 1, 2 do
 				local angle = rng:NextNumber(0, math.pi * 2)
 				local reach = height * rng:NextNumber(0.16, 0.3)
 				local elbow = target + V3(math.cos(angle) * reach, reach * rng:NextNumber(0.3, 0.8), math.sin(angle) * reach)
 				local tip = elbow + V3(math.cos(angle + 0.5) * reach * 0.5, reach * 0.7, math.sin(angle + 0.5) * reach * 0.5)
-				PartKit.taper(parent, target, elbow + (elbow - target) * 0.3, radius * 0.46, soft, 0.1)
-				PartKit.taper(parent, elbow, tip, radius * 0.25, twig, 0.3)
+				-- The second branch of a fork broke off at the elbow
+				PartKit.taper(parent, target, elbow + (elbow - target) * 0.3, radius * (if branch == 1 then 0.46 else 0.36), if branch == 1 then soft else twig, 0.1)
+				if branch == 1 then
+					PartKit.taper(parent, elbow, tip, radius * 0.25, twig, 0.3)
+				end
 			end
 		end
 		if index == 1 then
@@ -101,7 +104,7 @@ function Nature.pine(parent, position, height, rng, style)
 		local tall = height * (0.38 - 0.05 * t)
 		local frame = CF(position + V3(0, height * (0.13 + 0.55 * t), 0)) * A(0, turn + tier * rad(40), 0)
 		-- Upper tiers catch the moon
-		PartKit.peak(parent, frame, V3(width, tall, width), PartKit.shade(style, 0.86 + 0.3 * t))
+		PartKit.peak(parent, frame, V3(width, tall, width), PartKit.with(PartKit.shade(style, 0.86 + 0.3 * t), { Shadow = tier % 2 == 1 }))
 	end
 end
 
@@ -114,8 +117,8 @@ function Nature.broadTree(parent, position, height, rng, leaf, bark)
 	local crown = position + V3(rng:NextNumber(-1, 1) * height * 0.05, height * 0.62, rng:NextNumber(-1, 1) * height * 0.05)
 	local bend = around(extra:NextNumber(0, 6.28), height * 0.03)
 	local fork = position:Lerp(crown, 0.64) - bend * 0.4
-	PartKit.limb(parent, { position - V3(0, 1, 0), position:Lerp(crown, 0.32) + bend, fork }, { height * 0.056, height * 0.05 }, bark)
-	roots(parent, position, height * 0.05, 4, twig, extra)
+	PartKit.limb(parent, { position - V3(0, 1, 0), position:Lerp(crown, 0.32) + bend, fork }, { height * 0.056, height * 0.05 }, bark, 1.9)
+	roots(parent, position, height * 0.05, 3, twig, extra)
 	local lobes = 5
 	for index = 1, lobes do
 		local angle = index / lobes * math.pi * 2 + rng:NextNumber(-0.4, 0.4)
@@ -124,12 +127,14 @@ function Nature.broadTree(parent, position, height, rng, leaf, bark)
 		local size = height * rng:NextNumber(0.3, 0.42)
 		rng:NextNumber(-0.15, 0.15)
 		local tone = PartKit.vary(leaf, rng, 0.12)
-		PartKit.taper(parent, fork, center + (center - fork) * 0.12, height * 0.024, twig, 0.15)
-		canopy(parent, center, size * 0.84, 0.66, tone, angle, extra, true)
+		if index % 2 == 1 then
+			PartKit.taper(parent, fork, center + (center - fork) * 0.12, height * 0.024, twig, 0.15)
+		end
+		canopy(parent, center, size * 0.9, 0.66, tone, angle, extra, index % 2 == 0)
 	end
 	canopy(parent, crown + V3(0, height * 0.14, 0), height * 0.36, 0.72, PartKit.vary(leaf, rng, 0.1), extra:NextNumber(0, 6), extra, false)
 	-- Fallen petals
-	for _ = 1, 3 do
+	for _ = 1, 2 do
 		local spot = position + around(extra:NextNumber(0, 6.28), height * extra:NextNumber(0.1, 0.26), 0.05)
 		PartKit.cylinder(parent, CF(spot), height * extra:NextNumber(0.03, 0.055), 0.08, PartKit.with(PartKit.shade(leaf, 0.9), { Shadow = false }))
 	end
@@ -153,13 +158,15 @@ function Nature.glowTree(parent, position, height, rng, options)
 		table.insert(radii, radius * 1.1)
 		radius *= 0.82
 	end
-	PartKit.limb(parent, points, radii, bark)
+	PartKit.limb(parent, points, radii, bark, 1.7)
 	for index = 1, if options.Simple then 0 else 4 do
 		local angle = index / 4 * math.pi * 2 + rng:NextNumber(-0.5, 0.5)
-		PartKit.taper(parent, position + around(angle, height * 0.008, height * 0.05), position + around(angle, height * 0.13, -0.8), height * 0.017, twig)
+		if index < 4 then
+			PartKit.taper(parent, position + around(angle, height * 0.008, height * 0.05), position + around(angle, height * 0.13, -0.8), height * 0.017, twig)
+		end
 	end
 	if options.Simple then
-		roots(parent, position, height * 0.03, 3, twig, extra)
+		roots(parent, position, height * 0.03, 2, twig, extra)
 	end
 	local fork = points[3]:Lerp(cursor, 0.6)
 	local lobes = if options.Simple then 3 else 5
@@ -167,10 +174,12 @@ function Nature.glowTree(parent, position, height, rng, options)
 		local angle = index / lobes * math.pi * 2 + rng:NextNumber(-0.5, 0.5)
 		local reach = height * rng:NextNumber(0.12, 0.27)
 		local center = cursor + V3(math.cos(angle) * reach, height * rng:NextNumber(-0.06, 0.14), math.sin(angle) * reach)
-		PartKit.taper(parent, fork, center + (center - fork) * 0.35, height * 0.0145, twig)
+		if index % 2 == 1 then
+			PartKit.taper(parent, fork, center + (center - fork) * 0.35, height * 0.0145, twig)
+		end
 		local size = height * rng:NextNumber(0.24, 0.38)
 		rng:NextNumber(-0.2, 0.2)
-		canopy(parent, center, size, 0.5, PartKit.vary(leaf, rng, 0.14), angle, extra, not options.Simple or index == 1)
+		canopy(parent, center, size * 1.06, 0.5, PartKit.vary(leaf, rng, 0.14), angle, extra, false)
 		-- Strands with a glowing bud
 		if index <= (options.Lights or 3) then
 			local hang = center - V3(rng:NextNumber(-2, 2), size * 0.25 + rng:NextNumber(2, 6), rng:NextNumber(-2, 2))
@@ -178,7 +187,7 @@ function Nature.glowTree(parent, position, height, rng, options)
 			PartKit.rod(parent, hang, V3(hang.X, center.Y, hang.Z), 0.07 + height * 0.0008, twig)
 		end
 	end
-	canopy(parent, cursor + V3(0, height * 0.12, 0), height * 0.36, 0.58, leaf, extra:NextNumber(0, 6), extra, not options.Simple)
+	canopy(parent, cursor + V3(0, height * 0.12, 0), height * 0.36, 0.58, leaf, extra:NextNumber(0, 6), extra, false)
 	if options.Light then
 		local bulb = PartKit.ball(parent, cursor - V3(0, height * 0.12, 0), 0.7, glow)
 		PartKit.light(bulb, glow.Color, 1.5, height * 0.9, false)
@@ -208,30 +217,32 @@ function Nature.rock(parent, position, size, rng, style)
 	local frame = CF(position - V3(0, size * 0.2, 0)) * A(tiltX * 0.6, turn, tiltZ * 0.6)
 	local high = tall * 0.5 + size * 0.34
 	PartKit.boulder(parent, frame, V3(size * 1.2, high, deep * 1.16), slant(0.46, 0.1), PartKit.shade(style, 1.1), side)
-	-- A second layer turned inside the first breaks its straight edges
-	PartKit.boulder(
-		parent,
-		frame * CF(size * extra:NextNumber(-0.1, 0.1), -size * 0.06, deep * extra:NextNumber(0, 0.14)) * A(extra:NextNumber(-0.12, 0.12), rad(extra:NextNumber(115, 155)), extra:NextNumber(-0.12, 0.12)),
-		V3(deep * 1.06, high * extra:NextNumber(0.7, 1.02), size * 0.94),
-		slant(0.34, 0.12),
-		style,
-		PartKit.shade(side, 0.94)
-	)
+	local quiet = PartKit.with(style, { Shadow = false })
 	local away = V3(shardX, 0, shardZ)
 	away = if away.Magnitude < 0.05 then V3(1, 0, 0) else away.Unit
 	local foot = CF(position + away * size * 0.56 - V3(0, size * 0.16, 0)) * A(shardTilt, shardTurn, shardRoll)
+	-- Turned inside the first, a second body breaks its straight edges: two sloping halves
+	-- for small stones, a boulder of its own for large ones
+	local inner = frame
+		* CF(size * extra:NextNumber(-0.1, 0.1), -size * 0.06, deep * extra:NextNumber(0, 0.14))
+		* A(extra:NextNumber(-0.12, 0.12), rad(extra:NextNumber(115, 155)), extra:NextNumber(-0.12, 0.12))
+	local low = high * extra:NextNumber(0.7, 1.02)
 	if size > 7 then
-		PartKit.boulder(parent, foot, V3(size * 0.66, size * 0.6, size * 0.56), slant(0.16, 0.34), style, PartKit.shade(side, 0.92))
+		PartKit.boulder(parent, inner, V3(deep * 1.06, low, size * 0.94), slant(0.34, 0.12), quiet, PartKit.shade(quiet, 0.88))
 	else
-		PartKit.corner(parent, foot * CF(0, size * 0.26, 0), V3(size * 0.6, size * 0.62, size * 0.52), PartKit.shade(side, 0.96))
+		PartKit.wedge(parent, inner * CF(0, low * 0.5, -size * 0.3) * A(0, 0, 0), V3(deep * 0.92, low, size * 0.62), quiet)
+		PartKit.wedge(parent, inner * CF(0, low * 0.46, size * 0.26) * A(0, rad(180), 0), V3(deep * 0.8, low * 0.92, size * 0.52), PartKit.shade(quiet, 0.88))
 	end
-	if size > 4 then
-		local loose = PartKit.with(side, { Collide = false, Shadow = false })
-		for _ = 1, 2 do
-			local angle = extra:NextNumber(0, 6.28)
-			local small = size * extra:NextNumber(0.14, 0.24)
-			PartKit.corner(parent, CF(position + around(angle, size * extra:NextNumber(0.8, 1), small * 0.24)) * A(0.2, angle * 3, 0), V3(small, small * 0.7, small * 1.3), loose)
-		end
+	PartKit.corner(parent, foot * CF(0, size * 0.26, 0), V3(size * 0.6, size * 0.62, size * 0.52), PartKit.shade(PartKit.with(side, { Shadow = size > 7 }), 0.96))
+	if size > 7 then
+		local angle = extra:NextNumber(0, 6.28)
+		local small = size * extra:NextNumber(0.14, 0.24)
+		PartKit.corner(
+			parent,
+			CF(position + around(angle, size * extra:NextNumber(0.8, 1), small * 0.24)) * A(0.2, angle * 3, 0),
+			V3(small, small * 0.7, small * 1.3),
+			PartKit.with(side, { Collide = false, Shadow = false })
+		)
 	end
 end
 
@@ -258,19 +269,17 @@ function Nature.monolith(parent, position, height, rng, style, glow)
 	PartKit.cylinder(parent, face, height * 0.05, 0.34, PartKit.with(P.DarkVoid, { Collide = false }))
 	if glow then
 		for index = 1, 4 do
-			PartKit.block(
-				parent,
-				frame * CF((index % 2 - 0.5) * height * 0.03, height * (0.6 - index * 0.085), -deep / 2) * A(0, 0, rng:NextNumber(-0.9, 0.9)),
-				V3(height * 0.062, height * 0.01 + 0.1, 0.16),
-				glow
-			)
+			local slope = A(0, 0, rng:NextNumber(-0.9, 0.9))
+			if index < 4 then
+				PartKit.block(parent, frame * CF((index % 2 - 0.5) * height * 0.03, height * (0.59 - index * 0.095), -deep / 2) * slope, V3(height * 0.062, height * 0.01 + 0.1, 0.16), glow)
+			end
 		end
 	end
 	-- Packing stones
-	for index = 1, 3 do
+	for index = 1, 2 do
 		local angle = index * 2.1 + extra:NextNumber(-0.4, 0.4)
 		local small = height * extra:NextNumber(0.1, 0.16)
-		PartKit.corner(parent, CF(position + around(angle, height * 0.15, small * 0.24)) * A(0, angle * 2, 0), V3(small, small * 0.8, small * 1.3), PartKit.with(PartKit.shade(style, 0.86), { Collide = false }))
+		PartKit.corner(parent, CF(position + around(angle, height * 0.15, small * 0.24)) * A(0, angle * 2, 0), V3(small, small * 0.8, small * 1.3), PartKit.with(PartKit.shade(style, 0.86), { Collide = false, Shadow = false }))
 	end
 end
 
@@ -295,7 +304,7 @@ function Nature.crystals(parent, position, scale, count, style, rng, light)
 	end
 	-- Splinters at the foot
 	local extra = own(position)
-	for _ = 1, 3 do
+	for _ = 1, 2 do
 		local angle = extra:NextNumber(0, 6.28)
 		local small = scale * extra:NextNumber(0.3, 0.5)
 		PartKit.corner(parent, CF(position + around(angle, scale * extra:NextNumber(0.9, 1.3), small * 0.4)) * A(0, angle * 2, 0), V3(small * 0.7, small * 1.3, small * 0.7), PartKit.with(style, { Collide = false, Shadow = false }))
@@ -318,35 +327,36 @@ function Nature.mushroom(parent, position, height, rng, glow)
 	end
 	PartKit.cylinder(parent, frame * CF(0, height * 0.36, 0), height * 0.062, height * 0.82, stem)
 	egg(0, 0.08, 0, 0.24, 0.5, flesh)
+	local large = height > 7
 	local skin = PartKit.vary(P.Mushroom, rng, 0.1)
 	local quiet = PartKit.with(skin, { Shadow = false })
 	local cap = egg(0, 0.76, 0, 0.84, 0.3, PartKit.shade(skin, 0.82))
-	egg(0, 0.83, 0, 0.66, 0.42, quiet)
-	egg(0.02, 0.94, 0.01, 0.4, 0.34, PartKit.shade(quiet, 1.14))
-	-- Gills: an eight-rayed star of light under the brim
-	for index = 0, 3 do
-		PartKit.block(parent, frame * CF(0, height * 0.626, 0) * A(0, index * rad(45), 0), V3(height * 0.44, height * 0.05, height * 0.022), glow or P.MushroomGlow)
+	egg(0.01, 0.86, 0, 0.62, 0.44, PartKit.shade(quiet, 1.06))
+	-- Gills: a star of light under the brim
+	for index = 0, if large then 3 else 1 do
+		PartKit.block(parent, frame * CF(0, height * 0.626, 0) * A(0, index * rad(if large then 45 else 90), 0), V3(height * 0.44, height * 0.05, height * (if large then 0.022 else 0.05)), glow or P.MushroomGlow)
 	end
-	egg(0, 0.49, 0, 0.22, 0.1, PartKit.shade(flesh, 1.16))
+	if large then
+		egg(0, 0.49, 0, 0.22, 0.1, PartKit.shade(flesh, 1.16))
+	end
 	-- Pale spots lie flat on the cap
 	local pale = PartKit.with(PartKit.shade(skin, 1.5), { Shadow = false })
-	for index = 1, if height > 4 then 5 else 3 do
-		local angle, rise = index * 2.4 + extra:NextNumber(-0.3, 0.3), rad(extra:NextNumber(16, 42))
-		local out = V3(math.cos(angle) * math.cos(rise) * 0.33, math.sin(rise) * 0.21, math.sin(angle) * math.cos(rise) * 0.33) * height
-		local normal = V3(out.X / 0.109, out.Y / 0.044, out.Z / 0.109).Unit
+	for index = 1, if large then 4 else 2 do
+		local angle, rise = index * 2.4 + extra:NextNumber(-0.3, 0.3), rad(extra:NextNumber(18, 44))
+		local out = V3(math.cos(angle) * math.cos(rise) * 0.31, math.sin(rise) * 0.22, math.sin(angle) * math.cos(rise) * 0.31) * height
+		local normal = V3(out.X / 0.096, out.Y / 0.048, out.Z / 0.096).Unit
 		local side = normal:Cross(V3(0.3, 0.1, 0.9)).Unit
-		local size = height * extra:NextNumber(0.07, 0.13)
-		PartKit.ellipsoid(parent, frame * CFrame.fromMatrix(V3(0, height * 0.83, 0) + out, side, normal), V3(size, height * 0.024, size), pale)
+		local size = height * extra:NextNumber(0.09, 0.15)
+		PartKit.ellipsoid(parent, frame * CFrame.fromMatrix(V3(0, height * 0.86, 0) + out, side, normal), V3(size, height * 0.024, size), pale)
 	end
 	if height > 4.5 then
-		for index = 1, 2 do
-			local angle = index * 2.6 + extra:NextNumber(0, 2)
-			local small = height * extra:NextNumber(0.26, 0.4)
-			local foot = position + around(angle, height * extra:NextNumber(0.2, 0.28))
-			local tip = foot + around(angle, small * 0.22, small * 0.86)
-			PartKit.taper(parent, foot, tip, small * 0.11, flesh, 0.5)
-			PartKit.ellipsoid(parent, CF(tip) * A(math.sin(angle) * 0.24, 0, -math.cos(angle) * 0.24), V3(small * 0.7, small * 0.5, small * 0.7), if index == 1 then quiet else PartKit.shade(quiet, 0.86))
-		end
+		-- Its child
+		local angle = 2.6 + extra:NextNumber(0, 2)
+		local small = height * extra:NextNumber(0.28, 0.42)
+		local foot = position + around(angle, height * extra:NextNumber(0.2, 0.28))
+		local tip = foot + around(angle, small * 0.22, small * 0.86)
+		PartKit.taper(parent, foot, tip, small * 0.11, flesh, 0.5)
+		PartKit.ellipsoid(parent, CF(tip) * A(math.sin(angle) * 0.24, 0, -math.cos(angle) * 0.24), V3(small * 0.7, small * 0.5, small * 0.7), quiet)
 	end
 	if height > 5 then
 		PartKit.light(cap, (glow or P.MushroomGlow).Color, 1.2, height * 2.4, false)
@@ -404,9 +414,9 @@ function Nature.waterfall(parent, top, bottom, width, across, rng)
 	local stone = PartKit.with(if open then P.RockSky else P.RockMoss, { Collide = false })
 	PartKit.corner(parent, frame * CF(width * 0.08, height / 2 + 0.2, 0.7) * A(0, 0.7, 0), V3(1.8, 1.9, 2) * math.clamp(width / 14, 0.7, 1.8), stone)
 	if not open then
-		for index = 1, 6 do
-			local x = ((index - 0.5) / 6 - 0.5) * width * 1.04
-			local wide = width * extra:NextNumber(0.16, 0.24)
+		for index = 1, 4 do
+			local x = ((index - 0.5) / 4 - 0.5) * width * 1.04
+			local wide = width * extra:NextNumber(0.24, 0.34)
 			PartKit.ellipsoid(
 				parent,
 				frame * CF(x, -height / 2 + 0.3, -extra:NextNumber(0.6, 2.8)) * A(0, extra:NextNumber(0, 3), 0),
@@ -460,7 +470,7 @@ function Nature.root(parent, start, finish, arch, radius, style)
 		table.insert(points, start:Lerp(finish, t) + V3(0, math.sin(t * math.pi) * arch, 0))
 		table.insert(radii, radius * (1.04 - t * 0.62))
 	end
-	PartKit.limb(parent, points, radii, style)
+	PartKit.limb(parent, points, radii, style, 1.6)
 	local across = (finish - start):Cross(Vector3.yAxis).Unit
 	for index, at in { 4, 6 } do
 		local side = across * (if index % 2 == 0 then 1 else -1)

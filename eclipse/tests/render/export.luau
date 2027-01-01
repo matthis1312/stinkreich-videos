@@ -70,6 +70,7 @@ for _, instance in workspace:GetDescendants() do
 				round(x), round(y), round(z), round(r00), round(r01), round(r02), round(r10), round(r11), round(r12), round(r20), round(r21), round(r22),
 				round(s.X), round(s.Y), round(s.Z), round(color.R), round(color.G), round(color.B), round(instance.Transparency),
 				if instance.CastShadow then 1 else 0,
+				if instance:HasTag("Detail") then 1 else 0,
 			})
 			local node = instance
 			while node.Parent and node.Parent.Name ~= "Regions" and node.Parent.Parent and node.Parent.Parent.Name ~= "Regions" do

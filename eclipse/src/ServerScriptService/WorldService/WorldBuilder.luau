@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local PartKit = require(ReplicatedStorage.Modules.PartKit)
 local TerrainField = require(ReplicatedStorage.Shared.TerrainField)
 local WorldLayout = require(ReplicatedStorage.Configurations.WorldLayout)
+local Detail = require(script.Parent.Detail)
 local Nature = require(script.Parent.Kits.Nature)
 local Radiance = require(script.Parent.Radiance)
 local TerrainBuilder = require(script.Parent.TerrainBuilder)
@@ -86,8 +87,9 @@ function WorldBuilder.build(options)
 				end
 			end
 			Radiance.apply(folder)
+			local ornaments = Detail.apply(folder)
 			folder.Parent = regionsFolder
-			Log.debug(`{name}: {PartKit.Created - before} parts`)
+			Log.debug(`{name}: {PartKit.Created - before} parts, {ornaments} of them ornaments`)
 			task.wait()
 		end
 	end

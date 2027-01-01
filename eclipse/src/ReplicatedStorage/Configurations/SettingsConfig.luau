@@ -26,6 +26,7 @@ export type GraphicsPreset = {
 	Halos: number, -- soft glows around lamps, windows, crystals and mushrooms
 	GlowLights: number, -- glowing things without a lamp of their own that light their surroundings
 	Shafts: number, -- beams of moonlight
+	Detail: number, -- studs per stud of size: how far away small ornaments are drawn
 }
 
 SettingsConfig.GraphicsOrder = { "Low", "Medium", "High", "Ultra" }
@@ -50,6 +51,7 @@ SettingsConfig.Graphics = {
 		Halos = 14,
 		GlowLights = 0,
 		Shafts = 0,
+		Detail = 22,
 	},
 	Medium = {
 		Name = "Medium",
@@ -70,6 +72,7 @@ SettingsConfig.Graphics = {
 		Halos = 44,
 		GlowLights = 6,
 		Shafts = 4,
+		Detail = 38,
 	},
 	High = {
 		Name = "High",
@@ -90,6 +93,7 @@ SettingsConfig.Graphics = {
 		Halos = 96,
 		GlowLights = 14,
 		Shafts = 8,
+		Detail = 64,
 	},
 	Ultra = {
 		Name = "Ultra",
@@ -110,6 +114,7 @@ SettingsConfig.Graphics = {
 		Halos = 170,
 		GlowLights = 24,
 		Shafts = 12,
+		Detail = 110,
 	},
 } :: { [string]: GraphicsPreset }
 

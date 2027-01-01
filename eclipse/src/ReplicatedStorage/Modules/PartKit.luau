@@ -222,6 +222,8 @@ function PartKit.boulder(parent: Instance?, base: CFrame, size: Vector3, slant: 
 	local wide, deep = size.X - l - r, size.Z - f
 	local x, z = (l - r) / 2, f / 2
 	PartKit.block(parent, base * CFrame.new(x, half, z), Vector3.new(wide, h, deep), top)
+	-- The core alone throws a shadow that nobody can tell from the real one
+	side = PartKit.with(side, { Shadow = false })
 	PartKit.wedge(parent, base * CFrame.new((l - size.X) / 2, half, z) * CFrame.Angles(0, HALF_PI, 0), Vector3.new(deep, h, l), side)
 	PartKit.wedge(parent, base * CFrame.new((size.X - r) / 2, half, z) * CFrame.Angles(0, -HALF_PI, 0), Vector3.new(deep, h, r), side)
 	PartKit.wedge(parent, base * CFrame.new(x, half, (f - size.Z) / 2), Vector3.new(wide, h, f), side)

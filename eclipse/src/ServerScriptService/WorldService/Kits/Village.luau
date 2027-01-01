@@ -444,11 +444,11 @@ function Village.lamp(parent, frame, color, height)
 	end
 	-- Ring around the lantern, held by the post
 	local middle = frame * CF(0, height - 1.5, -2)
-	local sides = 12
+	local sides = 10
 	for index = 1, sides do
-		PartKit.block(parent, middle * A(index / sides * math.pi * 2, 0, 0) * CF(0, 1.9, 0), V3(0.24, 0.26, 1.04), iron)
+		PartKit.block(parent, middle * A(index / sides * math.pi * 2, 0, 0) * CF(0, 1.88, 0), V3(0.24, 0.26, 1.26), iron)
 	end
-	PartKit.cone(parent, middle * CF(0, 1.95, 0), 0.24, 0.9, 4, iron)
+	PartKit.triangle(parent, (middle * CF(0, 1.95, -0.26)).Position, (middle * CF(0, 1.95, 0.26)).Position, (middle * CF(0, 2.95, 0)).Position, 0.24, iron)
 	PartKit.cylinder(parent, middle * CF(0, 1.4, 0), 0.06, 0.8, iron)
 	-- Four-sided lantern with a pointed roof
 	local glass = PartKit.block(parent, middle * CF(0, -0.1, 0), V3(0.86, 1.3, 0.86), PartKit.with(P.WindowWarm, { Color = color }))
