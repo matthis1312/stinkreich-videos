@@ -27,40 +27,87 @@ local function adrift(parent)
 	return model
 end
 
--- A piece of land that never came down: a bundle of basalt columns, longest in the middle,
--- broken off at every height. Where the Void tore it loose, the cracks still glow.
+-- Thin line of light along `points`, which lie in the X-Y plane of `face`.
+local function crack(parent, face, points, width, style)
+	for index = 1, #points - 1 do
+		local a, along = points[index], points[index + 1] - points[index]
+		PartKit.block(
+			parent,
+			face * CF(a.X + along.X / 2, a.Y + along.Y / 2, 0) * A(0, 0, math.atan2(along.Y, along.X)),
+			V3(along.Magnitude + width * 0.7, width, width * 0.6),
+			style
+		)
+		width *= 0.84
+	end
+end
+
+-- A piece of land that never came down: a broad chiselled top, a long point underneath that
+-- hangs off the middle, smaller shards grown to it. Where the Void tore it loose, a thin
+-- crack still glows.
 function Exotic.floatingRock(parent, position, size, rng, style)
 	style = PartKit.vary(style or P.RockVoid, rng, 0.14)
 	local frame = CF(position) * A(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, 6), rng:NextNumber(-0.3, 0.3))
 	local reach = rng:NextNumber(0.7, 1.2)
 	local extra = Random.new(math.floor(position.X * 31 + position.Z * 17 + position.Y * 7))
-	local columns = if size < 5 then 4 elseif size < 14 then 5 else 7
-	for index = 0, columns - 1 do
-		local t = index / (columns - 1)
-		local angle = index * 2.4 + extra:NextNumber(-0.24, 0.24)
-		local distance = if index == 0 then 0 else size * (0.2 + 0.2 * t)
-		local top = size * (if index == 0 then 0.34 else extra:NextNumber(0.08, 0.3))
-		local foot = size * reach * (if index == 0 then 0.96 else (0.84 - 0.52 * t) * extra:NextNumber(0.84, 1.08))
-		local wide = size * extra:NextNumber(0.3, 0.38)
-		local tone = PartKit.shade(style, extra:NextNumber(0.74, 1.12))
-		if index > 0 then
-			tone = PartKit.with(tone, { Collide = index < 5, Shadow = index < 3 })
-		end
-		local column = frame * CF(math.cos(angle) * distance, 0, math.sin(angle) * distance * 0.84) * A(0, angle * 1.7, 0)
-		PartKit.block(parent, column * CF(0, (top - foot) / 2, 0), V3(wide, top + foot, wide * 0.88), tone)
-		if index == 0 or size >= 14 or (size >= 5 and index % 2 == 1) then
-			-- Sheared off at a slant
-			PartKit.wedge(parent, column * CF(0, -foot - wide * 0.34, 0) * A(rad(180), 0, 0), V3(wide, wide * 0.7, wide * 0.88), tone)
-		end
+	local waist = frame * CF(0, -size * 0.1, 0)
+	local deep, tall, foot = size * 0.86, size * 0.42, size * (reach + 0.06)
+	local hand = if extra:NextNumber() < 0.5 then -1 else 1
+	local lean, back = hand * extra:NextNumber(0.1, 0.22), 0.1
+	local light, dark = PartKit.shade(style, 1.14), PartKit.shade(style, 0.84)
+	local slope = 0.26
+	if size < 5 then
+		slope = 0
+		PartKit.block(parent, waist * CF(0, tall / 2, 0), V3(size, tall, deep), style)
+	else
+		PartKit.boulder(parent, waist, V3(size, tall, deep), V3(0.22 + hand * 0.06, 0.22 - hand * 0.06, slope), light, style)
+	end
+	PartKit.peak(parent, waist * A(math.pi, 0, 0), V3(size, foot, deep), dark, lean, -back)
+	if size >= 5 then
+		-- Shards that broke off earlier and grew on again
+		local shard = PartKit.with(PartKit.shade(style, 0.7), { Collide = false, Shadow = false })
+		PartKit.corner(
+			parent,
+			waist * CF(-hand * size * 0.27, -foot * 0.3, deep * 0.16) * A(math.pi, 0.5 * hand, 0),
+			V3(size * 0.46, foot * 0.72, size * 0.44),
+			shard
+		)
+		PartKit.corner(
+			parent,
+			waist * CF(hand * size * 0.34, -foot * 0.16, -deep * 0.2) * A(math.pi, 2 * hand, 0.1),
+			V3(size * 0.34, foot * 0.5, size * 0.36),
+			PartKit.with(shard, { Color = dark.Color })
+		)
+	end
+	if size >= 9 then
+		PartKit.wedge(
+			parent,
+			waist * CF(-hand * size * 0.14, tall + size * 0.03, deep * 0.16) * A(0.06, 0.8 * hand, 0),
+			V3(size * 0.42, size * 0.2, size * 0.44),
+			PartKit.with(style, { Shadow = false })
+		)
 	end
 	if style.Color.R + style.Color.G < 0.9 then
-		for index = 0, if size < 5 then 0 else 2 do
-			PartKit.block(
-				parent,
-				frame * CF(0, size * (index * 0.12 - 0.2), 0) * A(0, 0.5 + index * 1.05, 0),
-				V3(size * 1.04, size * reach * (0.5 - index * 0.12), size * 0.024),
-				P.VoidGlow
-			)
+		-- Each side of the point meets the slope above it in one edge: a crack runs over it
+		local glow = PartKit.with(P.VoidGlow, { Collide = false, Shadow = false })
+		local function side(turn, half, slant, tip, mirror, points, above)
+			local edge = waist * A(0, turn, 0) * CF(0, 0, -half)
+			local lower = edge * CFrame.fromMatrix(Vector3.zero, Vector3.xAxis, V3(0, foot, -(half + tip)).Unit)
+			local function at(list)
+				local placed = {}
+				for index, point in list do
+					placed[index] = V3(point[1] * mirror, point[2], 0) * size
+				end
+				return placed
+			end
+			crack(parent, lower, at(points), size * 0.036, glow)
+			if above and size >= 5 then
+				crack(parent, edge * CFrame.fromMatrix(Vector3.zero, Vector3.xAxis, V3(0, tall, slant).Unit), at(above), size * 0.032, glow)
+			end
+		end
+		side(0, deep / 2, deep * slope, deep * back, hand, { { -0.05, 0 }, { 0.06, -0.24 }, { -0.01, -0.46 }, { 0.05, -0.66 } }, { { -0.05, 0 }, { 0.04, 0.2 }, { -0.07, 0.36 } })
+		if size >= 5 then
+			side(0, deep / 2, 0, deep * back, hand, { { 0.06, -0.24 }, { 0.2, -0.14 } })
+			side(-hand * rad(90), size / 2, size * 0.16, -size * math.abs(lean), 1, { { 0.06, 0 }, { -0.03, -0.2 }, { 0.03, -0.38 } }, { { 0.06, 0 }, { 0.14, 0.18 } })
 		end
 	end
 	if size > 8 then
@@ -176,31 +223,31 @@ function Exotic.tendril(parent, base, direction, height, radius, style)
 	style = style or P.VoidStoneDark
 	local flat = V3(direction.X, 0, direction.Z).Unit
 	local points, radii = { base - V3(0, 2, 0) }, {}
-	for index = 1, 7 do
-		local t = index / 7
-		local step = (Vector3.yAxis * math.cos(t * 1.9) + flat * math.sin(t * 1.9)) * height / 6
+	for index = 1, 8 do
+		-- Bends over, then the tip curls in
+		local t = index / 8
+		local turn = t * 1.9 + t ^ 2.5 * 1.5
+		local step = (Vector3.yAxis * math.cos(turn) + flat * math.sin(turn)) * height * (0.215 - t * 0.07)
 		table.insert(points, points[index] + step)
-		table.insert(radii, radius * (1.08 - t * 0.9))
+		table.insert(radii, radius * (1.08 - t * 0.96))
 	end
-	PartKit.limb(parent, points, radii, style, 1.7)
+	PartKit.bough(parent, points, radii, style)
 	local thorn = PartKit.with(PartKit.shade(style, 1.35), { Collide = false, Shadow = false })
 	local across = flat:Cross(Vector3.yAxis).Unit
-	for index = 2, 5 do
+	for index = 2, 6 do
 		local along = (points[index + 1] - points[index]).Unit
 		local outward = across:Cross(along).Unit
-		if outward:Dot(flat) > 0 then
+		if outward:Dot(points[index + 1] - points[1]:Lerp(points[9], 0.5)) < 0 then
 			outward = -outward
 		end
 		local r = radii[index]
 		local middle = points[index]:Lerp(points[index + 1], 0.5)
 		if index % 2 == 0 then
-			PartKit.taper(parent, middle + outward * r * 0.7, middle + outward * r * 1.9 - along * r * 0.5, r * 0.22, thorn, 0.4)
+			PartKit.taper(parent, middle + outward * r * 0.7, middle + outward * r * 2 - along * r * 0.6, r * 0.24, thorn, 0.4)
 		end
-		if index < 5 then
-			PartKit.ellipsoid(parent, CFrame.lookAt(middle - outward * r * 0.92, middle - outward * r * 2), V3(r * 0.62, r * 0.62, r * 0.24), P.VoidGlowPink)
-		end
+		PartKit.ellipsoid(parent, CFrame.lookAt(middle - outward * r * 0.96, middle - outward * r * 2), V3(r * 0.6, r * 0.6, r * 0.24), P.VoidGlowPink)
 	end
-	return points[8]
+	return points[9]
 end
 
 --------------------------------------------------------------------------------

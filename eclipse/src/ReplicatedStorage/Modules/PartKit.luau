@@ -214,6 +214,23 @@ function PartKit.limb(parent: Instance?, points: { Vector3 }, radii: { number },
 	end
 end
 
+-- Round bent limb without steps: every bar ends in a ball of its own width, out of which the
+-- next, thinner bar grows. The last one runs out into a point. Bars carry players if the
+-- style collides.
+function PartKit.bough(parent: Instance?, points: { Vector3 }, radii: { number }, style: Style)
+	local joint = PartKit.with(style, { Collide = false, Shadow = false })
+	local last = #points - 1
+	for index = 1, last do
+		local a, b = points[index], points[index + 1]
+		if index == last then
+			PartKit.taper(parent, a, b, radii[index], PartKit.with(style, { Collide = false }), 0.25)
+		else
+			PartKit.rod(parent, a, b, radii[index], style)
+			PartKit.ball(parent, b, radii[index], joint)
+		end
+	end
+end
+
 -- Chiselled boulder standing on `base`: three sides lean in by different amounts, the
 -- fourth broke off steeply. `slant` holds the widths of the slopes (left, right, front).
 function PartKit.boulder(parent: Instance?, base: CFrame, size: Vector3, slant: Vector3, top: Style, side: Style)

@@ -464,18 +464,23 @@ end
 function Nature.root(parent, start, finish, arch, radius, style)
 	local extra = own(start, math.floor(finish.X))
 	local twig = PartKit.with(style, { Collide = false, Shadow = false })
-	local points, radii = { start }, {}
-	for index = 1, 6 do
-		local t = index / 6
-		table.insert(points, start:Lerp(finish, t) + V3(0, math.sin(t * math.pi) * arch, 0))
-		table.insert(radii, radius * (1.04 - t * 0.62))
-	end
-	PartKit.limb(parent, points, radii, style, 1.6)
 	local across = (finish - start):Cross(Vector3.yAxis).Unit
+	local points, radii = { start }, {}
+	for index = 1, 8 do
+		local t = index / 8
+		-- A root never runs straight: it swings a little to both sides
+		local swing = math.sin(t * 6.3 + start.X) * radius * 0.5 * math.sin(t * math.pi)
+		table.insert(points, start:Lerp(finish, t) + V3(0, math.sin(t * math.pi) * arch, 0) + across * swing)
+		table.insert(radii, radius * (1.1 - t * 0.74))
+	end
+	PartKit.bough(parent, points, radii, style)
 	for index, at in { 4, 6 } do
 		local side = across * (if index % 2 == 0 then 1 else -1)
-		local foot = points[at] + side * radius * extra:NextNumber(2, 3) + (finish - start).Unit * radius * 1.5
-		PartKit.taper(parent, points[at], V3(foot.X, math.min(start.Y, finish.Y) + 1, foot.Z), radii[at] * 0.5, twig)
+		local from = points[at]
+		local foot = from + side * radius * extra:NextNumber(2, 3) + (finish - start).Unit * radius * 1.5
+		foot = V3(foot.X, math.min(start.Y, finish.Y) + 1, foot.Z)
+		local knee = from:Lerp(foot, 0.5) + side * radius * 0.7 + V3(0, radius * 0.3, 0)
+		PartKit.bough(parent, { from, knee, foot }, { radii[at] * 0.46, radii[at] * 0.34 }, twig)
 	end
 end
 

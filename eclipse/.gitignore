@@ -3,3 +3,4 @@ sourcemap.json
 *.rbxl.lock
 build/
 .DS_Store
+__pycache__/
