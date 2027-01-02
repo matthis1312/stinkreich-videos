@@ -102,7 +102,7 @@ end
 -- A child's pendant with the sign of the sun, still on its chain
 builders.TobinLocket = function(model, frame)
 	local B = PartKit.carver(model, frame, 1, paint(rgb(236, 190, 110), M.Metal))
-	B.eclipse({ 0, 0.34, 0 }, 0.3, paint(rgb(255, 214, 130), M.Neon), paint(rgb(40, 30, 46)), { 72, 18, 0 }, 6)
+	B.eclipse({ 0, 0.34, 0 }, 0.3, paint(rgb(255, 214, 130), M.Neon), paint(rgb(12, 9, 18)), { 72, 18, 0 }, 8)
 	local last = { 0.26, 0.36, 0.1 }
 	for index = 1, 7 do
 		local spot = { 0.26 + index * 0.16, 0.3 + math.sin(index * 1.4) * 0.05, 0.1 + math.sin(index * 0.9) * 0.34 }

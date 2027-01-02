@@ -139,7 +139,7 @@ end
 local extras = {}
 Belongings.Extras = extras
 -- Whose neck is hidden under a shawl or scarf, so that no collar shows
-Belongings.Covered = { Oriel = true, Fen = true, Kaede = true, Tobin = true }
+Belongings.Covered = { Oriel = true, Tobin = true }
 
 -- Keeper of the First Light: a shawl, and the sun she remembers on a chain
 extras.Oriel = function(B, kit)
@@ -156,7 +156,7 @@ extras.Oriel = function(B, kit)
 	end)
 	B.taper({ 0, 0.32, 0.62 }, { 0, 0.02, 0.64 }, 0.06, dye(232, 200, 138), 0.1)
 	local position, angles = kit.At(0, 0.64, 0.05)
-	B.eclipse(position, 0.15, GOLD, dye(255, 206, 130, M.Neon), 6, angles)
+	B.eclipse(position, 0.15, GOLD, dye(255, 206, 130, M.Neon), 8, angles)
 end
 
 -- A captain who has not slept: gorget, the scar, grey at the temples
@@ -169,7 +169,7 @@ extras.Rourke = function(B, kit)
 	B.on("Torso")
 	B.egg({ 0, 1.56, 0.02 }, { 0.86, 0.34, 0.8 }, IRON)
 	local position, angles = kit.At(0, 1.06, 0.12)
-	B.eclipse(position, 0.24, GOLD, dye(128, 44, 56), 8, angles)
+	B.eclipse(position, 0.24, GOLD, NIGHT, 8, angles)
 	B.on("Hips")
 	B.ball({ 0.5, 0.2, -0.3 }, 0.1, GOLD)
 	for index = -1, 1 do
@@ -190,8 +190,8 @@ extras.Bram = function(B, kit)
 	B.egg({ 0, 0.98, 0.04 }, { 1.27, 0.15, 1.24 }, LEATHER, { -6, 0, 0 })
 	pin(B.egg, kit.Head, 0.36, 0.5, 0, { 0.16, 0.1, 0.03 }, dye(66, 50, 48, M.SmoothPlastic), 20)
 	B.on("Hips")
-	B.rod({ 0.5, 0.3, -0.34 }, { 0.58, -0.42, -0.34 }, 0.035, IRON)
-	B.rod({ 0.42, 0.3, -0.38 }, { 0.62, -0.42, -0.4 }, 0.035, IRON)
+	B.rod({ 0.5, 0.3, -0.34 }, { 0.72, -0.42, -0.5 }, 0.035, IRON)
+	B.rod({ 0.42, 0.3, -0.38 }, { 0.62, -0.42, -0.64 }, 0.035, IRON)
 	B.block({ -0.5, 0.16, -0.36 }, { 0.14, 0.3, 0.12 }, dye(168, 64, 52), { 0, 20, 8 })
 end
 
@@ -243,10 +243,9 @@ end
 extras.Kaede = function(B, kit)
 	local red = dye(206, 58, 76)
 	B.on("Head")
-	B.egg({ 0, 0.98, 0.02 }, { 1.36, 0.2, 1.4 }, red, { -9, 0, 0 })
+	-- Half sunk into the hair, so that it holds something back
+	B.cyl({ 0, 0.98, 0.035 }, 0.597, 0.15, red, { -9, 0, 0 })
 	B.on("Torso")
-	-- Coat closed on the side, as for a fight
-	lay(B, kit.At, { { 0.3, 1.4 }, { 0.06, 1 }, { -0.22, 0.5 } }, 0.17, red, 0.03)
 	B.egg({ 0, 1.54, -0.02 }, { 0.94, 0.34, 0.86 }, red, { -5, 0, 4 })
 	B.egg({ 0.02, 1.42, -0.06 }, { 0.88, 0.28, 0.82 }, dye(168, 42, 60), { 4, 0, -7 })
 	B.pair(function(side, suffix)
@@ -311,9 +310,16 @@ extras.Fen = function(B, kit)
 	B.on("Torso")
 	B.egg({ 0, 1.5, -0.02 }, { 1.06, 0.42, 1 }, wool, { -5, 0, 5 })
 	B.egg({ 0, 1.34, -0.04 }, { 1.02, 0.34, 0.98 }, stripe, { 5, 0, -6 })
-	B.taper({ 0.2, 1.36, -0.44 }, { 0.3, 0.42, -0.5 }, 0.15, wool, 0.1)
-	B.egg({ 0.27, 0.66, -0.5 }, { 0.32, 0.14, 0.32 }, stripe, { 0, 0, 6 })
-	B.egg({ 0.245, 0.9, -0.5 }, { 0.34, 0.14, 0.34 }, stripe, { 0, 0, 6 })
+	-- One end hangs flat over the coat, striped, with a fringe
+	lay(B, kit.At, { { 0.33, 1.28 }, { 0.38, 0.94 }, { 0.4, 0.6 } }, 0.2, wool, 0.07)
+	for index = 0, 1 do
+		local y = 1.04 - index * 0.25
+		lay(B, kit.At, { { 0.366 + index * 0.024, y }, { 0.372 + index * 0.024, y - 0.05 } }, 0.21, stripe, 0.09)
+	end
+	for index = -1, 1 do
+		local top, low = kit.At(0.4 + index * 0.06, 0.58, 0.08), kit.At(0.405 + index * 0.075, 0.4, 0.09)
+		B.taper(top, low, 0.04, wool, 0.2)
+	end
 	-- Star charts, carried everywhere
 	B.rod({ -0.62, 1.3, 0.5 }, { 0.56, 0.5, 0.52 }, 0.13, dye(236, 226, 204, M.SmoothPlastic))
 	B.cyl({ -0.3, 1.08, 0.505 }, 0.145, 0.09, dye(206, 58, 76), { 0, 0, 55.8 })

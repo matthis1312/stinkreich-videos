@@ -144,7 +144,7 @@ local function stag(B)
 	B.bone("Neck", "Chest", 0, 0.45, -0.4)
 	B.bone("Head", "Neck", 0, 1.35, -0.62)
 	B.bone("Jaw", "Head", 0, -0.12, -0.2)
-	B.bone("Tail1", "Hips", 0, 0.35, 0.55, { -40, 0, 0 })
+	B.bone("Tail1", "Hips", 0, 0.42, 0.62, { 34, 0, 0 })
 	B.bone("Tail2", "Tail1", 0, 0, 0.5)
 	B.dangle("Mane1", "Neck", 0, 0.1, -0.3, 0.9, 70)
 	B.dangle("Mane2", "Chest", 0, -0.2, -0.55, 0.8, 70)
@@ -179,6 +179,8 @@ local function stag(B)
 		B.egg({ 0.4, -0.02, 0.04 }, { 0.6, 1.36, 0.98 }, coat, { -16, 0, 6 })
 		B.taper({ 0.26, 0.86, -0.1 }, { 0.2, 0.62, 0.9 }, 0.13, dusk, 0.2)
 	end)
+	-- Withers: the back runs up into the neck without a gap
+	B.egg({ 0, 0.66, 0.16 }, { 0.82, 0.86, 2 }, coat, { 13, 0, 0 })
 	B.on("Hips")
 	B.egg({ 0, 0.1, -0.02 }, { 1.14, 1.42, 1.5 }, coat)
 	B.egg({ 0, -0.02, 0.48 }, { 0.74, 1, 0.56 }, pale)
@@ -188,17 +190,29 @@ local function stag(B)
 	B.egg({ 0, 0.2, 0.06 }, { 0.94, 1.5, 1.24 }, coat, { 26, 0, 0 })
 	B.egg({ 0, 0.86, -0.34 }, { 0.62, 1.4, 0.78 }, coat, { 25, 0, 0 })
 	B.pair(function()
-		B.taper({ 0.2, 1.2, -0.66 }, { 0.44, 0.1, -0.62 }, 0.17, pale, 0.1)
-		B.taper({ 0.3, 0.8, -0.3 }, { 0.56, -0.24, -0.18 }, 0.17, pale, 0.1)
 		B.taper({ 0.08, 1.26, -0.04 }, { 0.1, 0.5, 0.54 }, 0.12, dusk, 0.1)
 	end)
+	-- Three staggered rows of pointed fur around the throat, tips off the neck
+	local rows = { { 0.98, -0.5, 0.3, 0.37, 0.5 }, { 0.68, -0.34, 0.36, 0.46, 0.58 }, { 0.36, -0.16, 0.44, 0.58, 0.66 } }
+	for index, row in rows do
+		for turn = -2, 2 do
+			local angle = math.rad(turn * 42 + (if index % 2 == 0 then 21 else 0))
+			local x, z = sin(angle), -math.cos(angle)
+			B.spike(
+				{ x * row[3] * 0.9, row[1], row[2] + z * row[4] * 0.9 },
+				{ x * (row[3] + 0.17), row[1] - row[5], row[2] + z * (row[4] + 0.1) + 0.14 },
+				0.25,
+				if (turn + index) % 2 == 0 then pale else dusk
+			)
+		end
+	end
 	B.on("Mane1")
 	for index = -1, 1 do
-		B.taper({ index * 0.17, 0.66 - math.abs(index) * 0.1, -0.22 }, { index * 0.26, -0.86 + math.abs(index) * 0.2, -0.16 }, 0.2, pale, 0.1)
+		B.spike({ index * 0.17, 0.3, -0.24 }, { index * 0.28, -0.62 + math.abs(index) * 0.16, -0.22 }, 0.27, if index == 0 then dusk else pale)
 	end
 	B.on("Mane2")
 	for index = -1, 1 do
-		B.taper({ index * 0.24, 0.5, -0.06 }, { index * 0.3, -0.98 + math.abs(index) * 0.26, -0.02 }, 0.23, if index == 0 then dusk else pale, 0.1)
+		B.spike({ index * 0.24, 0.36, -0.1 }, { index * 0.34, -0.72 + math.abs(index) * 0.22, -0.1 }, 0.3, if index == 0 then pale else dusk)
 	end
 
 	B.on("Head")
@@ -248,23 +262,24 @@ local function stag(B)
 	B.on("Jaw")
 	B.egg({ 0, -0.13, -0.38 }, { 0.3, 0.2, 0.86 }, pale, { -3, 0, 0 })
 	B.on("Tail1")
-	B.egg({ 0, 0, 0.26 }, { 0.34, 0.26, 0.74 }, coat)
-	B.on("Tail2")
-	B.taper({ 0, 0.02, -0.2 }, { 0, -0.02, 0.72 }, 0.17, pale, 0.1)
+	-- Short and leaf-shaped, silver-blue below
+	B.spike({ 0, 0.05, -0.12 }, { 0, 0, 0.66 }, 0.34, pale)
+	B.spike({ 0, -0.05, -0.1 }, { 0, -0.1, 0.58 }, 0.27, dusk)
 	for _, name in { "FR", "FL", "BR", "BL" } do
 		local back = string.sub(name, 1, 1) == "B"
 		local lower = if back then 1.6 else 1.45
 		B.on(name .. "1")
 		if back then
 			-- Haunch: a broad thigh that runs out into the hock
-			B.egg({ 0, -0.3, -0.04 }, { 0.66, 1.34, 1.12 }, coat, { 8, 0, 0 })
-			B.taper({ 0, -0.4, 0 }, { 0, -1.62, 0 }, 0.28, coat, 0.2)
+			B.egg({ 0, -0.2, -0.05 }, { 0.7, 1.66, 1.2 }, coat, { 8, 0, 0 })
+			B.taper({ 0, -0.3, 0 }, { 0, -1.78, 0 }, 0.34, coat, 0.2)
 		else
-			B.egg({ 0, -0.3, 0 }, { 0.5, 1.1, 0.72 }, coat)
-			B.taper({ 0, -0.4, 0 }, { 0, -1.46, 0 }, 0.23, coat, 0.2)
+			B.egg({ 0, -0.24, 0 }, { 0.54, 1.36, 0.8 }, coat)
+			B.taper({ 0, -0.3, 0 }, { 0, -1.6, 0 }, 0.28, coat, 0.2)
 		end
 		B.on(name .. "2")
-		B.ball({ 0, 0, 0 }, 0.17, coat)
+		-- The shank starts inside the thigh, the knee is only a flat swelling
+		B.taper({ 0, 0.34, 0 }, { 0, -1.02, 0 }, 0.17, coat, 0)
 		B.tube({ 0, 0, 0 }, { 0, -lower + 0.24, 0 }, 0.135, 0.095, dusk, true)
 		B.ball({ 0, -0.7, -0.1 }, 0.055, star)
 		-- Feathered fetlock

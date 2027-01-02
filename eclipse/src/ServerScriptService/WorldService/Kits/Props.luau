@@ -37,8 +37,8 @@ local function shine(style)
 	return PartKit.with(style, { Collide = false, Shadow = false, Material = Enum.Material.Neon })
 end
 
--- Waystone: a split moonstone needle inside six carved stones, and around its point a
--- slowly turning crown of light.
+-- Waystone: a needle of two dark halves with a line of light between them inside six carved
+-- stones, and around its upper half a slowly turning ring with the rays of the dark sun.
 function Props.waystone(parent, definition)
 	local model = PartKit.model(parent, "Waystone_" .. definition.Id)
 	local base = definition.Position
@@ -54,34 +54,48 @@ function Props.waystone(parent, definition)
 		PartKit.wedge(model, stone * CF(0, tall - 0.75, 0) * A(0, rad(90), 0), V3(1.6, 0.7, 0.8), pale)
 		PartKit.block(model, stone * CF(-0.42, tall / 2 - 0.9, 0), V3(0.1, tall * 0.56, 0.24), glow).Name = "Shine"
 	end
+	local bevel = PartKit.shade(P.MarbleDark, 1.3)
 	for _, side in { -1, 1 } do
-		-- Each half: a broad foot, a slimmer blade, a tip cut towards the gap
-		local frame = CF(base + V3(side * 0.66, 1, 0)) * A(0, 0, side * rad(-3))
-		PartKit.block(model, frame * CF(side * 0.16, 1.7, 0), V3(1.3, 3.4, 2.7), P.MarbleDark)
-		PartKit.block(model, frame * CF(0, 5.8, 0), V3(1, 8.6, 2), P.MarbleDark)
-		PartKit.wedge(model, frame * CF(side * 0.66, 5, 0) * A(0, side * rad(-90), 0), V3(1.5, 7, 0.4), PartKit.with(PartKit.shade(P.MarbleDark, 1.3), { Collide = false }))
-		PartKit.wedge(model, frame * CF(0, 12, 0) * A(0, side * rad(90), 0), V3(2, 3.8, 1), P.MarbleDark)
+		-- Each half: a broad foot, a blade whose back leans inwards, a point close to the axis
+		PartKit.block(model, CF(base + V3(side * 0.81, 2.6, 0)), V3(1.34, 3.2, 2.7), P.MarbleDark)
+		PartKit.block(model, CF(base + V3(side * 0.45, 5, 0)), V3(0.62, 8, 2), P.MarbleDark)
+		PartKit.wedge(model, CF(base + V3(side * 1.09, 5, 0)) * A(0, side * rad(-90), 0), V3(2, 8, 0.66), bevel)
+		for _, z in { -1, 1 } do
+			local across = (side > 0) == (z > 0)
+			PartKit.corner(
+				model,
+				CF(base + V3(side * 0.45, 11.95, z * 0.5)) * A(0, if side > 0 then rad(if z > 0 then 90 else 180) else rad(if z > 0 then 0 else -90), 0),
+				if across then V3(1, 5.9, 0.62) else V3(0.62, 5.9, 1),
+				if z > 0 then P.MarbleDark else bevel
+			)
+		end
 	end
-	for _, band in { { 3.7, 2.9 }, { 8.1, 2.3 } } do
-		PartKit.block(model, CF(base + V3(0, band[1], 0)), V3(band[2] * 1.16, 0.34, band[2]), gold)
+	for _, band in { V3(3.2, 0.34, 2.94), V3(1.96, 0.3, 2.24) } do
+		PartKit.block(model, CF(base + V3(0, if band.X > 3 then 3.7 else 8.1, 0)), band, gold)
 	end
-	local core = PartKit.block(model, CF(base + V3(0, 6.8, 0)), V3(0.36, 10.4, 1.5), PartKit.with(P.WindowMoon, { Transparency = 0.1 }))
+	-- A line of light from the base to the tip
+	local core = PartKit.block(model, CF(base + V3(0, 5, 0)), V3(0.34, 8, 1.74), PartKit.with(P.WindowMoon, { Transparency = 0.1 }))
 	core.Name = "Core"
+	for _, z in { -1, 1 } do
+		PartKit.wedge(model, CF(base + V3(0, 11.8, z * 0.435)) * A(0, if z < 0 then 0 else math.pi, 0), V3(0.34, 5.6, 0.87), glow).Name = "Shine"
+	end
 	local light = PartKit.light(core, P.WindowMoon.Color, 1.8, 30, false)
 	light.Name = "WaystoneLight"
 	Particles.world(core, "Sparkle", { Color = Particles.colors(Color3.fromRGB(170, 184, 255)), Rate = 4 })
-	-- Crown: a tilted ring with four rays, so it sways while it turns
+	-- The ring leans just enough to pass before the blade below and behind the tip above
 	local crown = PartKit.model(model, "Crown")
-	local middle = CF(base + V3(0, 11, 0)) * A(rad(13), 0, 0)
-	for index = 0, 11 do
-		local turn = middle * A(0, index / 12 * math.pi * 2, 0)
-		PartKit.block(crown, turn * CF(0, 0, 3.1), V3(1.66, 0.16, 0.16), glow).Name = "Shine"
-		if index % 3 == 0 then
-			PartKit.block(crown, turn * CF(0, 0, 3.7), V3(0.16, 0.16, 0.9), glow).Name = "Shine"
-		end
+	local middle = CF(base + V3(0, 10.8, 0)) * A(rad(24), 0, 0)
+	PartKit.ring(crown, middle, 3.4, 0.24, 0.24, glow, 16)
+	for index = 1, 8 do
+		local angle = index * rad(45)
+		local out = V3(math.sin(angle), math.cos(angle), 0)
+		PartKit.spike(crown, middle * (out * 3.4), middle * (out * (if index % 2 == 0 then 4.4 else 4.1)), 0.42, glow)
 	end
-	crown.WorldPivot = CF(base + V3(0, 11, 0))
-	crown:SetAttribute("SpinSpeed", 22)
+	for _, part in crown:GetChildren() do
+		part.Name = "Shine"
+	end
+	crown.WorldPivot = CF(middle.Position)
+	crown:SetAttribute("SpinSpeed", 16)
 	crown:AddTag("Spinner")
 	local root = PartKit.block(model, CF(base + V3(0, 3, 0)), V3(5, 6, 5), PartKit.with(P.DarkVoid, { Transparency = 1, Collide = false }))
 	root.Name = "Root"
@@ -100,7 +114,7 @@ local CHEST_STYLES = {
 	Wooden = { Body = "Planks", Trim = "Rust", Seal = "Iron", Rays = 0, Glow = Color3.fromRGB(255, 214, 150) },
 	Iron = { Body = "KeepDark", Trim = "Iron", Seal = "KeepTrim", Rays = 0, Glow = Color3.fromRGB(130, 190, 255) },
 	Royal = { Body = "BannerCrimson", Trim = "Gold", Seal = "GoldBright", Rays = 8, Glow = Color3.fromRGB(255, 196, 96) },
-	Eclipse = { Body = "MarbleDark", Trim = "VoidTrim", Seal = "VoidGlow", Rays = 10, Line = "VoidGlow", Glow = Color3.fromRGB(214, 110, 255) },
+	Eclipse = { Body = "MarbleDark", Trim = "VoidTrim", Seal = "VoidGlow", Rays = 8, Line = "VoidGlow", Glow = Color3.fromRGB(214, 110, 255) },
 }
 
 -- Chest facing -Z. The lid is its own model so the client can swing it open.
@@ -127,9 +141,15 @@ function Props.chest(parent, frame, tier, id)
 			PartKit.block(model, frame * CF(x * 1.12, 1.25, -1.49), V3(0.1, 1.4, 0.06), line)
 		end
 	end
-	PartKit.block(model, frame * CF(0, 1.5, -1.45), V3(0.9, 0.9, 0.2), trim)
-	PartKit.corner(model, frame * CF(-0.22, 0.86, -1.45) * A(0, 0, rad(180)), V3(0.45, 0.4, 0.2), trim)
-	PartKit.corner(model, frame * CF(0.22, 0.86, -1.45) * A(rad(180), 0, 0), V3(0.45, 0.4, 0.2), trim)
+	-- Lock plate in the shape of a shield, lighter than the bands; plain chests show a keyhole
+	local plate = PartKit.shade(trim, if look.Rays > 0 then 1 else 1.4)
+	PartKit.block(model, frame * CF(0, 1.5, -1.45), V3(0.96, 0.9, 0.2), plate)
+	PartKit.corner(model, frame * CF(-0.24, 0.86, -1.45) * A(0, 0, rad(180)), V3(0.48, 0.4, 0.2), plate)
+	PartKit.corner(model, frame * CF(0.24, 0.86, -1.45) * A(rad(180), 0, 0), V3(0.48, 0.4, 0.2), plate)
+	if look.Rays == 0 then
+		PartKit.cylinder(model, frame * CF(0, 1.5, -1.53) * A(rad(90), 0, 0), 0.14, 0.08, void)
+		PartKit.block(model, frame * CF(0, 1.3, -1.53), V3(0.12, 0.32, 0.08), void)
+	end
 
 	local lid = PartKit.model(model, "Lid")
 	for index = 0, 4 do
@@ -144,13 +164,18 @@ function Props.chest(parent, frame, tier, id)
 				PartKit.block(lid, frame * CF(x * 1.12, 2.1, 0) * A(angle, 0, 0) * CF(0, 1.42, 0), V3(0.1, 0.06, 0.9), line)
 			end
 		end
-		-- Round end plates
-		PartKit.cylinder(lid, frame * CF(x * 1.92, 2.12, 0) * A(0, 0, rad(90)), 1.3, 0.24, trim)
-		PartKit.cylinder(lid, frame * CF(x * 1.96, 2.12, 0) * A(0, 0, rad(90)), 1, 0.24, seam)
+		-- Ends: boards behind a rim that follows the curve
+		PartKit.cylinder(lid, frame * CF(x * 1.95, 2.12, 0) * A(0, 0, rad(90)), 1.34, 0.24, trim)
+		PartKit.cylinder(lid, frame * CF(x * 1.975, 2.12, 0) * A(0, 0, rad(90)), 1.1, 0.24, PartKit.shade(body, 0.94))
 	end
-	-- The lock: the dark sun, with a corona on the chests of kings and of the Eclipse
-	PartKit.block(lid, frame * CF(0, 2.24, -1.5), V3(0.8, 0.9, 0.24), trim)
-	PartKit.eclipse(lid, frame * CF(0, 2.02, -1.66), if look.Rays > 0 then 0.44 else 0.38, seal, void, look.Rays)
+	-- The hasp, and on the chests of kings and of the Eclipse the dark sun with its corona
+	if look.Rays > 0 then
+		PartKit.block(lid, frame * CF(0, 2.24, -1.5), V3(0.8, 0.9, 0.24), trim)
+		PartKit.eclipse(lid, frame * CF(0, 2.02, -1.66), 0.44, seal, void, look.Rays)
+	else
+		PartKit.block(lid, frame * CF(0, 2.28, -1.5), V3(0.44, 0.86, 0.26), plate)
+		PartKit.block(lid, frame * CF(0, 1.94, -1.6), V3(0.6, 0.18, 0.16), trim)
+	end
 	lid.WorldPivot = frame * CF(0, 2.1, 1.35)
 	local root = PartKit.block(model, frame * CF(0, 1.6, 0), V3(4.6, 3.2, 3.2), PartKit.with(P.DarkVoid, { Transparency = 1, Collide = false }))
 	root.Name = "Root"
@@ -167,32 +192,27 @@ function Props.chest(parent, frame, tier, id)
 	return model, root
 end
 
--- Echo Fragment: a memory (collectible lore) that looks like a tiny eclipse, a dark pearl in
--- two thin rings with splinters circling it. "Heart" is a model the client sways and turns.
+-- Echo Fragment: a memory (collectible lore) that looks like a tiny eclipse, a dark disc in
+-- a thin ring with four splinters around it. "Heart" is a model the client sways and turns.
 function Props.echo(parent, position, id)
 	local model = PartKit.model(parent, "Echo_" .. id)
 	local tone = Color3.fromRGB(190, 172, 255)
 	local glow = shine(PartKit.with(P.WindowMoon, { Color = tone }))
 	local heart = PartKit.model(model, "Heart")
 	local middle = CF(position + V3(0, 3, 0))
-	local core = PartKit.ball(heart, middle.Position, 0.62, PartKit.with(P.DarkVoid, { Collide = false }))
+	local core = PartKit.ellipsoid(heart, middle, V3(1.3, 1.3, 0.56), PartKit.with(P.DarkVoid, { Collide = false }))
 	core.Name = "Core"
-	for ring = 0, 1 do
-		local tilt = middle * A(rad(if ring == 0 then 78 else 20), 0, rad(if ring == 0 then 12 else -24))
-		local radius = if ring == 0 then 0.98 else 1.34
-		for index = 0, 9 do
-			local turn = tilt * A(0, index / 10 * math.pi * 2, 0)
-			PartKit.block(heart, turn * CF(0, 0, radius), V3(radius * 0.66, 0.1, 0.1), glow)
+	PartKit.ring(heart, middle, 0.77, 0.09, 0.12, glow, 16)
+	for index = 1, 8 do
+		local angle = index * rad(45)
+		local out = V3(math.sin(angle), math.cos(angle), 0)
+		if index % 2 == 0 then
+			PartKit.spike(heart, middle * (out * 0.78), middle * (out * 1.02), 0.13, glow)
+		else
+			-- Slim crystals with two points
+			PartKit.spike(heart, middle * (out * 1.5), middle * (out * 1.86), 0.19, glow)
+			PartKit.spike(heart, middle * (out * 1.5), middle * (out * 1.14), 0.19, glow)
 		end
-	end
-	for index = 0, 2 do
-		local angle = index / 3 * math.pi * 2
-		PartKit.corner(
-			heart,
-			middle * CF(math.cos(angle) * 1.8, index * 0.4 - 0.4, math.sin(angle) * 1.8) * A(angle, angle, 0.4),
-			V3(0.3, 0.66, 0.3),
-			glow
-		)
 	end
 	heart.WorldPivot = middle
 	local root = PartKit.block(model, CF(position + V3(0, 2.6, 0)), V3(4, 5, 4), PartKit.with(P.DarkVoid, { Transparency = 1, Collide = false }))

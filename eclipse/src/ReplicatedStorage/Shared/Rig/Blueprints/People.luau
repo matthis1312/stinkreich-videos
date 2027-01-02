@@ -30,6 +30,25 @@ end
 local BLACK, WHITE = Color3.new(), Color3.new(1, 1, 1)
 local DEFAULT = rgb(80, 80, 100)
 
+-- Bell of cloth around the hips with a hem in the second colour. Its tip stays inside the
+-- waist however far someone leans.
+local function skirt(B, radius: number, length: number, border: number, cloth: any, hem: any)
+	B.cone({ 0, 0.3 - length, 0 }, radius, length + 0.66, 8, cloth)
+	local low, r = 0.3 - length + border * 0.2, radius * 1.083 + 0.014
+	for index = 0, 7 do
+		local from, to = math.rad(index * 45 + 22.5), math.rad(index * 45 + 67.5)
+		local middle = (from + to) / 2
+		B.strap(
+			{ math.cos(from) * r, low, math.sin(from) * r },
+			{ math.cos(to) * r, low, math.sin(to) * r },
+			border,
+			0.05,
+			hem,
+			{ math.cos(middle), 0.45, math.sin(middle) }
+		)
+	end
+end
+
 local function person(B)
 	local look = B.Options.Look or {}
 	local build = look.Build or "Villager"
@@ -67,7 +86,7 @@ local function person(B)
 		B.dangle("Hair2", "Hair1", 0, -0.72, 0, 0.8, 50)
 	end
 	if look.Cape then
-		B.dangle("Cape1", "Torso", 0, 1.42, 0.5, 1.2, 80, { 5, 0, 0 })
+		B.dangle("Cape1", "Torso", 0, 1.42, 0.5, 1.2, 80, { 10, 0, 0 })
 		B.dangle("Cape2", "Cape1", 0, -1.2, 0, 1.2, 60)
 		B.dangle("Cape3", "Cape2", 0, -1.2, 0, 0.9, 50)
 	end
@@ -99,53 +118,27 @@ local function person(B)
 	----------------------------------------------------------------------------
 	B.on("Hips")
 	local girth = if broad then 1.28 else 1
-	B.egg({ 0, 0.12, 0 }, { 1.02 * girth, 0.78, 0.8 * girth }, if robed then robe else deep)
-	-- Sash: two soft rolls, a knot and its tails
-	B.egg({ 0, 0.51, 0 }, { 1.06 * girth, 0.25, 0.84 * girth }, trim, { 3, 0, 2 })
-	B.egg({ 0, 0.37, 0 }, { 1.12 * girth, 0.27, 0.9 * girth }, trim, { -3, 0, -3 })
+	B.egg({ 0, 0.12, 0 }, { 1.02 * girth, 0.78, 0.8 * girth }, robe)
+	-- Sash: two soft turns, no wider than a finger on top of the cloth, a knot and its tails
+	B.egg({ 0, 0.52, 0 }, { 0.95 * girth, 0.32, 0.75 * girth }, trim, { 3, 0, 2 })
+	B.egg({ 0, 0.38, 0 }, { 1.01 * girth, 0.34, 0.81 * girth }, trim, { -3, 0, -3 })
 	if guard or smith then
-		B.block({ 0, 0.43, -0.45 * girth }, { 0.34, 0.3, 0.1 }, dye(rgb(226, 190, 120), M.Metal), { 4, 0, 0 })
+		B.block({ 0, 0.43, -0.405 * girth }, { 0.34, 0.3, 0.1 }, dye(rgb(226, 190, 120), M.Metal), { 4, 0, 0 })
 	elseif not spirit then
-		B.ball({ 0.16, 0.43, -0.45 }, 0.1, trim)
-		B.taper({ 0.15, 0.4, -0.48 }, { 0.06, -0.28, -0.68 }, 0.075, trim, 0.1)
-		B.taper({ 0.18, 0.4, -0.48 }, { 0.3, -0.16, -0.64 }, 0.07, trim, 0.1)
+		B.ball({ 0.16, 0.43, -0.4 }, 0.1, trim)
+		B.taper({ 0.15, 0.4, -0.43 }, { 0.06, -0.28, -0.7 }, 0.075, trim, 0.1)
+		B.taper({ 0.18, 0.4, -0.43 }, { 0.3, -0.16, -0.64 }, 0.07, trim, 0.1)
 	end
 	if robed then
-		local hem = if elder or spirit then 1.74 else 1.36
-		-- Flares out below the hips; its tip stays inside the waist however far someone leans
-		B.cone({ 0, 0.3 - hem, 0 }, 0.98, hem + 0.66, 8, robe)
 		if spirit then
+			B.cone({ 0, -1.44, 0 }, 0.98, 2.4, 8, robe)
 			B.cone({ 0, -1.9, 0 }, 1.1, 1.4, 8, dye(cloth, M.Fabric, { Transparency = 0.45 }))
 		else
-			-- Hem in the second colour
-			local low, r = 0.33 - hem, 1.075
-			for index = 0, 7 do
-				local from, to = math.rad(index * 45 + 22.5), math.rad(index * 45 + 67.5)
-				local middle = (from + to) / 2
-				B.strap(
-					{ math.cos(from) * r, low, math.sin(from) * r },
-					{ math.cos(to) * r, low, math.sin(to) * r },
-					0.16,
-					0.05,
-					trim,
-					{ math.cos(middle), 0.45, math.sin(middle) }
-				)
-			end
+			skirt(B, 0.98, if elder then 1.74 else 1.36, 0.16, robe, trim)
 		end
 	else
-		local long = if child then 0.62 else 0.84
-		-- Skirts of a coat: front, back and both sides, each free to fall on its own
-		if not smith then
-			B.block({ 0, 0.3 - long / 2, -0.47 * girth }, { 0.46 * girth, long, 0.07 }, robe, { 9, 0, 0 })
-			B.block({ 0, 0.34 - long, -0.545 * girth }, { 0.47 * girth, 0.11, 0.08 }, trim, { 9, 0, 0 })
-		end
-		if not look.Cape then
-			B.block({ 0, 0.3 - long / 2, 0.45 * girth }, { 0.78 * girth, long, 0.08 }, robe, { -9, 0, 0 })
-		end
-		B.pair(function()
-			B.block({ 0.5 * girth, 0.32 - long * 0.46, 0.02 }, { 0.1, long * 0.94, 0.66 * girth }, robe, { 0, 0, 13 })
-			B.block({ 0.415 * girth, 0.32 - long * 0.44, -0.4 * girth }, { 0.3, long * 0.9, 0.08 }, deep, { 10, 34, 5 })
-		end)
+		-- The skirt of a coat, short enough to run in
+		skirt(B, (if child then 0.7 elseif smith then 0.62 else 0.75) * girth, if child then 0.62 else 0.84, 0.12, robe, trim)
 	end
 
 	----------------------------------------------------------------------------
@@ -176,15 +169,15 @@ local function person(B)
 			B.ball({ 0.26, 1.27, -0.62 }, 0.055, dye(rgb(226, 190, 120), M.Metal))
 		end)
 		B.on("Hips")
-		B.block({ 0, -0.1, -0.58 }, { 0.86, 1, 0.09 }, hide, { 7, 0, 0 })
-		B.block({ 0, -0.58, -0.645 }, { 0.87, 0.08, 0.1 }, seam, { 7, 0, 0 })
+		B.block({ 0, -0.1, -0.7 }, { 0.86, 1, 0.09 }, hide, { 16, 0, 0 })
+		B.block({ 0, -0.56, -0.835 }, { 0.87, 0.08, 0.1 }, seam, { 16, 0, 0 })
 		B.on("Torso")
 	else
 		-- Undershirt, and a collar that crosses below the neck: left over right
 		if not Belongings.Covered[look.Extra or ""] then
 			B.egg({ 0, 1.4, -0.11 }, { 0.5, 0.62, 0.5 }, lining)
-			Belongings.lay(B, at, { { -0.29, 1.56 }, { -0.17, 1.24 }, { 0.07, 0.88 } }, 0.17, trim, 0.02)
-			Belongings.lay(B, at, { { 0.29, 1.56 }, { 0.17, 1.24 }, { -0.07, 0.88 }, { -0.19, 0.56 } }, 0.17, trim, 0.05)
+			Belongings.lay(B, at, { { -0.29, 1.56 }, { -0.17, 1.24 }, { 0.07, 0.88 } }, if child then 0.12 else 0.17, trim, 0.02)
+			Belongings.lay(B, at, { { 0.29, 1.56 }, { 0.17, 1.24 }, { -0.07, 0.88 }, { -0.19, 0.56 } }, if child then 0.12 else 0.17, trim, 0.05)
 		end
 	end
 

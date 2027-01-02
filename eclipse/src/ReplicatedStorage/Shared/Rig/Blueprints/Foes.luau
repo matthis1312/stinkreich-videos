@@ -345,41 +345,64 @@ local function quadruped(B, spec)
 end
 
 local function wolf(B)
-	local main, accent = B.P.Main or rgb(54, 48, 62), B.P.Accent or rgb(255, 92, 120)
+	local main, accent = B.P.Main or rgb(54, 48, 62), B.P.Accent or rgb(236, 44, 168)
 	local fur, deep = paint(main, M.Fabric), paint(dark(main, 0.45), M.Fabric)
 	local bone, vein = paint(rgb(206, 196, 184), M.SmoothPlastic), glow(accent)
 	quadruped(B, { H = 2.25, L = 2.2, W = 0.46, FU = 1.05, FK = 1.1, BU = 1.2, BK = 1.25, NeckY = 0.35, NeckZ = 0.55, HeadY = 0.45, HeadZ = 0.6 })
-	local rough = paint(light(main, 0.1), M.Fabric)
+	local rough, tip = paint(light(main, 0.1), M.Fabric), paint(light(main, 0.34), M.Fabric)
+	-- Bristle that lies backwards; the long ones are bleached at the point
+	local function bristle(a, b, width, style, bleached)
+		B.spike(a, b, width, style)
+		if bleached then
+			local function along(t)
+				return { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t }
+			end
+			B.spike(along(0.6), along(1.03), width * 0.47, tip)
+		end
+	end
+	-- The corruption breaks through the hide: a crack that forks. Spots are y, z on a side
+	-- that lies `x` from the middle.
+	local function crack(x, spots, fork)
+		for index = 2, #spots do
+			local from, to = spots[index - 1], spots[index]
+			B.strap({ x, from[1], from[2] }, { x, to[1], to[2] }, 0.05 - index * 0.006, 0.05, vein, { 1, 0, 0 })
+		end
+		B.strap({ x, fork[1], fork[2] }, { x, fork[3], fork[4] }, 0.028, 0.05, vein, { 1, 0, 0 })
+	end
 	B.on("Body")
 	B.egg({ 0, 0.05, 0 }, { 0.94, 1.08, 2.5 }, fur)
 	B.egg({ 0, -0.2, -0.5 }, { 0.8, 0.86, 1.5 }, deep, { -10, 0, 0 })
+	B.pair(function()
+		crack(0.45, { { 0.26, 0.2 }, { 0.08, 0.34 }, { -0.06, 0.24 }, { -0.24, 0.42 } }, { 0.08, 0.34, 0.14, 0.56 })
+	end)
 	B.on("Chest")
 	B.egg({ 0, 0.02, 0.04 }, { 1.06, 1.5, 1.5 }, fur)
 	B.pair(function()
 		B.egg({ 0.36, -0.06, 0 }, { 0.5, 1.14, 0.86 }, fur, { -14, 0, 6 })
-		-- The corruption breaks through the hide and runs down the shoulder
-		B.strap({ 0.34, 0.66, 0.12 }, { 0.58, 0.3, -0.06 }, 0.07, 0.06, vein, { 1, 0.5, 0 })
-		B.strap({ 0.58, 0.3, -0.06 }, { 0.6, -0.02, 0.16 }, 0.06, 0.06, vein, { 1, 0, 0 })
-		B.strap({ 0.6, -0.02, 0.16 }, { 0.58, -0.36, 0.02 }, 0.04, 0.06, vein, { 1, 0, 0 })
+		crack(0.62, { { 0.5, 0.16 }, { 0.26, -0.02 }, { 0.04, 0.14 }, { -0.3, -0.04 } }, { 0.26, -0.02, 0.16, -0.24 })
 	end)
-	-- Spines from the withers to the tail, tallest over the shoulders
+	-- Bristles from the withers to the tail, tallest over the shoulders
 	for index = 0, 3 do
-		B.cone({ (index % 2 - 0.5) * 0.16, 0.6, -0.3 + index * 0.36 }, 0.15, 0.98 - index * 0.14, 4, bone, { 44 + index * 5, 0, (index % 2 - 0.5) * -20 })
+		local side = (index % 2 - 0.5) * 0.14
+		bristle({ side, 0.56, -0.42 + index * 0.34 }, { side * 1.6, 1.14 - index * 0.1, 0.28 + index * 0.36 }, 0.3 - index * 0.03, if index % 2 == 0 then deep else rough, index < 3)
 	end
 	B.on("Hips")
 	B.egg({ 0, 0.04, 0 }, { 0.96, 1.18, 1.3 }, fur)
-	for index = 0, 1 do
-		B.cone({ 0, 0.5, -0.46 + index * 0.42 }, 0.11, 0.5 - index * 0.1, 4, bone, { 54, 0, 0 })
+	for index = 0, 2 do
+		local side = (index % 2 - 0.5) * 0.1
+		bristle({ side, 0.5 - index * 0.03, -0.54 + index * 0.34 }, { side, 0.82 - index * 0.08, -0.02 + index * 0.34 }, 0.2 - index * 0.025, if index % 2 == 0 then deep else rough)
 	end
 
 	-- Neck and ruff: ragged fur that points backwards
 	B.on("Neck")
 	B.egg({ 0, 0.2, -0.16 }, { 0.84, 1.08, 1.3 }, fur, { 34, 0, 0 })
 	B.pair(function()
-		B.taper({ 0.3, 0.52, -0.34 }, { 0.66, 0.24, 0.46 }, 0.2, rough, 0.2)
-		B.taper({ 0.34, 0.16, -0.4 }, { 0.62, -0.38, 0.14 }, 0.2, deep, 0.2)
-		B.taper({ 0.16, 0.74, -0.12 }, { 0.3, 0.78, 0.66 }, 0.17, deep, 0.2)
-		B.taper({ 0.14, -0.06, -0.5 }, { 0.2, -0.72, -0.22 }, 0.18, rough, 0.2)
+		-- Three rows of tufts, the nape highest
+		bristle({ 0.1, 0.66, -0.42 }, { 0.16, 1.24, 0.36 }, 0.3, deep, true)
+		bristle({ 0.28, 0.56, -0.36 }, { 0.6, 0.62, 0.52 }, 0.3, rough)
+		bristle({ 0.36, 0.26, -0.44 }, { 0.72, 0.02, 0.42 }, 0.3, deep)
+		bristle({ 0.32, 0, -0.5 }, { 0.58, -0.44, 0.2 }, 0.27, fur)
+		bristle({ 0.14, -0.12, -0.56 }, { 0.22, -0.72, -0.1 }, 0.25, rough)
 	end)
 	B.on("Head")
 	B.egg({ 0, 0.07, -0.06 }, { 0.72, 0.64, 0.88 }, fur)
@@ -389,30 +412,46 @@ local function wolf(B)
 	B.pair(function()
 		-- Hollow sockets, slanted eyes
 		B.egg({ 0.24, 0.13, -0.38 }, { 0.16, 0.2, 0.3 }, deep, { 0, 16, 18 })
-		B.taper({ 0.2, 0.09, -0.52 }, { 0.36, 0.22, -0.28 }, 0.055, vein, 0.1)
-		B.taper({ 0.16, 0.24, -0.58 }, { 0.36, 0.34, -0.2 }, 0.075, bone, 0.1)
+		B.taper({ 0.2, 0.1, -0.54 }, { 0.36, 0.21, -0.3 }, 0.045, vein, 0.1)
+		B.taper({ 0.15, 0.2, -0.64 }, { 0.37, 0.32, -0.2 }, 0.085, fur, 0.1)
 		B.cone({ 0.24, 0.28, 0.1 }, 0.18, 0.66, 4, fur, { 16, 0, -16 })
 		B.taper({ 0.28, 0.34, -0.02 }, { 0.38, 0.78, 0.1 }, 0.06, deep, 0)
 		-- Cheek fur
-		B.taper({ 0.28, 0, -0.22 }, { 0.56, -0.24, 0.3 }, 0.15, deep, 0.2)
-		B.cone({ 0.13, -0.1, -0.96 }, 0.045, 0.26, 4, bone, { 180, 0, 0 })
+		B.spike({ 0.27, 0.04, -0.24 }, { 0.58, -0.2, 0.34 }, 0.24, deep)
+		B.spike({ 0.25, -0.1, -0.28 }, { 0.46, -0.44, 0.14 }, 0.2, rough)
+		-- A fang, and four teeth with gaps between them
+		B.spike({ 0.1, -0.06, -0.99 }, { 0.115, -0.33, -1.02 }, 0.09, bone)
+		for index = 0, 3 do
+			B.spike({ 0.13 + index * 0.012, -0.08, -0.85 + index * 0.13 }, { 0.14 + index * 0.014, -0.22, -0.85 + index * 0.13 }, 0.065, bone)
+		end
 	end)
 	B.on("Jaw")
 	B.egg({ 0, -0.04, -0.5 }, { 0.3, 0.18, 0.8 }, deep, { -3, 0, 0 })
 	B.pair(function()
-		B.cone({ 0.1, 0, -0.78 }, 0.04, 0.2, 4, bone)
+		for index = 0, 3 do
+			B.spike({ 0.11 + index * 0.008, 0, -0.8 + index * 0.13 }, { 0.115 + index * 0.01, if index == 0 then 0.2 else 0.12, -0.8 + index * 0.13 }, 0.065, bone)
+		end
 	end)
+	-- Tail: tufts that overlap, shorter towards the end, ragged below
 	B.on("Tail1")
-	B.taper({ 0, 0, 0 }, { 0, 0, 1.04 }, 0.2, fur, 0.3)
+	B.taper({ 0, 0, 0 }, { 0, 0, 1.04 }, 0.15, fur, 0.3)
+	B.spike({ 0, 0.06, 0.1 }, { 0, 0.02, 1.16 }, 0.36, fur)
+	B.spike({ 0, -0.04, 0.3 }, { 0.04, -0.3, 1.14 }, 0.3, deep)
 	B.on("Tail2")
-	B.taper({ 0, 0, -0.12 }, { 0, 0.02, 1.24 }, 0.25, deep, 0.2)
-	B.taper({ 0, -0.1, 0 }, { 0, -0.3, 0.9 }, 0.16, rough, 0.1)
+	B.spike({ 0, 0.04, -0.16 }, { 0, 0.06, 1.16 }, 0.38, fur)
+	B.spike({ -0.05, -0.04, -0.1 }, { -0.1, -0.36, 0.68 }, 0.3, rough)
+	B.spike({ 0.06, -0.02, 0.2 }, { 0.1, -0.24, 0.96 }, 0.26, deep)
 	for _, name in { "FR", "FL", "BR", "BL" } do
 		local back = string.sub(name, 1, 1) == "B"
 		B.on(name .. "1")
 		if back then
 			B.egg({ 0, -0.24, -0.02 }, { 0.5, 1.04, 0.84 }, fur, { 8, 0, 0 })
 			B.taper({ 0, -0.3, 0 }, { 0, -1.34, 0 }, 0.21, fur, 0.2)
+			if string.sub(name, 2, 2) == "R" then
+				crack(0.245, { { 0.02, -0.12 }, { -0.16, 0.08 }, { -0.34, -0.06 } }, { -0.16, 0.08, -0.12, 0.26 })
+			else
+				crack(-0.245, { { 0.02, -0.12 }, { -0.16, 0.08 }, { -0.34, -0.06 } }, { -0.16, 0.08, -0.12, 0.26 })
+			end
 		else
 			B.egg({ 0, -0.26, 0 }, { 0.42, 0.94, 0.56 }, fur)
 			B.taper({ 0, -0.3, 0 }, { 0, -1.18, 0 }, 0.18, fur, 0.2)
@@ -618,6 +657,7 @@ local function golem(B)
 	local stone, pale = paint(main, M.Slate), paint(light(main, 0.14), M.Slate)
 	local deep, core = paint(dark(main, 0.4), M.Basalt), glow(accent)
 	local moss, fern = paint(rgb(82, 118, 88), M.Grass), paint(rgb(116, 164, 106), M.Grass)
+	local shaded, night = paint(rgb(70, 102, 80), M.Grass), paint(rgb(12, 9, 18), M.SmoothPlastic)
 	B.humanoid({
 		Head = { 0, 1.42, -0.42 },
 		UpperArmR = { 1.45, 1.28, 0 }, UpperArmL = { -1.45, 1.28, 0 },
@@ -631,34 +671,59 @@ local function golem(B)
 		B.block(at, { size[1] * 0.97, size[2] * 0.97, size[3] * 0.97 }, style, a)
 		B.block(at, { size[1] * 0.95, size[2] * 0.93, size[3] * 0.96 }, style, { a[1] + 10 * lean, a[2] + 17 * lean, a[3] - 9 * lean })
 	end
-	local function strand(x, y, z, length)
-		B.taper({ x, y, z }, { x * 1.03, y - length, z * 1.05 }, 0.13, moss, 0.15)
+	-- Three flat strands of moss side by side, and a fern of thin fronds
+	local function strand(x, y, z, length, yaw)
+		for index = -1, 1 do
+			local long = length * (if index == 0 then 1 elseif index == 1 then 0.72 else 0.56)
+			local turn = math.rad(yaw or 0)
+			B.wedge(
+				{ x + index * 0.19 * math.cos(turn), y - long / 2, z - index * 0.19 * math.sin(turn) },
+				{ 0.07, long, 0.26 },
+				if index == 0 then moss else shaded,
+				{ 0, (yaw or 0) + (if index < 0 then 90 else -90), 180 }
+			)
+		end
+	end
+	local function frond(x, y, z, size)
+		for index = 0, 4 do
+			local angle = index * 1.26 + x
+			B.spike({ x, y, z }, { x + math.cos(angle) * size * 0.62, y + size * (0.62 + (index % 2) * 0.3), z + math.sin(angle) * size * 0.62 }, size * 0.2, fern)
+		end
 	end
 	B.on("Hips")
 	rock({ 0, 0.1, 0.02 }, { 1.62, 0.86, 1.16 }, deep)
 	B.wedge({ 0, -0.02, -0.66 }, { 0.72, 0.98, 0.3 }, stone, { 180, 0, 0 })
 
 	B.on("Torso")
-	B.egg({ 0, 0.85, 0.05 }, { 2.95, 2.2, 1.95 }, stone)
-	B.block({ 0, 1.32, 0.3 }, { 2.5, 0.84, 1.3 }, stone, { 12, 0, 0 })
+	-- A dark core in plates with slanted edges: breast, flanks, back
+	B.block({ 0, 0.84, 0.06 }, { 2.3, 1.94, 1.4 }, deep)
+	B.block({ 0, 1.42, 0.24 }, { 2.66, 0.86, 1.4 }, stone, { 12, 0, 0 })
+	B.pair(function()
+		B.block({ 0.66, 1.02, -0.66 }, { 1.3, 1.12, 0.44 }, stone, { -7, -15, 4 })
+		B.block({ 0.58, 0.16, -0.58 }, { 1.06, 0.66, 0.44 }, pale, { 9, -13, -7 })
+		B.block({ 1.2, 0.72, 0.04 }, { 0.46, 1.5, 1.3 }, stone, { 0, 5, -9 })
+		B.block({ 0.62, 0.98, 0.84 }, { 1.22, 1.3, 0.42 }, stone, { 6, 13, 5 })
+		B.block({ 0.5, 0.14, 0.72 }, { 0.98, 0.7, 0.42 }, pale, { -10, 11, -6 })
+	end)
 	-- The black sun it was built to watch
-	B.eclipse({ 0, 0.82, -0.95 }, 0.46, core, deep, 8, { -4, 0, 0 })
+	B.eclipse({ 0, 0.84, -1.04 }, 0.46, core, night, 8, { -5, 0, 0 })
 	B.pair(function(side)
-		B.strap({ 0.66, 1.06, -0.9 }, { 1.0, 1.3, -0.7 }, 0.07, 0.08, core)
-		B.strap({ 1.0, 1.3, -0.7 }, { 1.06, 1.62, -0.58 }, 0.06, 0.08, core)
-		if side == 1 then
-			B.strap({ 0.3, 0.3, -0.92 }, { 0.5, -0.02, -0.76 }, 0.06, 0.08, core)
-		end
+		B.strap({ 0.74, 1.14, -0.9 }, { 0.96, 1.22, -0.84 }, 0.05, 0.1, core)
+		B.strap({ 0.96, 1.22, -0.84 }, { 1.02, 1.42, -0.8 }, 0.045, 0.1, core)
+		B.strap({ 1.02, 1.42, -0.8 }, { 1.2, 1.56, -0.74 }, 0.035, 0.1, core)
 		rock({ 1.5, 1.54, 0 }, { 1.16, 0.94, 1.36 }, stone, { 0, 6, -14 })
 		B.egg({ 1.46, 1.9, 0.1 }, { 1.12, 0.62, 1.2 }, moss, { 0, 6, -14 })
 		B.egg({ 1.74, 1.84, -0.3 }, { 0.72, 0.5, 0.74 }, moss, { 0, 30, -20 })
 	end)
 	B.egg({ 0.1, 1.68, 0.44 }, { 1.9, 0.5, 1.06 }, moss, { 10, 0, 3 })
-	strand(-1.3, 1.95, -0.66, 0.62)
-	strand(-1.72, 1.86, -0.6, 0.94)
-	strand(1.66, 1.88, -0.62, 0.7)
-	strand(-0.5, 1.66, 0.94, 0.8)
-	strand(0.35, 1.68, 0.98, 1.1)
+	strand(-1.46, 1.94, -0.72, 0.9, 0)
+	strand(1.5, 1.94, -0.72, 0.72, 0)
+	strand(-0.1, 1.72, 1, 1, 0)
+	strand(2.06, 1.84, 0.04, 0.84, 90)
+	strand(-2.06, 1.84, 0.1, 0.7, 90)
+	frond(1.24, 2.06, -0.24, 0.5)
+	frond(-1.02, 2.0, 0.34, 0.44)
+	frond(0.24, 1.9, 0.62, 0.52)
 	-- Long watches: crystals grew on one shoulder, a young tree on the other
 	B.crystal({ 1.5, 2.02, 0.3 }, 0.17, 0.8, core, { 20, 0, -24 })
 	B.crystal({ 1.78, 1.96, 0.02 }, 0.12, 0.5, core, { -12, 0, -38 })
@@ -682,16 +747,17 @@ local function golem(B)
 		B.block({ 0.53, 0.3, 0 }, { 0.16, 0.5, 0.34 }, deep)
 	end)
 	B.egg({ 0.04, 0.8, 0.04 }, { 1.02, 0.4, 0.92 }, moss)
-	strand(0.42, 0.84, -0.44, 0.4)
-	strand(-0.5, 0.82, -0.3, 0.62)
+	strand(-0.56, 0.86, 0.02, 0.5, 90)
 
 	B.pair(function(side, suffix)
 		B.on("UpperArm" .. suffix)
 		rock({ 0.1, -0.5, 0 }, { 0.76, 1.12, 0.78 }, deep)
 		B.on("LowerArm" .. suffix)
 		rock({ 0, -0.5, 0 }, { 1.02, 1.3, 1.04 }, stone, { 0, 12, 0 })
-		B.cyl({ 0, -0.94, 0 }, 0.58, 0.2, pale)
-		B.strap({ 0.58, -0.2, -0.1 }, { 0.62, -0.72, 0.06 }, 0.1, 0.08, core, { 1, 0, 0 })
+		B.block({ 0, -0.98, 0 }, { 1.16, 0.18, 1.18 }, pale, { 0, 12, 0 })
+		for index, spot in { { -0.1, -0.2, -0.3, 0.04 }, { -0.3, 0.04, -0.54, -0.1 }, { -0.54, -0.1, -0.8, 0.08 } } do
+			B.strap({ 0.58, spot[1], spot[2] }, { 0.58, spot[3], spot[4] }, 0.07 - index * 0.012, 0.1, core, { 1, 0, 0 })
+		end
 		B.on("Hand" .. suffix)
 		rock({ 0, -0.3, 0 }, { 0.98, 0.72, 0.98 }, deep, { 0, 8, 0 })
 		for index = -1, 1 do

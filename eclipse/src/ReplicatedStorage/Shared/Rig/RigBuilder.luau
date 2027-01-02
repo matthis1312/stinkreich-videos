@@ -373,6 +373,12 @@ function RigBuilder.build(name: string, options: any?): Rig
 			PartKit.taper(model, spot(a), spot(b), radius * scale, surface(style), sink)
 		end)
 	end
+	-- Pointed tuft, tooth or thorn from `a` to `b` with flat faces; one part
+	function B.spike(a: any, b: any, width: number, style: any, roll: number?)
+		draw(function()
+			PartKit.spike(model, spot(a), spot(b), width * scale, surface(style), roll)
+		end)
+	end
 	-- Smooth limb between two joints: a rod with round ends. `open` leaves out the first
 	-- ball where another limb already ends in one.
 	function B.tube(a: any, b: any, first: number, last: number, style: any, open: boolean?)
