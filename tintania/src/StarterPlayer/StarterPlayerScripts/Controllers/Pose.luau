@@ -143,6 +143,8 @@ local function dress(player: Player, character: Model): any
 		Head = head,
 		Root = root,
 		Joints = {},
+		Turned = {}, -- by joint: the last frame in which it was moved here
+		Written = {}, -- and how
 		Strike = -9,
 		Base = "Red",
 		Glide = 0,
@@ -276,15 +278,33 @@ function Pose.Update(dt: number)
 	end
 end
 
+local round = 0
 local function turn(outfit: any, name: string, goal: CFrame, weight: number)
 	local item = outfit.Joints[name]
 	if item and weight > 0 then
-		item.Transform = item.Transform:Lerp(goal, math.min(weight, 1))
+		local frame = item.Transform:Lerp(goal, math.min(weight, 1))
+		item.Transform = frame
+		outfit.Turned[name], outfit.Written[name] = round, frame
+	end
+end
+
+-- A limb that nobody moves any more must not stay where it was, even if no animation of the
+-- engine takes it over
+local function release(outfit: any)
+	for name, last in outfit.Turned do
+		if last ~= round then
+			outfit.Turned[name] = nil
+			local item = outfit.Joints[name]
+			if item.Transform == outfit.Written[name] then
+				item.Transform = CFrame.identity
+			end
+		end
 	end
 end
 
 -- After the animations of the engine have been applied
 function Pose.Simulate()
+	round += 1
 	for _, outfit in Pose.Outfits do
 		if not outfit.Root.Parent then
 			continue
@@ -335,6 +355,7 @@ function Pose.Simulate()
 				turn(outfit, "RightShoulder", A(2.5 - sin(clock * 7) * 0.2, 0, 0.3), sit)
 			end
 		end
+		release(outfit)
 	end
 end
 

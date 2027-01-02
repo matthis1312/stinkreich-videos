@@ -166,7 +166,8 @@ local function part(name: string, size: Vector3, color: Color3, class: string?):
 	item.Anchored = true
 	item.CanCollide, item.CanQuery, item.CanTouch = false, false, false
 	item.CastShadow = false
-	item.Material = Enum.Material.SmoothPlastic
+	-- The marker is drawn on top of the land: its yellow is as bright in the shade
+	item.Material = if color == GOLD then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	if item:IsA("Part") then
 		item.TopSurface, item.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	end
@@ -195,8 +196,9 @@ local function build()
 		local more, deep, color = look[1], look[2], look[3]
 		piece(V(1.1 + more, 1.5 + more, deep), CFrame.new(0, 1.35 + more / 4, 0), color)
 		for side = -1, 1, 2 do
-			-- The tall face of a wedge looks back: turned, both of them meet in the middle
-			piece(V(deep, 1.5 + more * 1.3, 1.3 + more * 1.2), CFrame.new(side * (1.3 + more * 1.2) / 2, -0.15 - more * 0.25, 0) * A(0, side * math.pi / 2, math.pi), color, "WedgePart")
+			-- The tall face of a wedge is its back. Turned inwards, the two meet in the middle and
+			-- the slopes run down to one tip
+			piece(V(deep, 1.5 + more * 1.3, 1.3 + more * 1.2), CFrame.new(side * (1.3 + more * 1.2) / 2, -0.15 - more * 0.25, 0) * A(0, -side * math.pi / 2, math.pi), color, "WedgePart")
 		end
 	end
 end

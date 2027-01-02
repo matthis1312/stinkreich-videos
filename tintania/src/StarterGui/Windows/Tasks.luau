@@ -1,22 +1,26 @@
 --!nonstrict
--- The story, page by page, and what is wished for today.
+-- The story, page by page, what is wished for today, and the rainbow everybody works on.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Districts = require(ReplicatedStorage.Configurations.Districts)
 local Errands = require(ReplicatedStorage.Configurations.Errands)
 local Hues = require(ReplicatedStorage.Configurations.Hues)
+local Rules = require(ReplicatedStorage.Configurations.Rules)
 local UI = require(ReplicatedStorage.Modules.UI)
 local Window = require(ReplicatedStorage.Modules.UI.Window)
 local Words = require(ReplicatedStorage.Modules.Words)
 
 local C = UI.Theme
+local BOW, ROUND = 104, 52
 
 return function(root: Frame, trove: any, Client: any): any
 	local window = Window.new(root, trove, Client, "Tasks", "Orange")
 	local compact = UI.Compact
 	local gap = 22
 	local half = math.floor((window.Wide - gap) / 2)
-	local left = UI.frame(window.Body, { Name = "Story", Size = UDim2.new(0, half, 1, 0) })
-	local right = UI.frame(window.Body, { Name = "Today", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, half, 1, 0) })
+	local low = if compact then 0 else BOW + 16 -- the rainbow stands below both columns; a phone has no room for it
+	local left = UI.frame(window.Body, { Name = "Story", Size = UDim2.new(0, half, 1, -low) })
+	local right = UI.frame(window.Body, { Name = "Today", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, half, 1, -low) })
 
 	local function reward(parent: Instance, drops: number, props: any)
 		local row = UI.frame(parent, { Name = "Reward", Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X })
@@ -89,6 +93,40 @@ return function(root: Frame, trove: any, Client: any): any
 		end
 		card(list, 9, Words.get("TodayBonus"), done, Errands.PerDay, Errands.AllDone.Drops, "Violet", high)
 		UI.text(list, Words.get("TodayText"), "Small", { LayoutOrder = 10, Size = UDim2.fromScale(1, 0), Wrap = true, TextSize = 16 })
+	end
+
+	local function rainbow()
+		local item = UI.new("Frame", window.Body, { Name = "Rainbow", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, BOW), BackgroundColor3 = C.Page })
+		UI.corner(item, 18)
+		UI.edge(item)
+		local across = #Districts.Bands * (ROUND + 12) - 12
+		local words = UI.frame(item, { Name = "Words", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.5, 0), Size = UDim2.new(1, -across - 64, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
+		UI.list(words, "V", 2)
+		UI.text(words, Words.get("Rainbow"), "Large", { LayoutOrder = 1 })
+		UI.text(words, Words.get("RainbowHow", Rules.Reward.RainbowSeconds // 60), "Small", { LayoutOrder = 2, Size = UDim2.fromScale(1, 0), Wrap = true })
+		local row = UI.frame(item, { Name = "Stripes", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -20, 0.5, 0), Size = UDim2.fromOffset(across, ROUND) })
+		UI.list(row, "H", 12, "Right")
+		local stripes = {}
+		for index, id in Districts.Bands do
+			local place = Districts.List[id]
+			local round = UI.new("Frame", row, { Name = id, LayoutOrder = index, Size = UDim2.fromOffset(ROUND, ROUND) })
+			UI.corner(round, 0.5)
+			UI.edge(round, 3)
+			stripes[id] = { Round = round, Hue = Hues.List[Hues.Order[index]], Icon = UI.icon(round, if place then place.Icon else "Blot", 31, C.Faint, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }) }
+		end
+		local world = Client.State.World
+		local function paint()
+			for id, stripe in stripes do
+				local lit = world:GetAttribute("Band_" .. id) == true
+				stripe.Round.BackgroundColor3 = if lit then stripe.Hue.Main else C.Paper
+				stripe.Icon:SetColor(if lit then C.White else C.Faint)
+			end
+		end
+		paint()
+		trove:Connect(world.AttributeChanged, paint)
+	end
+	if not compact then
+		rainbow()
 	end
 	trove:Add(Client.State.watch("Story", story))
 	trove:Add(Client.State.watch("Daily", today))

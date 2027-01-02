@@ -11,9 +11,6 @@ local Words = require(ReplicatedStorage.Modules.Words)
 local C = UI.Theme
 local own = Players.LocalPlayer
 
--- Stripes from red to violet
-local BANDS = { "Village", "Hills", "Great", "Meadow", "Bay", "Isles" }
-
 return function(root: Frame, trove: any, Client: any): any
 	local holder = UI.frame(root, { Name = "Place", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(330, 78) })
 	local name = UI.label(holder, "", if UI.Compact then 26 else 30, { Name = "Name", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0) })
@@ -28,7 +25,7 @@ return function(root: Frame, trove: any, Client: any): any
 	local row = UI.frame(holder, { Name = "Bands", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if UI.Compact then 58 else 66), Size = UDim2.fromOffset(150, 14) })
 	UI.list(row, "H", 6, "Center")
 	local dots = {}
-	for index, id in BANDS do
+	for index, id in Districts.Bands do
 		local dot = UI.new("Frame", row, { Name = id, LayoutOrder = index, Size = UDim2.fromOffset(18, 10), BackgroundColor3 = C.Paper })
 		UI.corner(dot, 0.5)
 		UI.edge(dot, 2)
@@ -40,7 +37,7 @@ return function(root: Frame, trove: any, Client: any): any
 	local blooming = false
 
 	local function bands()
-		for index, id in BANDS do
+		for index, id in Districts.Bands do
 			dots[id].BackgroundColor3 = if world:GetAttribute("Band_" .. id) then Hues.List[Hues.Order[index]].Main else C.Paper
 		end
 	end

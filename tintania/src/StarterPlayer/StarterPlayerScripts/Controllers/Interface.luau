@@ -75,12 +75,12 @@ local function createLayers(parent: Instance)
 end
 
 --[[
-	The interface is laid out for a screen of 1720 x 968 and scaled to the real one. Small
-	screens stop shrinking at a size that can still be read and touched, and get a compact
-	layout instead.
+	The interface is laid out for a screen of at least 1320 x 968 and scaled to the real one.
+	Small screens stop shrinking at a size that can still be read and touched, and get a
+	compact layout instead.
 ]]
 function Interface.scaleFor(size: Vector2): number
-	local fit = math.min(size.X / 1720, size.Y / 968)
+	local fit = math.min(size.X / 1320, size.Y / 968)
 	local scale = math.clamp(fit, 0.74, 2.6)
 	-- A whole window must always fit
 	return math.max(math.min(scale, size.X / 900, size.Y / 500), 0.4)

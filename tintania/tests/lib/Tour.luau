@@ -13,7 +13,6 @@ local Harness = require("./Harness")
 local Pilot = require("./Pilot")
 local Bot = require("./Bot")
 local Hits = require("../../../eclipse/tests/emulator/Hits")
-local Layout = require("../../../eclipse/tests/emulator/Layout")
 
 local Enum, Vector2, Vector3 = roblox.Enum, roblox.Vector2, roblox.Vector3
 local K = Enum.KeyCode
@@ -95,13 +94,8 @@ end
 
 function Tour.run(device, language)
 	local options = table.clone(Tour.Devices[device])
-	local notch = options.notch
-	options.notch = nil
 	local world = Harness.boot({ Client = true })
 	local actor = world:join("Ayla", options)
-	if notch then
-		Layout.notches[actor.client.dm] = notch
-	end
 	local pilot = Pilot.new(world, actor)
 	local C = pilot.c
 	local bot = Bot.new(pilot)

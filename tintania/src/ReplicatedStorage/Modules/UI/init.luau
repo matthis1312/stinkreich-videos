@@ -601,7 +601,9 @@ end
 	Select(id) changes it from outside without calling back.
 ]]
 function UI.tabs(parent: Instance, props: { [string]: any }, entries: { any }, pick: (string) -> ()): any
-	local height = UI.finger(46)
+	-- The open one is a little taller; the others, too, are large enough for a finger
+	local low = UI.finger(38)
+	local height = low + 8
 	local holder = UI.frame(parent, { Name = "Tabs", AutomaticSize = Enum.AutomaticSize.X, Size = fromOffset(0, height) })
 	for key, value in props do
 		(holder :: any)[key] = value
@@ -614,7 +616,7 @@ function UI.tabs(parent: Instance, props: { [string]: any }, entries: { any }, p
 			local on = key == id
 			local hue: any = Hues.List[tab.Hue]
 			tab.Root.BackgroundColor3 = if on then hue.Main else C.Page
-			UI.tween(tab.Root, C.Fast, { Size = fromOffset(0, if on then height else height - 8) })
+			UI.tween(tab.Root, C.Fast, { Size = fromOffset(0, if on then height else low) })
 			tab.Label.TextColor3 = if on then C.White else C.Soft
 			if tab.Icon then
 				tab.Icon:SetColor(if on then C.White else C.Soft)

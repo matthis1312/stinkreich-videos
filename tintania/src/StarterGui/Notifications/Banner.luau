@@ -18,7 +18,9 @@ local own = Players.LocalPlayer
 local GREY = Color3.fromRGB(214, 210, 204)
 
 return function(root: Frame, trove: any, Client: any): any
-	local holder = UI.frame(root, { Name = "Banner", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, Visible = false })
+	-- On a phone the task stands right below it
+	local high = if UI.Compact then 0.28 else 0.3
+	local holder = UI.frame(root, { Name = "Banner", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, high), Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y, Visible = false })
 	UI.list(holder, "V", 6, "Center")
 	local queue: { any } = {}
 	local current: any = nil
@@ -44,7 +46,7 @@ return function(root: Frame, trove: any, Client: any): any
 		end
 		local letters = {}
 		local count = utf8.len(entry.Text) or #entry.Text
-		local size = math.min(if UI.Compact then 54 else 76, (UI.Canvas.X - 60) / math.max(count, 1) * 1.75)
+		local size = math.min(if UI.Compact then 54 else 76, (UI.Canvas.X - (if UI.Compact then 130 else 60)) / math.max(count, 1) * 1.75)
 		local row = UI.frame(holder, { Name = "Row", LayoutOrder = 1, Size = UDim2.fromOffset(0, size * 1.2), AutomaticSize = Enum.AutomaticSize.X })
 		UI.list(row, "H", 0, "Center")
 		local index = 0
@@ -162,10 +164,10 @@ return function(root: Frame, trove: any, Client: any): any
 			end
 			if leaving > 0 then
 				local share = math.min(1, leaving / 0.3)
-				holder.Position = UDim2.new(0.5, 0, 0.3, -share * share * 300)
+				holder.Position = UDim2.new(0.5, 0, high, -share * share * 300)
 				if share >= 1 then
 					holder.Visible = false
-					holder.Position = UDim2.fromScale(0.5, 0.3)
+					holder.Position = UDim2.fromScale(0.5, high)
 					UI.clear(holder)
 					current = nil
 				end

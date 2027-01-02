@@ -16,7 +16,6 @@ local Words = require(ReplicatedStorage.Modules.Words)
 local C = UI.Theme
 local own = Players.LocalPlayer
 local WORLD = 1000 -- studs the map is wide
-local ICONS = { Village = "Crown", Meadow = "Flower", Bay = "Drop", Hills = "Plane", Isles = "Star" }
 -- Rounds that make the outline of a place, in shares of its radius
 local SHAPES: { [string]: { any } } = {
 	Village = { { 0, 0, 0.72 }, { -0.42, 0.2, 0.42 }, { 0.44, -0.16, 0.42 }, { 0.1, 0.44, 0.38 } },
@@ -46,7 +45,7 @@ return function(root: Frame, trove: any, Client: any): any
 
 	-- The rainbow in the north, one line for every stripe
 	for index, name in Hues.Order do
-		local id = ({ "Village", "Hills", "Great", "Meadow", "Bay", "Isles" })[index]
+		local id = Districts.Bands[index]
 		local lit = world:GetAttribute("Band_" .. id) == true
 		pcall(function()
 			local path = Instance.new("Path2D")
@@ -88,15 +87,15 @@ return function(root: Frame, trove: any, Client: any): any
 			local across = round[3] * radius * 2
 			for layer = 1, 2 do
 				local grow = if layer == 1 then 7 else 0
-				local item = UI.new("Frame", button, { Name = if layer == 1 then "Line" else "Fill", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + round[1] / 2, 0.5 + round[2] / 2), Size = UDim2.fromOffset(across + grow, across + grow), BackgroundColor3 = C.Ink, ZIndex = layer + (if id == "Isles" or id == "Bay" then 0 else 0) })
+				local item = UI.new("Frame", button, { Name = if layer == 1 then "Line" else "Fill", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + round[1] / 2, 0.5 + round[2] / 2), Size = UDim2.fromOffset(across + grow, across + grow), BackgroundColor3 = C.Ink, ZIndex = layer })
 				UI.corner(item, 0.5)
 				if layer == 2 then
 					fills[index] = item
 				end
 			end
 		end
-		local icon = UI.icon(button, (ICONS :: any)[id], radius * 0.62, C.Ink, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), ZIndex = 4 })
-		local label = UI.label(button, "", math.max(16, math.floor(size * 0.034)), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.86), ZIndex = 5 })
+		local icon = UI.icon(button, district.Icon, radius * 0.62, C.Ink, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), ZIndex = 4 })
+		local label = UI.label(button, "", math.max(16, math.floor(size * 0.034)), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if id == "Bay" then 0.6 else 0.86), ZIndex = 5 })
 		local scale = UI.new("UIScale", button)
 		UI.press(button, function(hot)
 			UI.tween(scale, C.Fast, { Scale = if hot then 1.06 else 1 })
@@ -135,7 +134,7 @@ return function(root: Frame, trove: any, Client: any): any
 		UI.text(words, Words.pick(district.Name), "Heading", { LayoutOrder = 1, Size = UDim2.fromScale(1, 0), Wrap = true, TextSize = if compact then 24 else 31 })
 		UI.text(words, Words.pick(district.Text), "Body", { LayoutOrder = 2, Size = UDim2.fromScale(1, 0), Wrap = true, TextColor3 = C.Soft, TextSize = if compact then 17 else 20 })
 		local mark = UI.frame(words, { LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 28) })
-		UI.icon(mark, (ICONS :: any)[id], 26, hue.Deep)
+		UI.icon(mark, district.Icon, 26, hue.Deep)
 		UI.text(mark, Words.pick(district.Landmark), "Strong", { Position = UDim2.fromOffset(36, 0), Size = UDim2.new(1, -36, 1, 0), TextSize = if compact then 17 else 19 })
 		local share = state:GetAttribute("Progress") or 0
 		local bar = UI.bar(words, { LayoutOrder = 4, Size = UDim2.new(1, -4, 0, 20) }, { Color = hue.Main, Back = C.Paper })

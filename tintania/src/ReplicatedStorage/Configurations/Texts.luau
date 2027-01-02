@@ -59,6 +59,11 @@ local Texts: { [string]: { string } } = {
 	BloomGuest = { "Thank you for watching!", "Danke fürs Zuschauen!" },
 	PageTitle = { "A new page", "Eine neue Seite" },
 	PageText = { "%s wants new colours", "%s wünscht sich neue Farben" },
+	Rainbow = { "The rainbow", "Der Regenbogen" },
+	RainbowHow = {
+		"Every place in full bloom brings back a stripe, a happy Great Blot the yellow one. While all six shine, every drop counts twice for %d minutes.",
+		"Jeder Ort in voller Blüte bringt einen Streifen zurück, ein fröhlicher Großer Klecks den gelben. Leuchten alle sechs, zählt %d Minuten lang jeder Tropfen doppelt.",
+	},
 	RainbowTitle = { "The whole rainbow!", "Der ganze Regenbogen!" },
 	RainbowText = { "For a while every drop counts twice", "Eine Zeit lang zählt jeder Tropfen doppelt" },
 	TintlingTitle = { "%s slipped out!", "%s ist herausgeschlüpft!" },

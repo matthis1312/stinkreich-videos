@@ -628,6 +628,7 @@ function Emulator:addClient(options)
 	context.controlsEnabled = true
 	local dm = newDataModel(context)
 	Layout.viewports[dm] = options.viewport or Vector2.new(1920, 1080)
+	Layout.notches[dm] = options.notch
 
 	-- Server-side player object
 	Scheduler.context = self.server

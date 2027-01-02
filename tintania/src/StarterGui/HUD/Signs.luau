@@ -138,6 +138,21 @@ return function(root: Frame, trove: any, Client: any): any
 		return UI.toCanvas(root, point), point.Z
 	end
 
+	-- The speech sign is the only way to talk with fingers. It is also shown while the head
+	-- itself is above the edge of the screen, and never behind the name of the place.
+	local lowest = (if UI.Compact then 86 else 96) + UI.finger(44)
+	local function overHead(camera: Camera, at: Vector3): Vector2?
+		local point = camera:WorldToViewportPoint(at)
+		if point.Z <= 0 then
+			return nil
+		end
+		local place = UI.toCanvas(root, point)
+		if place.X < 0 or place.X > UI.Canvas.X or place.Y > UI.Canvas.Y then
+			return nil
+		end
+		return Vector2.new(place.X, math.max(place.Y, lowest))
+	end
+
 	-- Signs keep clear of what stands at the top of the screen
 	local top = math.max(UI.Top, 20) + (if UI.Compact then 66 else 84)
 	local function room(y: number): number
@@ -191,7 +206,7 @@ return function(root: Frame, trove: any, Client: any): any
 			local near = Client.Talk.Near
 			local at = nil
 			if near and not talking then
-				at = onScreen(camera, near.Box.Frame.Position + Vector3.new(0, near.Box.Half.Y + 1, 0))
+				at = overHead(camera, near.Box.Frame.Position + Vector3.new(0, near.Box.Half.Y + 1, 0))
 			end
 			if at then
 				if not prompt.Visible then

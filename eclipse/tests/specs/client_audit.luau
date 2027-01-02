@@ -9,7 +9,6 @@ local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local Harness = require("../lib/Harness")
 local Hits = require("../emulator/Hits")
-local Layout = require("../emulator/Layout")
 local Pilot = require("../lib/Pilot")
 
 local Vector2, Vector3 = roblox.Vector2, roblox.Vector3
@@ -28,9 +27,6 @@ for index, device in names do
 	local options = table.clone(DEVICES[device])
 	options.userId = 900 + index
 	local actor = world:join("Auditor" .. device, nil, options)
-	if options.notch then
-		Layout.notches[actor.client.dm] = options.notch
-	end
 	local pilot = Pilot.new(world, actor)
 	local I = nil
 	world:run(14, function()

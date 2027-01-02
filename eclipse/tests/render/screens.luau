@@ -10,7 +10,6 @@ local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local Emulator = require("../emulator/Emulator")
 local Harness = require("../lib/Harness")
-local Layout = require("../emulator/Layout")
 local Pilot = require("../lib/Pilot")
 local Ui = require("./ui")
 
@@ -35,9 +34,6 @@ end
 local world = Harness.boot({ Place = place, Regions = "FallenKingdom", Terrain = false, Client = true })
 local options = DEVICES[device]
 local actor = world:join("Aster", nil, options)
-if options.notch then
-	Layout.notches[actor.client.dm] = options.notch
-end
 local pilot = Pilot.new(world, actor)
 world:run(12, function()
 	return pilot.c.Interface and pilot.c.Interface.Title and pilot.c.State.Data ~= nil

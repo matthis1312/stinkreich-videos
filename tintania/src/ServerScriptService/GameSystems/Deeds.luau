@@ -25,10 +25,11 @@ local function today(): number
 	return os.time() // 86400
 end
 
-local function stamps(player: Player, data: any, deed: string)
+-- Without a deed all of them are looked at
+local function stamps(player: Player, data: any, deed: string?)
 	for _, id in Stamps.Order do
 		local stamp = Stamps.List[id]
-		if stamp.Stat == deed and not data.Stamps[id] and data.Stats[deed] >= stamp.Goal then
+		if (not deed or stamp.Stat == deed) and not data.Stamps[id] and (data.Stats[stamp.Stat] or 0) >= stamp.Goal then
 			Game.DataManager.set(player, "Stamps." .. id, true)
 			Net.fire(player, "Notice", "Stamp", { Id = id })
 			Game.Rewards.give(player, stamp.Drops, 0, "Stamp")
@@ -124,6 +125,7 @@ end
 function Deeds.Start()
 	Game.DataManager.Loaded:Connect(function(player, data)
 		Deeds.freshDay(player, data)
+		stamps(player, data, nil) -- the game may have got new ones since the last visit
 	end)
 	task.spawn(function()
 		while true do

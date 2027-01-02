@@ -12,7 +12,6 @@ local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local Harness = require("../lib/Harness")
 local Pilot = require("../lib/Pilot")
-local Layout = require("../../../eclipse/tests/emulator/Layout")
 local Scene = require("./scene")
 local Ui = require("../../../eclipse/tests/render/ui")
 
@@ -47,9 +46,6 @@ end
 local world = Harness.boot({ Client = true })
 local options = DEVICES[device]
 local actor = world:join("Ayla", options)
-if options.notch then
-	Layout.notches[actor.client.dm] = options.notch
-end
 local pilot = Pilot.new(world, actor)
 local C = pilot.c
 
@@ -126,10 +122,10 @@ if need("bloom", "painted", "glide") then
 	shot("painted")
 	if need("glide") then
 		actor:teleport(Vector3.new(4, 46, 74), Vector3.new(-0.1, 0, -1))
-		pilot:press(roblox.Enum.KeyCode.Space)
+		pilot:jump(true)
 		world:run(0.9)
 		shot("glide")
-		pilot:release(roblox.Enum.KeyCode.Space)
+		pilot:jump(false)
 		world:run(2)
 	end
 end

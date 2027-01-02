@@ -11,6 +11,7 @@ export type District = {
 	Radius: number,
 	Band: string, -- a hue
 	Landmark: { string },
+	Icon: string,
 }
 
 local V = Vector3.new
@@ -18,6 +19,9 @@ local V = Vector3.new
 local Districts = {}
 
 Districts.Order = { "Village", "Meadow", "Bay", "Hills", "Isles" }
+
+-- Who brings back which stripe of the rainbow, from red to violet. "Great" is the Great Blot.
+Districts.Bands = { "Village", "Hills", "Great", "Meadow", "Bay", "Isles" }
 
 Districts.List = {
 	Village = {
@@ -27,6 +31,7 @@ Districts.List = {
 		Radius = 140,
 		Band = "Red",
 		Landmark = { "Pencil Castle", "Stiftschloss" },
+		Icon = "Crown",
 	},
 	Meadow = {
 		Name = { "Petal Meadows", "Blütenwiesen" },
@@ -35,6 +40,7 @@ Districts.List = {
 		Radius = 150,
 		Band = "Green",
 		Landmark = { "Sunflower Mill", "Sonnenblumenmühle" },
+		Icon = "Flower",
 	},
 	Bay = {
 		Name = { "Ripple Bay", "Wellenbucht" },
@@ -43,6 +49,7 @@ Districts.List = {
 		Radius = 165,
 		Band = "Blue",
 		Landmark = { "Striped Lighthouse", "Ringel-Leuchtturm" },
+		Icon = "Drop",
 	},
 	Hills = {
 		Name = { "Ember Hills", "Glut-Hügel" },
@@ -51,6 +58,7 @@ Districts.List = {
 		Radius = 140,
 		Band = "Orange",
 		Landmark = { "Grand Balloon", "Großer Ballon" },
+		Icon = "Plane",
 	},
 	Isles = {
 		Name = { "Starlight Isles", "Sternenlicht-Inseln" },
@@ -59,6 +67,7 @@ Districts.List = {
 		Radius = 160,
 		Band = "Violet",
 		Landmark = { "Observatory", "Sternwarte" },
+		Icon = "Star",
 	},
 } :: { [string]: District }
 
