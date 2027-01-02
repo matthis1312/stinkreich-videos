@@ -629,6 +629,7 @@ function Emulator:addClient(options)
 	local dm = newDataModel(context)
 	Layout.viewports[dm] = options.viewport or Vector2.new(1920, 1080)
 	Layout.notches[dm] = options.notch
+	dm:GetService("LocalizationService").__p.RobloxLocaleId = options.locale or "en-us"
 
 	-- Server-side player object
 	Scheduler.context = self.server

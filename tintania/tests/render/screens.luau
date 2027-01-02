@@ -45,6 +45,7 @@ end
 
 local world = Harness.boot({ Client = true })
 local options = DEVICES[device]
+options.locale = if process.env.LANGUAGE == "de" then "de-de" else nil
 local actor = world:join("Ayla", options)
 local pilot = Pilot.new(world, actor)
 local C = pilot.c
@@ -81,10 +82,6 @@ if need("dream", "titleSettings") then
 	world:run(0.2)
 end
 pilot:play()
-if process.env.LANGUAGE == "de" then
-	pilot:call(C.Settings.set, "Language", 2)
-	world:run(0.5)
-end
 world:run(1.1)
 shot("arrive")
 world:run(4)

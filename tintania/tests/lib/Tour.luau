@@ -94,6 +94,7 @@ end
 
 function Tour.run(device, language)
 	local options = table.clone(Tour.Devices[device])
+	options.locale = if language == "de" then "de-de" else nil
 	local world = Harness.boot({ Client = true })
 	local actor = world:join("Ayla", options)
 	local pilot = Pilot.new(world, actor)
@@ -118,15 +119,14 @@ function Tour.run(device, language)
 	end
 
 	-- The title
-	if language == "de" then
-		pilot:call(C.Settings.set, "Language", 2)
-	end
 	world:run(20, function()
 		return actor.client.player:GetAttribute("Curtain") == true
 	end)
 	pilot:wake()
 	world:run(3)
 	inspect("title", "Title")
+	local spoken = world.emulator:clientModule(actor.client, "ReplicatedStorage/Modules/Words").Language
+	world:check("the game speaks the language of the device", spoken == (if language == "de" then 2 else 1), spoken)
 	world:check("the right device is recognised", C.Device.Kind == (if options.touch then "Touch" elseif options.gamepad then "Pad" else "Keys"), C.Device.Kind)
 	if options.gamepad then
 		local item = GuiService.SelectedObject
