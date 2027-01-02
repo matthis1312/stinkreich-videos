@@ -70,10 +70,20 @@ if need("loading") then
 	shot("loading", false)
 end
 world:run(20, function()
-	return actor.client.player:GetAttribute("Ready") == true
+	return actor.client.player:GetAttribute("Curtain") == true
 end)
-world:run(3.4)
+pilot:wake()
+world:run(2.2)
 shot("title")
+if need("dream", "titleSettings") then
+	world:run(4.2)
+	shot("dream")
+	pilot:call(C.Interface.open, "Settings")
+	world:run(0.6)
+	shot("titleSettings")
+	pilot:call(C.Interface.close)
+	world:run(0.2)
+end
 pilot:play()
 if process.env.LANGUAGE == "de" then
 	pilot:call(C.Settings.set, "Language", 2)
@@ -101,18 +111,27 @@ if need("aim") then
 	world:run(0.6)
 	shot("aim")
 end
-if need("bloom", "painted") then
+if need("bloom", "painted", "glide") then
 	for _, object in world.game.Canvas.List do
 		if object.District == "Village" then
 			world:server(world.game.Canvas.finish, object, nil)
 		end
 	end
+	world:server(world.game.Districts.bloom, "Village")
 	actor:teleport(Vector3.new(10, 14, 66), Vector3.new(-0.1, 0, -1))
 	pilot:look(Vector3.new(-0.2, 0, -1))
 	world:run(1.6)
 	shot("bloom")
 	world:run(6)
 	shot("painted")
+	if need("glide") then
+		actor:teleport(Vector3.new(4, 46, 74), Vector3.new(-0.1, 0, -1))
+		pilot:press(roblox.Enum.KeyCode.Space)
+		world:run(0.9)
+		shot("glide")
+		pilot:release(roblox.Enum.KeyCode.Space)
+		world:run(2)
+	end
 end
 
 -- Somebody who has played for a while, for the windows

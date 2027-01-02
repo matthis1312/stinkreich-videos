@@ -73,7 +73,6 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 	end
 	local kind = (argument and argument.Kind) or pages.Atelier or "Brush"
 	local picked: string? = nil
-	local scroll: ScrollingFrame? = nil
 	local cards: { [string]: any } = {}
 	local pageTrove = trove:Extend()
 	local fillRight: () -> ()
@@ -83,6 +82,8 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 		local item = Config.List[id]
 		return data.Owned[id] == true, data.Wearing[item.Kind] == id, data.Level >= (item.Level or 1), data.Drops >= item.Price
 	end
+
+	local head = if compact then 56 else 62 -- height of the tabs
 
 	local function paint(id: string)
 		local card = cards[id]
@@ -96,8 +97,9 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 		card.Edge.Thickness = if picked == id then 5 else 3
 		card.Check.Root.Visible = worn
 		card.Price.Visible = not owned
-		card.Price.Text = if open then Words.count(item.Price) else Words.get("NeedLevel", item.Level)
-		card.Price.TextColor3 = if open and rich then C.Ink else C.Faint
+		card.Cost.Text = if open then Words.count(item.Price) else Words.get("NeedLevel", item.Level)
+		card.Cost.TextColor3 = if open and rich then C.Ink else C.Soft
+		card.Drop.Visible, card.Lock.Visible = open, not open
 		card.Owned.Visible = owned and not worn
 	end
 
@@ -109,14 +111,17 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 
 	local function shelf()
 		cards = {}
-		local across = if compact then 3 else 4
-		local gap = 12
-		local width = math.floor((window.Wide - side - 18 - 24 - gap * (across - 1)) / across)
-		local height = math.floor(width * 1.06)
-		scroll = UI.scroll(left, { Name = "Shelf", Position = UDim2.fromOffset(0, if compact then 56 else 62), Size = UDim2.new(1, 0, 1, if compact then -56 else -62) })
-		local grid = UI.new("UIGridLayout", scroll, { CellSize = UDim2.fromOffset(width, height), CellPadding = UDim2.fromOffset(gap, gap), SortOrder = Enum.SortOrder.LayoutOrder })
-		grid.Name = "Grid"
-		UI.pad(scroll :: any, 4, 6, 14, 12)
+		local count = 0
+		for _, item in Config.List do
+			count += if item.Kind == kind then 1 else 0
+		end
+		-- Two rows that fill the page
+		local across = if count > 6 then 4 else 3
+		local width = window.Wide - side - 18
+		local visible = window.High - head
+		local high = UI.rowHeight(visible, 2, width / across * 1.25)
+		local named = high > 190
+		local scroll = UI.cards(left, { Name = "Shelf", Position = UDim2.fromOffset(0, head), Size = UDim2.new(1, 0, 1, -head) }, width, across, high)
 		for index, id in Config.Order do
 			local item = Config.List[id]
 			if item.Kind ~= kind then
@@ -125,14 +130,20 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 			local button = UI.new("TextButton", scroll, { Name = id, Text = "", AutoButtonColor = false, LayoutOrder = index, BackgroundColor3 = C.Page })
 			UI.corner(button, 16)
 			local edge = UI.edge(button)
-			local owned = state(id)
-			local _, _, open = state(id)
-			picture(button, id, { Name = "Picture", Position = UDim2.fromScale(0.08, 0.04), Size = UDim2.fromScale(0.84, 0.72) }, { Dark = not owned and not open })
-			local price = UI.text(button, "", "Large", { Name = "Price", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -7), TextSize = 21 })
-			local have = UI.icon(button, "Check", 24, Hues.List.Green.Main, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -7), Thickness = 3.4 })
+			local owned, _, open = state(id)
+			picture(button, id, { Name = "Picture", Position = UDim2.new(0.06, 0, 0, 6), Size = UDim2.new(0.88, 0, 1, if named then -70 else -46) }, { Dark = not owned and not open })
+			if named then
+				UI.text(button, Words.pick(item.Name), "Strong", { Name = "Title", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -36), TextSize = 19 })
+			end
+			local price = UI.frame(button, { Name = "Price", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -9), Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X })
+			UI.list(price, "H", 4)
+			local drop = UI.icon(price, "Drop", 20, Hues.List.Blue.Main, { Thickness = 3 })
+			local lock = UI.icon(price, "Lock", 20, C.Soft, { Thickness = 2.6 })
+			local cost = UI.text(price, "", "Large", { Name = "Cost", LayoutOrder = 1, TextSize = 20 })
+			local have = UI.icon(button, "Check", 24, Hues.List.Green.Main, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Thickness = 3.4 })
 			local check = UI.chip(button, "Yellow", 34, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 6, 0, -6), ZIndex = 3 })
 			check.Icon:Set("Check")
-			cards[id] = { Face = button, Edge = edge, Price = price, Owned = have.Frame, Check = check }
+			cards[id] = { Face = button, Edge = edge, Price = price, Cost = cost, Drop = drop.Frame, Lock = lock.Frame, Owned = have.Frame, Check = check }
 			UI.press(button, function(hot)
 				if picked ~= id then
 					button.BackgroundColor3 = if hot then C.White else C.Page
@@ -153,30 +164,48 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 		bar:Set(share, true)
 	end
 
+	-- Three pots of a size next to each other, and under them what fits into one
+	local function potRow(parent: Instance, order: number, entry: any, wide: number, words: string)
+		local column = UI.frame(parent, { LayoutOrder = order, Size = UDim2.new(), AutomaticSize = Enum.AutomaticSize.XY })
+		UI.list(column, "V", 14, "Center")
+		local row = UI.frame(column, { Size = UDim2.fromOffset(0, wide * 1.3), AutomaticSize = Enum.AutomaticSize.X })
+		UI.list(row, "H", 14, "Center", "Bottom")
+		for index, base in Hues.Base do
+			local hue = Hues.List[base]
+			local pot = UI.new("Frame", row, { Name = base, LayoutOrder = index, Size = UDim2.fromOffset(wide, wide * 1.14), BackgroundColor3 = hue.Main })
+			UI.corner(pot, wide * 0.24)
+			UI.edge(pot, 4)
+			local lip = UI.new("Frame", pot, { Name = "Lip", Position = UDim2.fromOffset(-5, -7), Size = UDim2.new(1, 10, 0, 15), BackgroundColor3 = hue.Deep, ZIndex = 2 })
+			UI.corner(lip, 7)
+			UI.edge(lip, 3.5)
+			UI.label(pot, tostring(entry.Size), math.floor(wide * 0.5), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.54) })
+		end
+		UI.text(column, words, "Large", { LayoutOrder = 1, TextSize = if compact then 20 else 24 })
+	end
+
 	local function potsPage()
 		local data = Client.State.Data
 		local now, larger = Config.Pots[data.Pots], Config.Pots[data.Pots + 1]
-		local stage = UI.frame(left, { Name = "Shelf", Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 1, -62) })
-		UI.list(stage, "V", 18, "Center", "Center")
-		local row = UI.frame(stage, { Size = UDim2.fromOffset(0, 150), AutomaticSize = Enum.AutomaticSize.X })
-		UI.list(row, "H", 22, "Center", "Bottom")
-		for index, base in Hues.Base do
-			local high = 84 + data.Pots * 10
-			local pot = UI.new("Frame", row, { LayoutOrder = index, Size = UDim2.fromOffset(high * 0.82, high), BackgroundColor3 = Hues.List[base].Main })
-			UI.corner(pot, 18)
-			UI.edge(pot, 4)
-			UI.label(pot, tostring(now.Size), 38, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
-		end
-		UI.text(stage, Words.get("PotSize", now.Size), "Large", { LayoutOrder = 1 })
-		UI.text(right, if larger then Words.get("PotNext", larger.Size) else Words.get("PotMost"), "Large", { Name = "Next", Position = UDim2.fromOffset(22, 26), Size = UDim2.new(1, -44, 0, 0), Wrap = true })
+		local stage = UI.frame(left, { Name = "Shelf", Position = UDim2.fromOffset(0, head), Size = UDim2.new(1, 0, 1, -head) })
+		UI.list(stage, "H", if compact then 16 else 26, "Center", "Center")
+		local wide = if compact then 54 else 62
+		potRow(stage, 1, now, wide, Words.get("PotSize", now.Size))
 		if larger then
+			UI.icon(stage, "Right", if compact then 34 else 44, C.Soft, { LayoutOrder = 2, Thickness = 3 })
+			potRow(stage, 3, larger, wide * 1.2, Words.get("PotSize", larger.Size))
+		end
+		local words = UI.frame(right, { Name = "Words", Position = UDim2.fromOffset(22, 24), Size = UDim2.new(1, -44, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
+		UI.list(words, "V", 10)
+		UI.text(words, if larger then Words.get("PotNext", larger.Size) else Words.get("PotMost"), "Heading", { Name = "Next", LayoutOrder = 1, Size = UDim2.fromScale(1, 0), Wrap = true, TextSize = if compact then 23 else 28 })
+		if larger then
+			UI.text(words, Words.get("PotText"), "Body", { LayoutOrder = 2, Size = UDim2.fromScale(1, 0), Wrap = true, TextColor3 = C.Soft, TextSize = if compact then 18 else 20 })
 			local rich = data.Drops >= larger.Price
-			local buy = UI.button(right, { Text = `{Words.get("Buy")}  {Words.count(larger.Price)}`, Icon = "Drop", Style = "Go", Width = side - 40, Height = 54 }, function()
+			local buy = UI.button(right, { Text = `{Words.get("Buy")}  {Words.count(larger.Price)}`, Icon = "Drop", Style = "Go", Width = side - 40, Height = if compact then 48 else 56 }, function()
 				Net.send("BuyPots")
-			end, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18) })
+			end, { Name = "Act", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16) })
 			buy:SetEnabled(rich)
 			if not rich then
-				UI.text(right, Words.get("NotEnough", larger.Price - data.Drops), "Small", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -82) })
+				UI.text(right, Words.get("NotEnough", larger.Price - data.Drops), "Small", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if compact then -70 else -82), TextSize = 17 })
 			end
 		end
 	end

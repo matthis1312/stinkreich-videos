@@ -40,6 +40,7 @@ local ORDER = {
 	"Music",
 	"Guide", -- shows the way
 	"Talk",
+	"View", -- what the camera does besides following
 	"Interface",
 }
 

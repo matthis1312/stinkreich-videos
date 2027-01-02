@@ -131,9 +131,12 @@ return function(root: Frame, trove: any, Client: any): any
 
 	return {
 		Arrive = arrive,
+		Busy = function(): boolean
+			return current ~= nil
+		end,
 		Update = function(dt: number)
 			if not current then
-				if #queue > 0 and Client.Talk.Current == nil then
+				if #queue > 0 and not Client.Talk.Current and not Client.Interface.Window then
 					begin(table.remove(queue, 1))
 				end
 				return

@@ -124,6 +124,9 @@ Audio.Cues = {
 	Stamped = { Sample = "Land", Volume = 0.9, Pitch = 1.5, Flat = true },
 	Warning = { Tune = { 3, 2, 1 }, Gap = 0.2, Volume = 0.8, Flat = true, Low = true },
 	SunRises = { Tune = { 3, 5, 8, 10 }, Gap = 0.18, Volume = 0.5, Flat = true },
+	-- The title: colours run over the village, and out of it again
+	Dream = { Tune = { 1, 3, 5, 6, 8 }, Gap = 0.16, Volume = 0.45, Flat = true },
+	Drain = { Tune = { 8, 7, 5, 4, 2, 1 }, Gap = 0.13, Volume = 0.55, Flat = true, With = "Washed" },
 	PageTurn = { Sample = "Paper", Volume = 1.2, Pitch = 0.6, Flat = true },
 } :: { [string]: any }
 

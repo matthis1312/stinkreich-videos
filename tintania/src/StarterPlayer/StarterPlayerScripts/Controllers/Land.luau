@@ -88,7 +88,7 @@ local function average(): number
 end
 
 local function setGoal(place: any, goal: number)
-	goal = if goal >= 1 then 1 else math.floor(goal / STEP + 0.5) * STEP
+	goal = if goal >= 1 or place.Dream then 1 else math.floor(goal / STEP + 0.5) * STEP
 	if goal == place.Goal then
 		return
 	end
@@ -98,7 +98,7 @@ local function setGoal(place: any, goal: number)
 	place.Goal = goal
 	place.Busy = true
 	if waveAt and Client.State.clock() - waveAt < 2 then
-		place.Wave = { At = waveAt, From = folder:GetAttribute("WaveFrom") }
+		place.Wave = { At = waveAt, From = folder:GetAttribute("WaveFrom"), Speed = Rules.District.WaveSpeed }
 	elseif not place.Wave or Client.State.clock() - place.Wave.At > 14 then
 		place.Wave = nil
 	end
@@ -109,7 +109,7 @@ local function run(place: any, budget: number, now: number): number
 	local parts = place.Parts
 	local changed, looked = 0, 0
 	local wave = place.Wave
-	local reach = if wave then (now - wave.At) * Rules.District.WaveSpeed else 0
+	local reach = if wave then (now - wave.At) * wave.Speed else 0
 	while changed < budget and looked < #parts do
 		place.Cursor = place.Cursor % #parts + 1
 		looked += 1
@@ -123,9 +123,13 @@ local function run(place: any, budget: number, now: number): number
 			continue
 		end
 		local goal = place.Goal
-		if wave and (entry.Part.Position - wave.From).Magnitude > reach then
-			goal = place.Before
-			place.Open = true
+		if wave then
+			local gap = (entry.Part.Position - wave.From).Magnitude
+			-- Outwards from the middle, or back into it
+			if (if wave.Inward then gap < wave.Inward - reach else gap > reach) then
+				goal = place.Before
+				place.Open = true
+			end
 		end
 		if entry.Level ~= goal then
 			entry.Level = goal
@@ -158,9 +162,20 @@ local function refresh()
 	setGoal(places.World, average())
 end
 
+-- The ground's part of Canvas.dream
+function Land.dream(name: string, on: boolean, from: Vector3, reach: number, speed: number)
+	local place = places[name]
+	if place.Dream == on then
+		return
+	end
+	place.Dream = on
+	setGoal(place, goalOf(name))
+	place.Wave = { At = Client.State.clock(), From = from, Speed = speed, Inward = if on then nil else reach }
+end
+
 function Land.Start()
 	for _, name in { "World", table.unpack(Districts.Order) } do
-		places[name] = { Name = name, Parts = {}, Known = {}, Cursor = 0, Goal = 0, Before = 0, Busy = true }
+		places[name] = { Name = name, Parts = {}, Known = {}, Cursor = 0, Goal = 0, Before = 0, Busy = true, Dream = false }
 		Land.Levels[name] = 0
 	end
 	for _, root in { Workspace.Map, Workspace.Buildings, Workspace.Environment } do

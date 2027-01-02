@@ -21,7 +21,7 @@ return function(root: Frame, trove: any, Client: any): any
 		UI.list(words, "V", 0, "Left", "Center")
 		UI.text(words, Words.pick(option.Name), "Large", { LayoutOrder = 1, TextSize = if compact then 21 else 24 })
 		if option.Text then
-			UI.text(words, Words.pick(option.Text), "Small", { LayoutOrder = 2, Size = UDim2.fromScale(1, 0), Wrap = true, TextSize = if compact then 14 else 16 })
+			UI.text(words, Words.pick(option.Text), "Small", { LayoutOrder = 2, Size = UDim2.fromScale(1, 0), Wrap = true, TextSize = 16 })
 		end
 		local value = Client.Settings.get(option.Id)
 		local function change(nextValue: any)

@@ -360,7 +360,7 @@ local function smoke(dt: number)
 	if nextPuff <= 0 then
 		nextPuff = 0.5
 		for object, points in chimneys do
-			if object.Done and object.Live and near(object.Position, 150) then
+			if object.Lit and object.Live and near(object.Position, 150) then
 				for _, point in points do
 					Fx.puff(point.WorldPosition, Color3.fromRGB(255, 250, 244), 1.7 + random() * 0.8, V(1.1, 2.7, -0.4), 2.6)
 				end

@@ -149,7 +149,7 @@ function visit(node, map, origin)
 		local parts = {}
 		for _, part in node:GetDescendants() do
 			if part:IsA("BasePart") and part.Transparency < 0.98 then
-				local shape = if part:IsA("Part") then part.Shape.Name elseif part:IsA("WedgePart") then "Wedge" elseif part:IsA("CornerWedgePart") then "CornerWedge" else "Block"
+				local shape = if part:FindFirstChildOfClass("SpecialMesh") then "Ball" elseif part:IsA("Part") then part.Shape.Name elseif part:IsA("WedgePart") then "Wedge" elseif part:IsA("CornerWedgePart") then "CornerWedge" else "Block"
 				table.insert(parts, { shape = shape, cframe = { part.CFrame:GetComponents() }, size = { part.Size.X, part.Size.Y, part.Size.Z }, color = color(part.Color), clear = part.Transparency, neon = part.Material.Name == "Neon" })
 			end
 		end

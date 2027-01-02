@@ -5,8 +5,9 @@
 	wants (attributes of the model); the colour itself runs over its parts here, starting
 	where the paint hit.
 
-		Canvas.Objects[id]     { Id, Model, Hue, Left, Done, Box, Position ... }
+		Canvas.Objects[id]     { Id, Model, Hue, Left, Done, Lit, Box, Position ... }
 		Canvas.landing(...)    a splash is on its way: wait for it before colouring
+		Canvas.dream(...)      a place shows its colours although nobody has painted it
 		Canvas.Finished        (object, at)        it has just got its colour
 		Canvas.Touched         (object, base, at)  one more splash, not finished yet
 		Canvas.Faded           (object)            it is a pencil drawing again
@@ -32,6 +33,7 @@ Canvas.Finished = Signal.new()
 Canvas.Touched = Signal.new()
 Canvas.Faded = Signal.new()
 Canvas.Ready = false -- everything has been drawn once
+Canvas.Dreaming = nil :: string? -- the place that is dreamed of, see Canvas.dream
 
 local SPEED = 45 -- studs per second the paint runs over a thing
 local SECONDS = 0.3 -- for one part
@@ -69,12 +71,12 @@ local function mixture(object: any): (Color3?, number)
 end
 
 local function aim(object: any, piece: any)
-	local done, role, kind = object.Done, piece.Role, piece.Kind
+	local lit, role, kind = object.Lit, piece.Role, piece.Kind
 	if role == "Ink" or role == "Always" then
 		piece.Color = piece.Own
 	else
 		local full = Hues.color(role, object.Hue, piece.Own)
-		if done then
+		if lit then
 			piece.Color = full
 		elseif kind == "Leaf" then
 			piece.Color = Hues.List[object.Hue].Pale
@@ -87,33 +89,33 @@ local function aim(object: any, piece: any)
 		end
 	end
 	if kind == "Leaf" then
-		piece.Clear = if done then piece.OwnClear else GHOST
+		piece.Clear = if lit then piece.OwnClear else GHOST
 	elseif kind == "Bloom" or kind == "Patch" then
-		piece.Clear = if done then piece.OwnClear else 1
+		piece.Clear = if lit then piece.OwnClear else 1
 	elseif kind == "Sketch" then
-		piece.Clear = if done then 1 else piece.OwnClear
+		piece.Clear = if lit then 1 else piece.OwnClear
 	else
 		piece.Clear = piece.OwnClear
 	end
 	-- What grows pops up, everything else only changes its colour
-	piece.Grow = done and kind ~= "" and kind ~= "Sketch" and not piece.Shown
+	piece.Grow = lit and kind ~= "" and kind ~= "Sketch" and not piece.Shown
 end
 
 local function finish(object: any, piece: any)
-	local part, done = piece.Part, object.Done
+	local part, lit = piece.Part, object.Lit
 	part.Color = piece.Color
 	part.Transparency = piece.Clear
 	if piece.Glows then
-		part.Material = if done then NEON else PAPER
+		part.Material = if lit then NEON else PAPER
 	end
 	if piece.Kind == "Leaf" then
-		part.CanCollide = done and piece.Solid
+		part.CanCollide = object.Done and piece.Solid
 		part.CanQuery = part.CanCollide
-		part.CastShadow = done and piece.Shadow
+		part.CastShadow = lit and piece.Shadow
 	end
 	if piece.Kind ~= "" then
 		part.Size = piece.Size
-		piece.Shown = done
+		piece.Shown = lit
 	end
 end
 
@@ -172,6 +174,7 @@ local function read(object: any)
 	local model = object.Model
 	object.Hue = model:GetAttribute("Hue") or object.Hue
 	object.Done = model:GetAttribute("Done") == true
+	object.Lit = object.Done or Canvas.Dreaming == object.District
 	for _, base in Hues.Base do
 		object.Left[base] = model:GetAttribute(base)
 	end
@@ -198,7 +201,7 @@ local function update(object: any)
 		end
 	end
 	if object.Light then
-		object.Light.Enabled = object.Done
+		object.Light.Enabled = object.Lit
 		object.Light.Color = Hues.List[object.Hue].Light
 	end
 	local reach = (object.Box.Frame.Position - at).Magnitude / speed
@@ -210,6 +213,32 @@ local function update(object: any)
 		for base, left in object.Left do
 			if left < (before[base] or left) then
 				table.insert(events, { Time = start, Signal = Canvas.Touched, Object = object, Base = base, At = at, Near = near })
+			end
+		end
+	end
+end
+
+--[[
+	The title screen dreams of a painted land: a wave of colour runs over a place, and when
+	the dream ends it runs back to where it came from. Only what is seen changes; what is
+	done and what one can use stays as the server says.
+]]
+function Canvas.dream(district: string, on: boolean, from: Vector3, reach: number, speed: number)
+	Canvas.Dreaming = if on then district else nil
+	local now = Client.State.clock()
+	for _, object in Canvas.List do
+		if object.Live and object.District == district and object.Lit ~= (object.Done or on) then
+			object.Lit = object.Done or on
+			for _, piece in object.Pieces do
+				if on then
+					flow(object, piece, from, now, speed)
+				else
+					-- From the edge towards the middle
+					flow(object, piece, from, now + reach / speed, -speed)
+				end
+			end
+			if object.Light then
+				object.Light.Enabled = object.Lit
 			end
 		end
 	end
@@ -303,7 +332,7 @@ local function add(model: Model)
 		light.Range = 20
 		light.Brightness = 1.1
 		light.Color = Hues.List[object.Hue].Light
-		light.Enabled = object.Done
+		light.Enabled = object.Lit
 		light.Parent = point
 		object.Light = light
 	end

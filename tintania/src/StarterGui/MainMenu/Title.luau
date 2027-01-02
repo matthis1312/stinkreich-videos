@@ -1,23 +1,25 @@
 --!nonstrict
 --[[
-	The title: the name of the game in six colours over the real village, which is a pencil
-	drawing until somebody paints it. The camera circles until Play is pressed and then flies
-	down to the player.
+	The title: the name of the game in six colours over the real village. It is a pencil
+	drawing at first; then the village dreams of its colours: a wave of paint runs over it and
+	everything wakes up. When Play is pressed the camera flies down to the player and the
+	colours run back into the inkwell. Bringing them back is what the game is about.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Hues = require(ReplicatedStorage.Configurations.Hues)
-local Rules = require(ReplicatedStorage.Configurations.Version)
+local Version = require(ReplicatedStorage.Configurations.Version)
 local UI = require(ReplicatedStorage.Modules.UI)
 local Words = require(ReplicatedStorage.Modules.Words)
 
-local C = UI.Theme
 local NAME = { "T", "I", "N", "T", "A", "N", "I", "A" }
 local GREY = Color3.fromRGB(226, 222, 214)
 local MIDDLE = Vector3.new(0, 24, 0)
-local DOWN = 1.5 -- seconds the camera takes to fly to the player
+local DOWN = 1.7 -- seconds the camera takes to fly to the player
+local DREAM = 2.5 -- seconds until the colours come
+local WELL, WIDE = Vector3.new(0, 10, 0), 175 -- where they come from and how far they get
 
 return function(root: Frame, trove: any, Client: any): any
 	local compact = UI.Compact
@@ -35,19 +37,31 @@ return function(root: Frame, trove: any, Client: any): any
 	local tagline = UI.label(root, Words.get("Tagline"), if compact then 26 else 36, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, if compact then 0.3 else 0.33, size * 0.72) })
 	tagline.Visible = false
 
+	local function dream(on: boolean)
+		if (Client.Canvas.Dreaming ~= nil) ~= on then
+			local speed = if on then 62 else WIDE / (DOWN - 0.1)
+			Client.Canvas.dream("Village", on, WELL, WIDE, speed)
+			Client.Land.dream("Village", on, WELL, WIDE, speed)
+		end
+	end
+
 	local leaving: number? = nil
 	local started = 0
 	local play = UI.button(root, { Text = Words.get("Play"), Icon = "Brush", Style = "Go", Width = if compact then 250 else 310, Height = if compact then 72 else 90, TextSize = if compact then 38 else 48, Lip = 10 }, function()
 		if not leaving and Client.Movement.Root then
 			leaving = 0
 			started = os.clock()
+			if Client.Canvas.Dreaming then
+				Client.Sounds.play("Drain")
+			end
+			dream(false)
 		end
 	end, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, if compact then 0.72 else 0.7) })
 	play.Root.Visible = false
 	local gear = UI.button(root, { Icon = "Gear", Width = 60, Height = 60, Name = "Settings" }, function()
 		Client.Interface.open("Settings")
 	end, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -24) })
-	UI.text(root, Rules.Name, "Small", { Name = "Version", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 22, 1, -18), TextColor3 = C.White })
+	UI.label(root, Version.Name, 18, { Name = "Version", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 24, 1, -20) })
 	if Client.State.Volatile then
 		local note = UI.sheet(root, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -22), Size = UDim2.fromOffset(if compact then 560 else 700, 46) })
 		UI.text(note, Words.get("NotSaved"), "Strong", { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextSize = 18 })
@@ -56,6 +70,11 @@ return function(root: Frame, trove: any, Client: any): any
 	local camera = Workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	trove:Add(function()
+		-- When only the size of the screen or the language has changed, the dream goes on
+		if Client.Interface.Title then
+			return
+		end
+		dream(false)
 		camera.CameraType = Enum.CameraType.Custom
 		local character = Players.LocalPlayer.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -63,13 +82,16 @@ return function(root: Frame, trove: any, Client: any): any
 			camera.CameraSubject = humanoid
 		end
 	end)
-	local clock, turn = 0, 0.5
+	local own = Players.LocalPlayer
+	-- Built anew in the middle of the dream: there is no second opening
+	local clock, turn = if Client.Canvas.Dreaming then DREAM else 0, 0.5
 	local from = camera.CFrame
 
 	return {
 		Focus = play.Root,
 		Update = function(dt: number)
-			clock += dt
+			-- Nothing may be missed behind the loading screen
+			clock += if own:GetAttribute("Curtain") then dt else 0
 			for index, entry in letters do
 				local t = clock - 0.3 - index * 0.09
 				local label = entry.Label
@@ -93,6 +115,12 @@ return function(root: Frame, trove: any, Client: any): any
 				UI.popIn(play.Root, 0.5)
 				Client.Interface.select(play.Root)
 			end
+			if clock > DREAM and not Client.Canvas.Dreaming and not leaving then
+				dream(true)
+				Client.Sounds.play("Dream")
+			end
+			-- The settings can be opened here as well; they want the screen for themselves
+			root.Visible = Client.Interface.Window == nil
 			turn += dt * 0.055
 			local round = CFrame.lookAt(MIDDLE + Vector3.new(math.sin(turn) * 118, 34, math.cos(turn) * 118), MIDDLE)
 			if not leaving then

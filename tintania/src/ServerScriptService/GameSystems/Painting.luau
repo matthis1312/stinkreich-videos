@@ -28,6 +28,8 @@ local function send(player: Player)
 	Net.fire(player, "Pots", hand.Red, hand.Yellow, hand.Blue)
 end
 
+Painting.tell = send -- after something else has changed the pots
+
 local function begin(player: Player, data: any)
 	local hand = { Red = 0, Yellow = 0, Blue = 0, Last = 0, Mend = 0, Clean = 0, Filled = {} }
 	-- The first lesson is to fill the brush

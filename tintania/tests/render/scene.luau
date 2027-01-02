@@ -16,6 +16,24 @@ local function tint(color)
 	return { round(color.R), round(color.G), round(color.B) }
 end
 
+-- The emulator's characters are plain brown boxes. In the game everybody has their own avatar.
+local CLOTHES = {
+	Head = { 0.98, 0.84, 0.7 }, Hand = { 0.98, 0.84, 0.7 }, Foot = { 0.2, 0.19, 0.28 },
+	LowerArm = { 0.98, 0.84, 0.7 }, UpperArm = { 0.95, 0.95, 0.97 }, Torso = { 0.95, 0.95, 0.97 },
+	UpperLeg = { 0.27, 0.36, 0.55 }, LowerLeg = { 0.27, 0.36, 0.55 },
+}
+local function dress(part)
+	local model = part.Parent
+	if model and model:FindFirstChildOfClass("Humanoid") then
+		for ending, color in CLOTHES do
+			if string.sub(part.Name, -#ending) == ending then
+				return color
+			end
+		end
+	end
+	return nil
+end
+
 function Scene.snapshot(client, reach)
 	local workspace = client.dm:GetService("Workspace")
 	local lighting = client.dm:GetService("Lighting")
@@ -42,9 +60,10 @@ function Scene.snapshot(client, reach)
 		end
 		local x, y, z, a, b, c, d, e, f, g, h, i = part.CFrame:GetComponents()
 		local s, color = part.Size, part.Color
+		local cloth = dress(part)
 		table.insert(parts, {
 			shape, round(x), round(y), round(z), round(a), round(b), round(c), round(d), round(e), round(f), round(g), round(h), round(i),
-			round(s.X), round(s.Y), round(s.Z), round(color.R), round(color.G), round(color.B), round(clear),
+			round(s.X), round(s.Y), round(s.Z), if cloth then cloth[1] else round(color.R), if cloth then cloth[2] else round(color.G), if cloth then cloth[3] else round(color.B), round(clear),
 			if part.CastShadow then 1 else 0, if part.Material.Name == "Neon" then 1 else 0,
 		})
 	end

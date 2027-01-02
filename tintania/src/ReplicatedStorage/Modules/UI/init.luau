@@ -114,8 +114,9 @@ end
 -- A box of paper that jumps to its full size, like a page of a pop-up book.
 function UI.popIn(item: GuiObject, from: number?)
 	local scale = item:FindFirstChildOfClass("UIScale") or UI.new("UIScale", item)
-	scale.Scale = from or 0.7
-	UI.tween(scale, C.Pop, { Scale = 1 })
+	local full = scale:GetAttribute("Full") or 1
+	scale.Scale = (from or 0.7) * full
+	UI.tween(scale, C.Pop, { Scale = full })
 end
 
 function UI.clear(parent: Instance)
@@ -215,7 +216,9 @@ function UI.text(parent: Instance?, text: string, style: string?, props: { [stri
 	end
 	if wraps then
 		item.TextWrapped = true
-		item.TextYAlignment = Enum.TextYAlignment.Top
+		if not (props and props.TextYAlignment) then
+			item.TextYAlignment = Enum.TextYAlignment.Top
+		end
 		if not (props and props.AutomaticSize) then
 			item.AutomaticSize = Enum.AutomaticSize.Y
 		end
@@ -227,13 +230,19 @@ function UI.text(parent: Instance?, text: string, style: string?, props: { [stri
 	return item
 end
 
+local LARGEST = 90 -- the engine draws no letters above 100; larger ones are scaled up
+
 -- Text on the world itself: white letters with a pen line around them.
 function UI.label(parent: Instance?, text: string, size: number, props: { [string]: any }?): TextLabel
-	local item = UI.text(parent, text, "Title", { TextSize = size, TextColor3 = C.White, TextXAlignment = Enum.TextXAlignment.Center })
+	local full = math.max(1, size / LARGEST)
+	local item = UI.text(parent, text, "Title", { TextSize = size / full, TextColor3 = C.White, TextXAlignment = Enum.TextXAlignment.Center })
 	for key, value in props or NONE do
 		(item :: any)[key] = value
 	end
-	UI.new("UIStroke", item, { Color = C.Ink, Thickness = math.max(2, size * 0.085), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, LineJoinMode = Enum.LineJoinMode.Round })
+	UI.new("UIStroke", item, { Color = C.Ink, Thickness = math.max(2, size / full * 0.085), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, LineJoinMode = Enum.LineJoinMode.Round })
+	if full > 1 then
+		UI.new("UIScale", item, { Scale = full }):SetAttribute("Full", full)
+	end
 	return item
 end
 
@@ -535,6 +544,22 @@ function UI.scroll(parent: Instance, props: { [string]: any }, gap: number?): Sc
 		UI.pad(item, 4, 6, 16, 12)
 	end
 	return item
+end
+
+local GAP = 12
+
+-- Cards that scroll, `across` next to each other. `width` is the space for all of them.
+function UI.cards(parent: Instance, props: { [string]: any }, width: number, across: number, high: number): ScrollingFrame
+	local item = UI.scroll(parent, props)
+	local wide = math.floor((width - 24 - GAP * (across - 1)) / across)
+	UI.new("UIGridLayout", item, { Name = "Grid", CellSize = fromOffset(wide, high), CellPadding = fromOffset(GAP, GAP), SortOrder = Enum.SortOrder.LayoutOrder })
+	UI.pad(item, 4, 6, 14, 12)
+	return item
+end
+
+-- How high a card may be so that `rows` of them are seen in full
+function UI.rowHeight(visible: number, rows: number, most: number): number
+	return math.floor(math.min(most, (visible - 20 - GAP * (rows - 1)) / rows))
 end
 
 -- A small number on a corner: something waits there. badge:Set(0) hides it.

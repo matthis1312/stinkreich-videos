@@ -21,7 +21,7 @@ return function(root: Frame, trove: any, Client: any): any
 	UI.list(paper, "V", 8)
 	local line = UI.frame(paper, { Name = "Line", Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y })
 	local icon = UI.icon(line, "Brush", 30, C.Ink, { Position = UDim2.fromOffset(0, 2) })
-	local text = UI.text(line, "", "Strong", { Name = "Text", Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -42, 0, 0), Wrap = true, TextSize = if UI.Compact then 18 else 20 })
+	local text = UI.text(line, "", "Strong", { Name = "Text", Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -42, 0, 0), Wrap = true, TextYAlignment = Enum.TextYAlignment.Center, TextSize = if UI.Compact then 18 else 20 })
 	UI.new("UISizeConstraint", text, { MinSize = Vector2.new(0, 34) })
 	local low = UI.frame(paper, { Name = "Low", LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 16) })
 	local bar = UI.bar(low, { Position = UDim2.fromOffset(2, 1), Size = UDim2.new(1, -66, 0, 14) }, { Color = Hues.List.Green.Main, Edge = 2.5 })

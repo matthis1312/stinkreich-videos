@@ -1,51 +1,58 @@
 --!nonstrict
--- The three pots. The one the brush is dipped in stands in front.
+--[[
+	The three pots. The one the brush is dipped in stands in front. An empty one shows the
+	sign of its colour, which also stands at the spring where it can be filled.
+]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hues = require(ReplicatedStorage.Configurations.Hues)
 local UI = require(ReplicatedStorage.Modules.UI)
 
 local C = UI.Theme
-local SIGNS = UI.Signs
+local KEY = 24
 
 return function(root: Frame, trove: any, Client: any): any
-	local wide = UI.finger(if UI.Compact then 64 else 82)
-	local high = math.floor(wide * 1.14)
-	local holder = UI.frame(root, { Name = "Pots", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if UI.Compact then -12 else -24), Size = UDim2.fromOffset(0, high + 30), AutomaticSize = Enum.AutomaticSize.X })
-	UI.list(holder, "H", if UI.Compact then 14 else 20, "Center", "Bottom")
+	local compact = UI.Compact
+	local wide = UI.finger(if compact then 64 else 84)
+	local high = math.floor(wide * 1.12)
+	local keys = Client.Device.Kind == "Keys"
+	local low = if keys then KEY + 8 else 0 -- room for the key under each pot
+	local holder = UI.frame(root, { Name = "Pots", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if compact then -10 else -14), Size = UDim2.fromOffset(0, high + low + 30), AutomaticSize = Enum.AutomaticSize.X })
+	UI.list(holder, "H", if compact then 14 else 20, "Center", "Bottom")
 	if Client.Device.Kind == "Pad" then
-		UI.key(holder, "Previous", 30).LayoutOrder = 0
-		UI.key(holder, "Next", 30).LayoutOrder = 9
+		UI.key(holder, "Previous", 32).LayoutOrder = 0
+		UI.key(holder, "Next", 32).LayoutOrder = 9
 	end
 	local pots = {}
 	for index, base in Hues.Base do
 		local hue = Hues.List[base]
-		local button = UI.new("TextButton", holder, { Name = base, Text = "", AutoButtonColor = false, LayoutOrder = index, Size = UDim2.fromOffset(wide, high + 30), BackgroundTransparency = 1 })
-		local scale = UI.new("UIScale", button)
-		local body = UI.frame(button, { Name = "Body", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(wide, high) })
-		local plate = UI.new("Frame", body, { Name = "Plate", Position = UDim2.fromOffset(-9, -9), Size = UDim2.new(1, 18, 1, 18), BackgroundColor3 = C.White, Visible = false, ZIndex = 0 })
+		-- The button keeps its size, only what is drawn in it grows and shrinks
+		local button = UI.new("TextButton", holder, { Name = base, Text = "", AutoButtonColor = false, LayoutOrder = index, Size = UDim2.fromOffset(wide, high + low), BackgroundTransparency = 1 })
+		local body = UI.frame(button, { Name = "Body", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -low), Size = UDim2.fromOffset(wide, high) })
+		local scale = UI.new("UIScale", body)
+		local plate = UI.new("Frame", body, { Name = "Plate", Position = UDim2.fromOffset(-10, -9), Size = UDim2.new(1, 20, 1, 19), BackgroundColor3 = C.White, Visible = false, ZIndex = 0 })
 		UI.corner(plate, 24)
 		UI.edge(plate, 3)
 		local glass = UI.new("Frame", body, { Name = "Glass", Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 1, -8), BackgroundColor3 = C.Page })
 		UI.corner(glass, 16)
 		UI.edge(glass, 4)
-		local inside = UI.frame(glass, { Name = "Inside", Position = UDim2.fromOffset(4, 8), Size = UDim2.new(1, -8, 1, -12) })
+		local inside = UI.frame(glass, { Name = "Inside", Position = UDim2.fromOffset(4, 10), Size = UDim2.new(1, -8, 1, -14) })
 		local paint = UI.new("Frame", inside, { Name = "Paint", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = hue.Main })
 		UI.corner(paint, 11)
-		local shine = UI.new("Frame", paint, { Name = "Shine", Position = UDim2.fromOffset(5, 3), Size = UDim2.new(1, -10, 0, 4), BackgroundColor3 = hue.Light })
+		local shine = UI.new("Frame", paint, { Name = "Shine", Position = UDim2.fromOffset(6, 4), Size = UDim2.new(1, -12, 0, 4), BackgroundColor3 = hue.Light })
 		UI.corner(shine, 0.5)
 		local lip = UI.new("Frame", body, { Name = "Lip", Position = UDim2.fromOffset(-5, 0), Size = UDim2.new(1, 10, 0, 15), BackgroundColor3 = hue.Deep, ZIndex = 3 })
 		UI.corner(lip, 7)
 		UI.edge(lip, 3.5)
-		local count = UI.label(glass, "0", math.floor(wide * 0.44), { Name = "Count", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), ZIndex = 4 })
-		UI.icon(glass, SIGNS[base], math.floor(wide * 0.27), hue.Deep, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -7), ZIndex = 4, Thickness = 3.4 })
-		if Client.Device.Kind == "Keys" then
-			local key = UI.key(body, base, 24)
-			key.AnchorPoint = Vector2.new(0.5, 0.5)
+		local count = UI.label(glass, "0", math.floor(wide * 0.46), { Name = "Count", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), ZIndex = 4 })
+		local sign = UI.icon(glass, UI.Signs[base], math.floor(wide * 0.26), hue.Deep, { Name = "Sign", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -7), ZIndex = 4, Thickness = 3.4 })
+		local empty = UI.icon(glass, UI.Signs[base], math.floor(wide * 0.54), hue.Main, { Name = "Empty", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.56), ZIndex = 4, Thickness = 2.8 })
+		if keys then
+			local key = UI.key(button, base, KEY)
+			key.AnchorPoint = Vector2.new(0.5, 1)
 			key.Position = UDim2.fromScale(0.5, 1)
-			key.ZIndex = 6
 		end
-		pots[base] = { Button = button, Body = body, Scale = scale, Plate = plate, Paint = paint, Count = count, Shown = -1 }
+		pots[base] = { Button = button, Body = body, Scale = scale, Plate = plate, Paint = paint, Count = count, Sign = sign.Frame, Empty = empty.Frame, Shown = -1 }
 		UI.press(button, function() end, function()
 			Client.Brush.choose(base)
 		end)
@@ -58,7 +65,7 @@ return function(root: Frame, trove: any, Client: any): any
 			return
 		end
 		pot.Count.Text = tostring(now)
-		pot.Count.TextColor3 = if now == 0 then Hues.List[base].Light else C.White
+		pot.Count.Visible, pot.Sign.Visible, pot.Empty.Visible = now > 0, now > 0, now < 1
 		local share = if now > 0 then 0.14 + 0.86 * math.min(1, now / most) else 0
 		pot.Paint.Visible = share > 0
 		if instant then
@@ -72,8 +79,8 @@ return function(root: Frame, trove: any, Client: any): any
 		for base, pot in pots do
 			local on = base == Client.Brush.Base
 			pot.Plate.Visible = on
-			UI.tween(pot.Scale, C.Pop, { Scale = if on then 1.1 else 0.86 })
-			UI.tween(pot.Body, C.Pop, { Position = UDim2.new(0, 0, 1, if on then -10 else 0) })
+			UI.tween(pot.Scale, C.Pop, { Scale = if on then 1.08 else 0.86 })
+			UI.tween(pot.Body, C.Pop, { Position = UDim2.new(0.5, 0, 1, -low - (if on then 9 else 0)) })
 		end
 	end
 	for _, base in Hues.Base do
@@ -104,7 +111,6 @@ return function(root: Frame, trove: any, Client: any): any
 				pots[base].Body.Rotation = if rest > 0 then math.sin(rest * 40) * 9 * rest * 2 else 0
 				wobble[base] = if rest > 0 then rest else nil
 			end
-			holder.Visible = Client.Talk.Current == nil
 		end,
 	}
 end

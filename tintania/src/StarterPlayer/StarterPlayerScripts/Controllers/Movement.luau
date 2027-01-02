@@ -84,6 +84,18 @@ function Movement.position(): Vector3
 	return if root then root.Position else Workspace.CurrentCamera.CFrame.Position
 end
 
+-- Turns somebody who stands still towards a point
+function Movement.face(at: Vector3)
+	if not root or not humanoid or humanoid.MoveDirection.Magnitude > 0.1 or flight or ride then
+		return
+	end
+	local offset = at - root.Position
+	local level = Vector3.new(offset.X, 0, offset.Z)
+	if level.Magnitude > 1.5 then
+		root.CFrame = CFrame.lookAlong(root.Position, level)
+	end
+end
+
 --------------------------------------------------------------------------------
 -- FLYING TO A GOAL
 --------------------------------------------------------------------------------
@@ -529,27 +541,6 @@ function Movement.Start()
 	end
 	-- Right after Roblox' control script has written what the player wants
 	RunService:BindToRenderStep("TintaniaJump", Enum.RenderPriority.Input.Value + 1, readJump)
-end
-
---------------------------------------------------------------------------------
--- SHAKING
---------------------------------------------------------------------------------
-local shaking = 0
-
--- The ground trembles; 1 is strong. Can be switched off in the settings.
-function Movement.shake(strength: number)
-	if Client.Settings.get("Shake") then
-		shaking = math.max(shaking, strength)
-	end
-end
-
-function Movement.Update(dt: number)
-	if not humanoid or (shaking <= 0 and humanoid.CameraOffset == Vector3.zero) then
-		return
-	end
-	shaking = math.max(0, shaking - dt * 2.2)
-	local t, size = os.clock() * 31, shaking * shaking * 0.9
-	humanoid.CameraOffset = Vector3.new(math.sin(t) * size, math.cos(t * 1.3) * size, 0)
 end
 
 -- What others are doing can only be guessed from where they are

@@ -100,7 +100,9 @@ local function resize()
 		layer.Scale.Scale = scale
 		layer.Root.Size = UDim2.fromScale(1 / scale, 1 / scale)
 	end
-	local canvas = size / scale
+	-- What is left between notches and rounded corners
+	local safe = Interface.Layers.Hud.Gui.AbsoluteSize
+	local canvas = (if safe.X > 2 and safe.Y > 2 then safe else size) / scale
 	local compact = canvas.Y < 720
 	local touch = Client.Device.Kind == "Touch"
 	local changed = compact ~= UI.Compact or touch ~= UI.Touch or math.abs(canvas.X - applied.X) > 24 or math.abs(canvas.Y - applied.Y) > 24
@@ -168,7 +170,7 @@ local function refresh()
 	local free = playing and Interface.Window == nil
 	local layers = Interface.Layers
 	layers.Signs.Gui.Enabled = free
-	layers.Hud.Gui.Enabled = free
+	layers.Hud.Gui.Enabled = free and Client.Talk.Current == nil
 	layers.Touch.Gui.Enabled = free and UI.Touch and Client.Talk.Current == nil
 	layers.Dialogue.Gui.Enabled = free
 	layers.Notices.Gui.Enabled = playing
@@ -366,6 +368,7 @@ function Interface.Start()
 	if camera then
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
 	end
+	Interface.Layers.Hud.Gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 	refresh()
 end
 

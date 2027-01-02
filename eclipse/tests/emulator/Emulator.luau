@@ -526,6 +526,33 @@ function Emulator.solveMotors(character)
 	end
 end
 
+-- Things that are welded to a character without being a part of it, such as tools in a
+-- folder of their own. Inside characters solveMotors has already done this.
+function Emulator.solveWelds(dm)
+	local holds = {}
+	for weld in Instances.welds do
+		local one, two = weld.Part0, weld.Part1
+		if one and two and weld.Enabled and not two.Anchored and rawget(weld, "__dm") == dm and Instances.workspaceOf(two) then
+			local model = weld:FindFirstAncestorOfClass("Model")
+			if not model or not model:FindFirstChildOfClass("Humanoid") then
+				holds[two] = weld
+			end
+		end
+	end
+	local placed = {}
+	local function place(part)
+		local weld = holds[part]
+		if weld and not placed[part] then
+			placed[part] = true
+			place(weld.Part0)
+			Instances.setCFrame(part, weld.Part0.CFrame * weld.C0 * weld.C1:Inverse())
+		end
+	end
+	for part in holds do
+		place(part)
+	end
+end
+
 function Emulator:loadCharacter(player)
 	local old = player.Character
 	if old then
@@ -1073,6 +1100,7 @@ function Emulator:step()
 				Emulator.solveMotors(player.Character)
 			end
 		end
+		Emulator.solveWelds(client.dm)
 		fireService(client.dm, "RunService", "PostSimulation", dt)
 		fireService(client.dm, "RunService", "Heartbeat", dt)
 		Scheduler.flush()

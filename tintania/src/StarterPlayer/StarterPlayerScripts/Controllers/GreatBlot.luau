@@ -64,7 +64,7 @@ local function read()
 			laughed = clock
 			Client.Sounds.play("Laugh", HOME + V(0, 16, 0))
 			Client.Fx.burst(HOME + V(0, 24, 0), { Hues.List[GreatBlot.Hue or "Red"].Main, Hues.List[GreatBlot.Hue or "Red"].Light }, 40, 34)
-			Client.Movement.shake(0.5)
+			Client.View.shake(0.5)
 		end
 		GreatBlot.Round = round
 	end
@@ -77,7 +77,7 @@ local function read()
 		if mode == "Fight" then
 			Client.Sounds.play("Rise", HOME)
 			Client.Fx.burst(HOME + V(0, 6, 0), { INK, Color3.fromRGB(128, 118, 168) }, 50, 40)
-			Client.Movement.shake(1)
+			Client.View.shake(1)
 		elseif mode == "Sleep" then
 			GreatBlot.Round = nil
 		end
@@ -144,7 +144,7 @@ local function runRings(now: number)
 		if not wave.Heard then
 			wave.Heard = true
 			Client.Sounds.play("Stamp", HOME)
-			Client.Movement.shake(0.6)
+			Client.View.shake(0.6)
 		end
 		local count = #wave.Parts
 		local long = 2 * pi * radius / count * 1.16

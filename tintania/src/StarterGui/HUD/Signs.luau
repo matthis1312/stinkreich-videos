@@ -14,7 +14,8 @@ local UI = require(ReplicatedStorage.Modules.UI)
 local Words = require(ReplicatedStorage.Modules.Words)
 
 local C = UI.Theme
-local MOST = { 9, 15, 22 }
+local MOST = { 9, 15, 20 } -- at a time, by quality
+local FEW = 7 -- on a small screen
 local REACH = 46
 local SIZE = 38
 local SINGLE = 4 -- with more splashes than this a number says how many
@@ -76,7 +77,8 @@ return function(root: Frame, trove: any, Client: any): any
 		end)
 		local keep = {}
 		table.clear(order)
-		for index = 1, math.min(#list, MOST[Client.Settings.Quality]) do
+		local most = if UI.Compact then FEW else MOST[Client.Settings.Quality]
+		for index = 1, math.min(#list, most) do
 			local object = list[index].Object
 			keep[object] = true
 			local entry = entries[object]
@@ -136,6 +138,12 @@ return function(root: Frame, trove: any, Client: any): any
 		return UI.toCanvas(root, point), point.Z
 	end
 
+	-- Signs keep clear of what stands at the top of the screen
+	local top = UI.Top + (if UI.Compact then 66 else 84)
+	local function room(y: number): number
+		return math.clamp((y - SIZE - top) / 34, 0, 1)
+	end
+
 	return {
 		Update = function(dt: number)
 			nextLook -= dt
@@ -147,6 +155,9 @@ return function(root: Frame, trove: any, Client: any): any
 			local position = Client.Movement.position()
 			local talking = Client.Talk.Current ~= nil
 			local target = Client.Brush.Target
+			-- Large letters want to be read alone
+			local banner = Client.Interface.Views.Banner
+			local quiet = banner ~= nil and banner.Busy()
 			for rank, object in order do
 				local entry = entries[object]
 				local key = table.concat({ object.Left.Red or 0, object.Left.Yellow or 0, object.Left.Blue or 0 }, ",")
@@ -159,7 +170,11 @@ return function(root: Frame, trove: any, Client: any): any
 					at, depth = onScreen(camera, spot(object, position))
 				end
 				local aimed = target ~= nil and target.Object == object
-				local goal = if not at then 0 else math.clamp(34 / math.max(depth, 1), 0.42, 1) * (if aimed then 1.2 else 1) * math.clamp((REACH - (entry.Gap or 0)) / 8, 0, 1)
+				local goal = 0
+				if at and (aimed or not quiet) then
+					goal = math.clamp(34 / math.max(depth, 1), 0.46, 1) * math.clamp((REACH - (entry.Gap or 0)) / 8, 0, 1)
+					goal *= if aimed then 1.2 else room(at.Y)
+				end
 				entry.Size += (goal - entry.Size) * math.min(1, dt * 12)
 				entry.Jump = math.max(0, entry.Jump - dt * 4)
 				entry.Frame.Visible = at ~= nil and entry.Size > 0.08

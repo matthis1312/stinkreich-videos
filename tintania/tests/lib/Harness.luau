@@ -184,6 +184,10 @@ end
 function Actor:fill(amount)
 	local hand = self:hand()
 	hand.Red, hand.Yellow, hand.Blue = amount or 12, amount or 12, amount or 12
+	if self.world.withClient then
+		self.world:server(self.world.game.Painting.tell, self.player)
+		self.world:run(0.1)
+	end
 end
 
 -- Stands next to a thing, on the ground beside it if there is any

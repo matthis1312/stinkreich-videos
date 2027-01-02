@@ -25,8 +25,11 @@ return {
 
 	Blot = {
 		First = 14, -- seconds until the first one in a district
-		Every = { 24, 15, 10, 8 }, -- seconds between two, by players in the district
-		Most = { 2, 4, 5, 7 },
+		-- By players in the district. A single painter who takes no notice of them still gets
+		-- ahead; the more people there are, the more there is to do.
+		Every = { 40, 24, 15, 10 }, -- seconds between two
+		Most = { 1, 3, 4, 6 },
+		Drinks = { 1, 2, 2, 2 }, -- things one drinks empty until it is full
 		Hop = 7.5, -- studs
 		HopSeconds = 0.62,
 		Rest = { 0.25, 0.7 },
@@ -34,6 +37,7 @@ return {
 		Hits = { 2, 3 }, -- splashes until it is a friend
 		Spit = { Range = 16, Every = { 5, 9 }, Warn = 0.85, Radius = 4.5 },
 		Life = 90,
+		Stroll = 14, -- seconds a full one stays: time enough to make a friend of it
 	},
 
 	Inked = { Seconds = 3, Lose = 3, Slow = 0.6 },

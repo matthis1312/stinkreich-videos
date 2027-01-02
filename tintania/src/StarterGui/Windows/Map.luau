@@ -95,8 +95,8 @@ return function(root: Frame, trove: any, Client: any): any
 				end
 			end
 		end
-		local icon = UI.icon(button, (ICONS :: any)[id], radius * 0.62, C.Ink, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), ZIndex = 4 })
-		local label = UI.label(button, "", math.max(13, size * 0.032), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.86), ZIndex = 5 })
+		local icon = UI.icon(button, (ICONS :: any)[id], radius * 0.62, C.Ink, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), ZIndex = 4 })
+		local label = UI.label(button, "", math.max(16, math.floor(size * 0.034)), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.86), ZIndex = 5 })
 		local scale = UI.new("UIScale", button)
 		UI.press(button, function(hot)
 			UI.tween(scale, C.Fast, { Scale = if hot then 1.06 else 1 })
@@ -157,7 +157,25 @@ return function(root: Frame, trove: any, Client: any): any
 		fillPanel()
 	end))
 
-	-- Everybody on the map: friends as dots, oneself as a larger one that beats
+	-- Everybody on the map: friends as dots, oneself as a pin that hops
+	local function pin(): Frame
+		local item = UI.frame(sea, { Name = "Pin", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(28, 36), ZIndex = 12 })
+		local tip = UI.new("Frame", item, { Name = "Tip", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 1, -9), Size = UDim2.fromOffset(13, 13), Rotation = 45, BackgroundColor3 = C.Bad })
+		UI.edge(tip, 3)
+		local head = UI.new("Frame", item, { Name = "Head", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = C.Bad, ZIndex = 2 })
+		UI.corner(head, 0.5)
+		UI.edge(head, 3)
+		local eye = UI.new("Frame", head, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(11, 11), BackgroundColor3 = C.White, ZIndex = 3 })
+		UI.corner(eye, 0.5)
+		return item
+	end
+	local function friend(): Frame
+		local item = UI.new("Frame", sea, { Name = "Friend", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(15, 15), BackgroundColor3 = C.White, ZIndex = 11 })
+		UI.corner(item, 0.5)
+		UI.edge(item, 3)
+		return item
+	end
+
 	local dots = {}
 	return {
 		Sheet = window.Sheet,
@@ -167,19 +185,13 @@ return function(root: Frame, trove: any, Client: any): any
 				local body = character and character:FindFirstChild("HumanoidRootPart")
 				local dot = dots[player]
 				if not dot then
-					local large = player == own
-					dot = UI.new("Frame", sea, { Name = "Player", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(if large then 24 else 15, if large then 24 else 15), BackgroundColor3 = if large then C.Bad else C.White, ZIndex = if large then 12 else 11 })
-					UI.corner(dot, 0.5)
-					UI.edge(dot, 3)
+					dot = if player == own then pin() else friend()
 					dots[player] = dot
 				end
 				dot.Visible = body ~= nil
 				if body then
-					dot.Position = spot(body.Position.X, body.Position.Z)
-					if player == own then
-						local beat = 22 + math.sin(os.clock() * 5) * 4
-						dot.Size = UDim2.fromOffset(beat, beat)
-					end
+					local hop = if player == own then math.abs(math.sin(os.clock() * 3)) * 5 else 0
+					dot.Position = spot(body.Position.X, body.Position.Z) - UDim2.fromOffset(0, hop)
 				end
 			end
 			for player, dot in dots do

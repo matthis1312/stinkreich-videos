@@ -12,7 +12,7 @@ local Words = require(ReplicatedStorage.Modules.Words)
 local C = UI.Theme
 
 return function(root: Frame, trove: any, Client: any): any
-	local strip = UI.new("Frame", root, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if UI.Compact then -126 else -172), Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = C.Paper, Visible = false })
+	local strip = UI.new("Frame", root, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if UI.Compact then -112 else -182), Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = C.Paper, Visible = false })
 	UI.corner(strip, 0.5)
 	UI.edge(strip)
 	UI.pad(strip, 18, 0)
@@ -52,26 +52,48 @@ return function(root: Frame, trove: any, Client: any): any
 		end
 	end)
 
+	-- What a beginner can do right now: fill a pot, paint something, mix two colours
+	local function lesson(target: any, stats: any)
+		local pots, base = Client.State.Pots, Client.Brush.Base
+		local story = Client.State.get("Story")
+		if pots.Red + pots.Yellow + pots.Blue < 1 then
+			if story and story.Step <= 3 then
+				show("Fill", Words.get("HintFill"), 0.3)
+			end
+			return
+		end
+		if not target or not target.Object or target.Far then
+			return
+		end
+		if (stats.Splash or 0) < 6 and Client.Brush.wants(target, base) > 0 and pots[base] > 0 then
+			local kind = Client.Device.Kind
+			show("Paint", Words.get(if kind == "Touch" then "HintPaintTouch" elseif kind == "Pad" then "HintPaintPad" else "HintPaint"), 0.3)
+		elseif (stats.Thing or 0) < 9 and #Hues.parts(target.Object.Hue) > 1 then
+			for _, other in Hues.Base do
+				if Client.Brush.wants(target, other) > 0 and pots[other] > 0 then
+					show("Mix", Words.get("HintMix"), 0.3)
+					return
+				end
+			end
+		end
+	end
+
 	local glided, fell = 0, 0
 	return {
 		Update = function(dt: number)
 			rest -= dt
 			local stats = Client.State.get("Stats") or {}
-			local target = Client.Brush.Target
 			local mode = Client.Movement.Mode
 			glided += if mode == "Glide" then dt else 0
 			fell = if mode == "Air" and Client.Movement.Root and Client.Movement.Root.AssemblyLinearVelocity.Y < -30 then fell + dt else 0
-			local beginner = (stats.Splash or 0) < 6
-			if rest <= 0 and not Client.Talk.Current then
-				if beginner and target and target.Object and not target.Far and Client.Brush.wants(target, Client.Brush.Base) > 0 and Client.State.Pots[Client.Brush.Base] > 0 then
-					show("Paint", Words.get(if Client.Device.Kind == "Touch" then "HintPaintTouch" elseif Client.Device.Kind == "Pad" then "HintPaintPad" else "HintPaint"), 0.3)
-				elseif fell > 0.25 and glided < 2 and (stats.PlayTime or 0) < 3600 then
+			if rest <= 0 then
+				if fell > 0.25 and glided < 2 and (stats.PlayTime or 0) < 3600 then
 					show("Glide", Words.get("HintGlide"), 1.2)
-				elseif (stats.Thing or 0) < 9 and target and target.Object and not target.Far and #Hues.parts(target.Object.Hue) > 1 then
-					show("Mix", Words.get("HintMix"), 0.3)
+				else
+					lesson(Client.Brush.Target, stats)
 				end
 			end
-			if strip.Visible and (rest <= -0.05 or Client.Talk.Current) then
+			if strip.Visible and rest <= -0.05 then
 				strip.Visible = false
 			end
 		end,

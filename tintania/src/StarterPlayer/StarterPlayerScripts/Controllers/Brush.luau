@@ -203,18 +203,6 @@ local function deny(kind: string, base: string, target: any)
 	end
 end
 
-local function face(at: Vector3)
-	local root, humanoid = Client.Movement.Root, Client.Movement.Humanoid
-	if not root or not humanoid or humanoid.MoveDirection.Magnitude > 0.1 or Client.Movement.carried() then
-		return
-	end
-	local offset = at - root.Position
-	local level = Vector3.new(offset.X, 0, offset.Z)
-	if level.Magnitude > 1.5 then
-		root.CFrame = CFrame.lookAlong(root.Position, level)
-	end
-end
-
 -- Paint for its own sake: it lands on whatever is there and dries up after a while
 local function play(ray: Ray)
 	local root = Client.Movement.Root
@@ -226,7 +214,7 @@ local function play(ray: Ray)
 	end
 	local base, at, normal = Brush.Base, hit.Position, hit.Normal
 	local from = Client.Pose.tip(own)
-	face(at)
+	Client.Movement.face(at)
 	Client.Pose.strike(own, base)
 	Client.Sounds.play("Throw", from)
 	Client.Fx.droplet(from, at, Hues.List[base].Main, flight(from, at), function()
@@ -245,7 +233,7 @@ local function throw(target: any)
 	local at = target.At
 	local time = flight(from, at)
 	local color = Hues.List[base].Main
-	face(at)
+	Client.Movement.face(at)
 	Client.Pose.strike(own, base)
 	Client.Sounds.play("Throw", from)
 	if Brush.wants(target, base) < 1 then

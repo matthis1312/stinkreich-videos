@@ -283,6 +283,7 @@ Instances.defaultFor = defaultFor
 -- Construction
 --------------------------------------------------------------------------------
 local nextId = 0
+Instances.welds = setmetatable({}, { __mode = "k" }) -- every Weld there is, for Emulator.solveWelds
 
 local function construct(className)
 	local class = buildClass(className)
@@ -291,7 +292,7 @@ local function construct(className)
 	end
 	nextId += 1
 	Instances.stats.created += 1
-	return setmetatable({
+	local instance = setmetatable({
 		__c = class,
 		__p = { Name = className },
 		__children = {},
@@ -300,6 +301,10 @@ local function construct(className)
 		__signals = {},
 		__id = nextId,
 	}, MT)
+	if className == "Weld" then
+		Instances.welds[instance] = true
+	end
+	return instance
 end
 Instances.construct = construct
 

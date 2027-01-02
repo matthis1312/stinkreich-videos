@@ -26,18 +26,12 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 	local tab = (argument and argument.Tab) or memory.Sketchbook or "Tintlings"
 	local picked = Client.State.get("Companion") or "Fleck"
 
-	local function grid(parent: Instance, width: number, across: number, ratio: number): ScrollingFrame
-		local gap = 12
-		local scroll = UI.scroll(parent, { Name = "List", Size = UDim2.new(0, width, 1, 0) })
-		local cell = math.floor((width - 24 - gap * (across - 1)) / across)
-		UI.new("UIGridLayout", scroll, { CellSize = UDim2.fromOffset(cell, math.floor(cell * ratio)), CellPadding = UDim2.fromOffset(gap, gap), SortOrder = Enum.SortOrder.LayoutOrder })
-		UI.pad(scroll, 4, 6, 14, 12)
-		return scroll
-	end
+	local visible = window.High - low
 
 	local function tintlings()
 		local found = Client.State.get("Tintlings") or {}
-		local list = grid(page, window.Wide - side - 18, 4, 1)
+		local width = window.Wide - side - 18
+		local list = UI.cards(page, { Name = "List", Size = UDim2.new(0, width, 1, 0) }, width, 4, UI.rowHeight(visible, 3, width / 4 * 1.2))
 		local right = UI.new("Frame", page, { Name = "Right", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, side, 1, 0), BackgroundColor3 = C.Page })
 		UI.corner(right, 18)
 		UI.edge(right)
@@ -112,21 +106,21 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 			for _, entry in ids do
 				have += if found[entry.Id] then 1 else 0
 			end
-			local row = UI.frame(list, { Name = name, LayoutOrder = index, Size = UDim2.new(1, 0, 0, if compact then 84 else 100) })
+			local row = UI.frame(list, { Name = name, LayoutOrder = index, Size = UDim2.new(1, 0, 0, if compact then 92 else 100) })
 			UI.text(row, Words.pick(district.Name), "Large", { Position = UDim2.fromOffset(4, 10), TextSize = if compact then 21 else 24 })
 			UI.text(row, Words.get("PagesIn", have, #ids), "Small", { Position = UDim2.fromOffset(4, if compact then 40 else 46) })
-			local cards = UI.frame(row, { Name = "Cards", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, if compact then 620 else 740, 1, 0) })
+			local cards = UI.frame(row, { Name = "Cards", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, if compact then 660 else 760, 1, 0) })
 			UI.list(cards, "H", 12, "Right")
 			for place, entry in ids do
 				local known = found[entry.Id] == true
-				local sheet = UI.new("Frame", cards, { Name = entry.Id, LayoutOrder = place, Size = UDim2.fromOffset(if compact then 142 else 172, if compact then 74 else 88), BackgroundColor3 = if known then C.White else C.Page, Rotation = (place % 2 * 2 - 1) * 1.4 })
+				local sheet = UI.new("Frame", cards, { Name = entry.Id, LayoutOrder = place, Size = UDim2.fromOffset(if compact then 152 else 176, if compact then 84 else 90), BackgroundColor3 = if known then C.White else C.Page, Rotation = (place % 2 * 2 - 1) * 1.4 })
 				UI.corner(sheet, 8)
 				UI.edge(sheet, if known then 3 else 2, if known then C.Ink else C.Faint)
 				if known then
 					UI.icon(sheet, entry.Icon, 38, Hues.List[district.Band].Main, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 7) })
-					UI.text(sheet, Words.pick(entry.Name), "Strong", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), TextSize = if compact then 14 else 16 })
+					UI.text(sheet, Words.pick(entry.Name), "Strong", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), TextSize = 16 })
 				else
-					UI.text(sheet, Words.pick(entry.Hint), "Small", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -14, 0, 0), Wrap = true, TextSize = if compact then 13 else 15, TextXAlignment = Enum.TextXAlignment.Center })
+					UI.text(sheet, Words.pick(entry.Hint), "Small", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -14, 0, 0), Wrap = true, TextSize = if compact then 15 else 16, TextXAlignment = Enum.TextXAlignment.Center })
 				end
 			end
 		end
@@ -135,7 +129,8 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 	local function stamps()
 		local have = Client.State.get("Stamps") or {}
 		local stats = Client.State.get("Stats") or {}
-		local list = grid(page, window.Wide, if compact then 4 else 5, if compact then 0.62 else 0.7)
+		local round = if compact then 46 else 58
+		local list = UI.cards(page, { Name = "List", Size = UDim2.fromScale(1, 1) }, window.Wide, if compact then 3 else 4, if compact then 96 else UI.rowHeight(visible, 4, 150))
 		for index, id in Stamps.Order do
 			local stamp = Stamps.List[id]
 			local known = have[id] == true
@@ -143,12 +138,17 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 			UI.corner(card, 14)
 			UI.edge(card, if known then 3 else 2, if known then C.Ink else C.Faint)
 			local hue = Hues.Order[(index - 1) % #Hues.Order + 1]
-			local round = UI.new("Frame", card, { Name = "Round", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 9), Size = UDim2.fromOffset(if compact then 42 else 54, if compact then 42 else 54), BackgroundColor3 = if known then Hues.List[hue].Main else C.Line, Rotation = if known then (index * 37) % 24 - 12 else 0 })
-			UI.corner(round, 0.5)
-			UI.edge(round, 2.5, if known then C.Ink else C.Faint)
-			UI.icon(round, stamp.Icon, if compact then 28 else 36, C.White, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
-			UI.text(card, Words.pick(stamp.Name), "Strong", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if compact then 55 else 68), TextSize = if compact then 17 else 19 })
-			UI.text(card, if known then Words.pick(stamp.Text) else `{math.min(stats[stamp.Stat] or 0, stamp.Goal)}/{stamp.Goal}  {Words.pick(stamp.Text)}`, "Small", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, if compact then 76 else 92), Size = UDim2.new(1, -14, 0, 0), Wrap = true, TextSize = if compact then 13 else 15, TextXAlignment = Enum.TextXAlignment.Center })
+			local seal = UI.new("Frame", card, { Name = "Seal", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 11, 0.5, 0), Size = UDim2.fromOffset(round, round), BackgroundColor3 = if known then Hues.List[hue].Main else C.Line, Rotation = if known then (index * 37) % 24 - 12 else 0 })
+			UI.corner(seal, 0.5)
+			UI.edge(seal, 2.5, if known then C.Ink else C.Faint)
+			UI.icon(seal, stamp.Icon, math.floor(round * 0.66), C.White, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+			local words = UI.frame(card, { Name = "Words", Position = UDim2.fromOffset(round + 22, 6), Size = UDim2.new(1, -round - 30, 1, -12) })
+			UI.list(words, "V", 1, "Left", "Center")
+			UI.text(words, Words.pick(stamp.Name), "Strong", { LayoutOrder = 1, TextSize = if compact then 18 else 19 })
+			UI.text(words, Words.pick(stamp.Text), "Small", { LayoutOrder = 2, Size = UDim2.fromScale(1, 0), Wrap = true, TextSize = 16 })
+			if not known then
+				UI.text(words, `{math.min(stats[stamp.Stat] or 0, stamp.Goal)}/{stamp.Goal}`, "Large", { LayoutOrder = 3, TextSize = 17, TextColor3 = C.Soft })
+			end
 		end
 	end
 

@@ -66,7 +66,8 @@ function Pilot:play(seconds)
 	self:run(seconds or 30, function()
 		return self.client.player:GetAttribute("Ready") == true and not self:gui("Loading")
 	end)
-	self:run(3, function()
+	self:wake()
+	self:run(4, function()
 		local button = self:find("Title/Play")
 		return button ~= nil and button.Visible
 	end)
@@ -79,6 +80,14 @@ function Pilot:play(seconds)
 	end
 	self:run(0.4)
 	return not self.c.Interface.Title and not self.c.Movement.Locked
+end
+
+-- Tells the game which device is in front of it, like the first touch of a button does.
+function Pilot:wake()
+	if self.client.context.input.gamepad then
+		self:tap(K.ButtonY)
+	end
+	self:run(0.2)
 end
 
 function Pilot:gui(name)
@@ -149,7 +158,13 @@ function Pilot:walkTo(goal, seconds, near, each)
 end
 
 -- Puts the mouse on a point of the world. Returns false if it is not on the screen.
+-- Without a mouse what lies in front is meant, so turning the camera has to do.
 function Pilot:aim(position)
+	if self.c.Device.Kind ~= "Keys" then
+		self:look((position - self:position()) * Vector3.new(1, 0, 1))
+		self:run(0.05)
+		return true
+	end
 	local point, visible = self.camera:WorldToViewportPoint(position)
 	if not visible then
 		return false
@@ -160,15 +175,51 @@ function Pilot:aim(position)
 	return true
 end
 
--- Picks a pot and paints with the mouse until a thing wants nothing more of it.
+-- Dips the brush into a pot the way it is done on the device
+function Pilot:dip(base)
+	local kind = self.c.Device.Kind
+	if kind == "Keys" then
+		self:tap(({ Red = K.One, Yellow = K.Two, Blue = K.Three })[base])
+	elseif kind == "Touch" then
+		self:click("Pots/" .. base)
+	else
+		for _ = 1, 2 do
+			if self.c.Brush.Base ~= base then
+				self:tap(K.ButtonR1)
+				self:run(0.1)
+			end
+		end
+	end
+	self:run(0.05)
+	return self.c.Brush.Base == base
+end
+
+-- One splash: mouse button, right trigger, or a finger on the thing itself
+function Pilot:splash(position)
+	local kind = self.c.Device.Kind
+	if kind == "Keys" then
+		self:tap(Enum.UserInputType.MouseButton1, 0.08)
+	elseif kind == "Pad" then
+		self:tap(K.ButtonR2, 0.08)
+	else
+		local point, visible = self.camera:WorldToScreenPoint(position)
+		if visible then
+			self.emulator:touch(self.client, 1, "Began", point.X, point.Y)
+			self:run(0.06)
+			self.emulator:touch(self.client, 1, "Ended", point.X, point.Y)
+		end
+	end
+end
+
+-- Picks a pot and paints until a thing wants nothing more of it.
 function Pilot:paint(object, base, seconds)
-	self:tap(({ Red = K.One, Yellow = K.Two, Blue = K.Three })[base])
+	self:dip(base)
 	local deadline = Emulator.Scheduler.now + (seconds or 6)
 	while Emulator.Scheduler.now < deadline and (object.Left[base] or 0) > 0 do
 		self:look((object.Position - self:position()) * Vector3.new(1, 0, 1))
 		self:run(0.05)
 		self:aim(object.Box.Frame.Position)
-		self:tap(Enum.UserInputType.MouseButton1, 0.08)
+		self:splash(object.Box.Frame.Position)
 		self:run(0.4)
 	end
 	return (object.Left[base] or 0) == 0

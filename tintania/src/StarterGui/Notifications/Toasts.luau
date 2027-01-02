@@ -1,5 +1,8 @@
 --!nonstrict
--- Small news at the side of the screen. They come in one after the other and leave alone.
+--[[
+	Small news at the side of the screen. They come in one after the other and leave alone.
+	While a window is open they wait: behind it nobody could read them.
+]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Atelier = require(ReplicatedStorage.Configurations.Atelier)
@@ -70,6 +73,8 @@ return function(root: Frame, trove: any, Client: any): any
 			end
 		elseif kind == "AllDaily" then
 			add(kind, "Crown", "Orange", Words.get("DailyDone"), "Level")
+		elseif (kind == "Bought" or kind == "Pots") and Client.Interface.Window == "Atelier" then
+			UI.Sound("Buy") -- the shop itself shows what has changed
 		elseif kind == "Bought" then
 			local item = Atelier.List[details.Id]
 			if item then
@@ -94,7 +99,7 @@ return function(root: Frame, trove: any, Client: any): any
 
 	return {
 		Update = function(dt: number)
-			if #queue > 0 and #shown < MOST then
+			if #queue > 0 and #shown < MOST and not Client.Interface.Window then
 				put(table.remove(queue, 1))
 			end
 			for index = #shown, 1, -1 do

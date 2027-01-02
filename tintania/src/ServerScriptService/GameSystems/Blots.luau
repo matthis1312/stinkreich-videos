@@ -62,8 +62,16 @@ local function mood(blot: any, name: string, seconds: number)
 	blot.Folder:SetAttribute("Mood", name)
 end
 
+-- Which row of the rules counts: how many players are in a place
+local function crowd(district: string): number
+	return math.clamp(#Game.Districts.playersIn(district), 1, #RULES.Every)
+end
+
 -- What it would like to drink: something finished nearby on the same ground
 local function choose(blot: any): any
+	if blot.Drunk >= RULES.Drinks[crowd(blot.District)] then
+		return nil
+	end
 	local best, closest = nil, 70
 	for _, object in Game.Canvas.List do
 		if object.District ~= blot.District or not object.Done or object.Keep or object.Landmark or object.Fn == "Creature" then
@@ -137,6 +145,11 @@ local function think(blot: any, now: number)
 		blot.Goal = nil
 		if goal and goal.Done and Game.Districts.State[blot.District].Mode ~= "Bloom" then
 			Game.Canvas.clear(goal, true)
+			blot.Drunk += 1
+			if blot.Drunk >= RULES.Drinks[crowd(blot.District)] then
+				-- Full: it strolls about for a while and then goes home
+				blot.Ends = math.min(blot.Ends, now + RULES.Stroll)
+			end
 		end
 		return mood(blot, "Rest", 1)
 	end
@@ -203,6 +216,7 @@ function Blots.spawn(district: string, position: Vector3): any
 		Radius = 1.5,
 		Left = dice:NextInteger(RULES.Hits[1], RULES.Hits[2]),
 		Helpers = {},
+		Drunk = 0,
 		Mood = "Rest",
 		Next = now + 1.4,
 		NextSpit = now + dice:NextNumber(4, 7),
@@ -248,7 +262,7 @@ local function breed(now: number)
 		if now < nextSpawn[name] then
 			continue
 		end
-		local step = math.min(players, #RULES.Every)
+		local step = crowd(name)
 		nextSpawn[name] = now + RULES.Every[step] * dice:NextNumber(0.8, 1.2)
 		local count = 0
 		for _, blot in Blots.All do

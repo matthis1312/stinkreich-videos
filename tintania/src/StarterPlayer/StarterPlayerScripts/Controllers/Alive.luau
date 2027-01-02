@@ -70,7 +70,7 @@ local function build(model: Model, object: any?): any
 		Groups = {},
 		Parts = {}, -- everything outside the groups
 		Offsets = {},
-		Energy = if object then (if object.Done then 1 else 0) else 1,
+		Energy = if object then (if object.Lit then 1 else 0) else 1,
 		Seed = (pivot.X * 0.37 + pivot.Z * 0.61) % 6.28,
 		Bend = Vector2.zero,
 		Speed = Vector2.zero,
@@ -387,7 +387,7 @@ local function place(parts: { BasePart }, offsets: { CFrame }, base: CFrame)
 end
 
 local function animate(rig: any, dt: number)
-	local goal = if rig.Object then (if rig.Object.Done then 1 else 0) else 1
+	local goal = if rig.Object then (if rig.Object.Lit then 1 else 0) else 1
 	rig.Energy += math.clamp(goal - rig.Energy, -dt * 0.9, dt * 0.7)
 	sway(rig, dt)
 	local base = rig.Pivot * whole(rig, dt)
