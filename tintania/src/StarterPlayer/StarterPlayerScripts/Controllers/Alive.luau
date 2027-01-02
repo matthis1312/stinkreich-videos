@@ -25,8 +25,11 @@ local IDENTITY = CFrame.identity
 local player = Players.LocalPlayer
 
 -- How many parts may be moved in a frame, and how far away things still move
-local MOST = { 260, 620, 1300 }
+local MOST = { 220, 500, 900 }
 local REACH = { 130, 200, 300 }
+-- Beyond these distances a thing moves only in every second, every third frame. Nobody can
+-- tell, and the same work keeps twice as much land alive.
+local SECOND, THIRD = 50, 110
 
 -- What gives way when somebody walks through: how far it bends, how quickly it returns
 local SOFT: { [string]: any } = {
@@ -51,6 +54,7 @@ local WIND = { Flower = 1, Tree = 0.35, Palm = 0.7, Bunting = 0.5, Umbrella = 0.
 local active: { any } = {} -- rigs near enough to move, nearest first
 local nextLook = 0
 local clock = 0
+local beat = 0 -- counts the frames
 local moved: { BasePart } = {}
 local frames: { CFrame } = {}
 local people: { any } = {} -- { Position, Speed } of the players around
@@ -75,6 +79,7 @@ local function build(model: Model, object: any?): any
 		Bend = Vector2.zero,
 		Speed = Vector2.zero,
 		Still = true,
+		Wait = 0, -- time since it was moved last
 		Float = model:GetAttribute("Float"),
 		Roam = model:GetAttribute("Roam"),
 		Animal = model:GetAttribute("Animal"),
@@ -522,11 +527,17 @@ function Alive.Update(dt: number)
 	table.clear(moved)
 	table.clear(frames)
 	local most = MOST[Client.Settings.Quality]
-	for _, rig in active do
+	beat += 1
+	for index, rig in active do
 		if #moved > most and not rig.Hop then
 			break
 		end
-		animate(rig, dt)
+		rig.Wait += dt
+		local every = if rig.Hop or rig.Gap < SECOND then 1 elseif rig.Gap < THIRD then 2 else 3
+		if (beat + index) % every == 0 then
+			animate(rig, math.min(rig.Wait, 0.1))
+			rig.Wait = 0
+		end
 	end
 	if #moved > 0 then
 		Workspace:BulkMoveTo(moved, frames, Enum.BulkMoveMode.FireCFrameChanged)

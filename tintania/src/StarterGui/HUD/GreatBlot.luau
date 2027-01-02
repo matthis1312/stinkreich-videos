@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hues = require(ReplicatedStorage.Configurations.Hues)
 local Net = require(ReplicatedStorage.Modules.Net)
+local Rules = require(ReplicatedStorage.Configurations.Rules)
 local UI = require(ReplicatedStorage.Modules.UI)
 local Words = require(ReplicatedStorage.Modules.Words)
 
@@ -43,7 +44,7 @@ return function(root: Frame, trove: any, Client: any): any
 			call.Root.Visible = not near
 			if mode == "Warning" then
 				name.Text = Words.get("GreatWarning")
-				bar:Set(math.clamp(1 - rest / 15, 0, 1))
+				bar:Set(math.clamp(1 - rest / Rules.GreatBlot.Warning, 0, 1), true)
 				bar:SetColor(Hues.List.Violet.Deep)
 				time.Text = tostring(math.max(0, math.ceil(rest)))
 				return

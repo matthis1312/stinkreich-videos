@@ -200,14 +200,21 @@ local function apply(client, operation)
 	if kind == "add" then
 		local parent = client.map[operation.parent]
 		if parent then
-			build(client, operation.data, parent)
+			local copy = build(client, operation.data, parent)
 			if #client.unresolved > 0 then
 				resolveReferences(client)
+			end
+			-- Clients hear of others coming and going, too
+			if copy and copy.__c.name == "Player" and copy ~= client.player then
+				Instances.fire(parent, "PlayerAdded", copy)
 			end
 		end
 	elseif kind == "remove" then
 		local copy = client.map[operation.source]
 		if copy then
+			if copy.__c.name == "Player" and copy.Parent and copy ~= client.player then
+				Instances.fire(copy.Parent, "PlayerRemoving", copy)
+			end
 			Instances.setParent(copy, nil)
 			if operation.destroyed then
 				copy:Destroy()

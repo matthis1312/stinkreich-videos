@@ -10,6 +10,13 @@ local Texts: { [string]: { string } } = {
 	Loading = { "Sharpening pencils …", "Bleistifte werden gespitzt …" },
 	NotSaved = { "Saving is switched off here. Nothing you do will be kept.", "Hier kann nicht gespeichert werden. Dein Fortschritt geht verloren." },
 
+	-- Why somebody cannot stay
+	AwayTaken = { "Your sketchbook was opened on another server. Please come in again.", "Dein Skizzenbuch wurde auf einem anderen Server geöffnet. Bitte komm noch einmal herein." },
+	AwayLocked = { "Your sketchbook is still being put away on another server. Please try again in a few minutes.", "Dein Skizzenbuch wird auf einem anderen Server noch weggeräumt. Bitte versuche es in ein paar Minuten noch einmal." },
+	AwayError = { "Your sketchbook could not be opened. Nothing is lost! Please try again in a moment.", "Dein Skizzenbuch ließ sich nicht öffnen. Es ist nichts verloren! Bitte versuche es gleich noch einmal." },
+	AwayClosed = { "Nothing can be saved on this server right now. Please try again later.", "Auf diesem Server kann gerade nichts gespeichert werden. Bitte versuche es später noch einmal." },
+	AwayOld = { "This server still has an old version of Tintania. Please join a new one.", "Dieser Server hat noch eine alte Version von Tintania. Bitte geh auf einen neuen." },
+
 	-- Windows
 	Atelier = { "Atelier", "Atelier" },
 	Sketchbook = { "Sketchbook", "Skizzenbuch" },

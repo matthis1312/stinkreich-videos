@@ -108,6 +108,22 @@ function ProfileStore.Load(self: any, key: string, force: boolean?): (LoadStatus
 	return "ok", if record then TableUtil.deepCopy(record.Data) else nil
 end
 
+-- Gives the lock back without touching the profile itself
+function ProfileStore.Release(self: any, key: string)
+	if not self.Available then
+		return
+	end
+	attempt(ProfileStore.Attempts, `Releasing {key}`, function()
+		return self.Store:UpdateAsync(key, function(current: any)
+			if type(current) ~= "table" or type(current.Session) ~= "table" or current.Session.Job ~= jobId then
+				return nil
+			end
+			current.Session = nil
+			return current
+		end)
+	end)
+end
+
 --[[
 	Writes a profile. `release` also gives the lock back. Returns "ok", "lost" when another
 	server owns the profile now, or "error".

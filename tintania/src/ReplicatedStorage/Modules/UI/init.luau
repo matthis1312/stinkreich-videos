@@ -503,6 +503,7 @@ end
 -- BARS
 --------------------------------------------------------------------------------
 -- A bar that fills with paint. options: Color, Back, Edge
+-- Whoever moves it every frame passes `instant`: each other call starts an animation.
 function UI.bar(parent: Instance, props: { [string]: any }, options: any): any
 	local item = UI.new("Frame", parent, { Name = "Bar", BackgroundColor3 = options.Back or C.Page, ClipsDescendants = false })
 	for key, value in props do

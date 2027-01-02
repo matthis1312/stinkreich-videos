@@ -120,7 +120,7 @@ function Harness:join(name, options)
 		self.accounts[name] = 1001 + count
 	end
 	options.userId = self.accounts[name]
-	options.headless = not self.withClient
+	options.headless = options.headless == true or not self.withClient
 	local client = self.emulator:addClient(options)
 	local actor = setmetatable({ world = self, client = client, player = client.serverPlayer, name = name, number = 0 }, Actor)
 	self:run(8, function()

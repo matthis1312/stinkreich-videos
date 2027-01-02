@@ -21,6 +21,7 @@ local Options = require(ReplicatedStorage.Configurations.Options)
 local Signal = require(ReplicatedStorage.Modules.Signal)
 local TableUtil = require(ReplicatedStorage.Modules.TableUtil)
 local Template = require(script.Template)
+local Texts = require(ReplicatedStorage.Configurations.Texts)
 
 local DataManager = {}
 
@@ -39,6 +40,7 @@ export type Session = {
 	Volatile: boolean, -- never written: storage is unavailable
 	Ready: boolean, -- the client has asked for its profile
 	Patches: { any },
+	Leaving: boolean, -- is being written for the last time
 	NextSave: number,
 	JoinedAt: number,
 }
@@ -50,6 +52,11 @@ local closing = false
 
 local function keyFor(player: Player): string
 	return "player_" .. player.UserId
+end
+
+-- The language of a player is part of the profile that could not be opened, so show both
+local function turnAway(player: Player, text: string)
+	player:Kick(table.concat(Texts[text], "\n\n"))
 end
 
 --------------------------------------------------------------------------------
@@ -147,13 +154,13 @@ end
 local function autosave()
 	local now = os.clock()
 	for player, session in sessions do
-		if session.Loaded and not session.Volatile and now >= session.NextSave and not saving[player] then
+		if session.Loaded and not session.Volatile and not session.Leaving and now >= session.NextSave and not saving[player] then
 			session.NextSave = now + AUTOSAVE_SECONDS
 			task.spawn(function()
 				if save(player, session, false) == "lost" then
 					Log.warn(`{player.Name}'s profile was taken over by another server`)
 					session.Volatile = true
-					player:Kick("Your progress was opened on another server. Please rejoin.")
+					turnAway(player, "AwayTaken")
 				end
 			end)
 		end
@@ -170,6 +177,7 @@ local function load(player: Player)
 		Loaded = false,
 		Volatile = false,
 		Ready = false,
+		Leaving = false,
 		Patches = {},
 		NextSave = os.clock() + AUTOSAVE_SECONDS * (0.75 + math.random() * 0.5),
 		JoinedAt = os.time(),
@@ -189,21 +197,21 @@ local function load(player: Player)
 	end
 	if player.Parent == nil then
 		sessions[player] = nil
-		if status == "ok" and data then
+		if status == "ok" then
 			-- Left during loading: give the lock straight back
-			store:Save(keyFor(player), Template.validate(data), true, player.UserId)
+			store:Release(keyFor(player))
 		end
 		return
 	end
 	if status == "locked" then
-		player:Kick("Your progress is still being saved on another server. Please rejoin in a minute.")
+		turnAway(player, "AwayLocked")
 		return
 	elseif status == "error" then
-		player:Kick("Your progress could not be loaded, so nothing was changed. Please rejoin in a moment.")
+		turnAway(player, "AwayError")
 		return
 	elseif status == "unavailable" then
 		if not RunService:IsStudio() then
-			player:Kick("Saving is not available on this server right now. Please try again later.")
+			turnAway(player, "AwayClosed")
 			return
 		end
 		session.Volatile = true
@@ -212,7 +220,8 @@ local function load(player: Player)
 		local result
 		data, result = Template.upgrade(data)
 		if result == "newer" then
-			player:Kick("This server runs an older version of the game. Please join a new server.")
+			store:Release(keyFor(player)) -- or the newer server would have to wait for the lock
+			turnAway(player, "AwayOld")
 			return
 		end
 	end
@@ -234,9 +243,11 @@ end
 
 local function release(player: Player)
 	local session = sessions[player]
-	if not session then
+	-- When a server closes, players also leave it while they are being saved: once is enough
+	if not session or session.Leaving then
 		return
 	end
+	session.Leaving = true
 	if session.Loaded then
 		session.Data.Stats.PlayTime += os.time() - session.JoinedAt
 		DataManager.Releasing:Fire(player, session.Data)

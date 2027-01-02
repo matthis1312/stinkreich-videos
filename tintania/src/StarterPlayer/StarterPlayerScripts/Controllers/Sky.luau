@@ -138,7 +138,7 @@ local function swing(dt: number)
 	if nextCloud > 0 then
 		return
 	end
-	nextCloud = if Client.Settings.Quality > 1 then 0 else 0.05
+	nextCloud = if Client.Settings.Quality > 1 then 0.03 else 0.06 -- they are slow and far away
 	local parts, frames = {}, {}
 	for _, entry in clouds do
 		local t = clock * 0.24 + entry.Seed
