@@ -24,6 +24,7 @@ local Client = require(script.Parent)
 local Extents = require(ReplicatedStorage.Modules.Extents)
 local Gear = require(ReplicatedStorage.Modules.Gear)
 local Net = require(ReplicatedStorage.Modules.Net)
+local Ribbon = require(ReplicatedStorage.Modules.Ribbon)
 local Rules = require(ReplicatedStorage.Configurations.Rules)
 local Signal = require(ReplicatedStorage.Modules.Signal)
 
@@ -43,6 +44,7 @@ Movement.Locked = false -- during the title and when talking
 local WALK, GLIDE, RUSH, RIDE = 22, 27, 58, 46
 local FALL, SOFTFALL = -12, -9 -- with an open parasol, and with a companion that helps
 local SOARING = 70 -- gravity of a flight to a goal; slower than falling, so it can be enjoyed
+local TORN = 60 -- studs away from where a colour carries the player: the server has moved it
 
 local player = Players.LocalPlayer
 local humanoid, root = nil, nil
@@ -51,6 +53,7 @@ local airborne, grounded = 0, true
 local fallSpeed = 0
 local flight, ride = nil, nil
 local rideAgain = 0
+local stepped: any = nil -- the stream that was left last, until the player is out of its reach
 local bounceAgain = 0
 local stride = 0
 local streams: { [any]: any } = {}
@@ -126,7 +129,22 @@ local function follow(target: Vector3, dt: number)
 	root.AssemblyLinearVelocity = speed
 end
 
+-- Travelling by map or falling into the sea ends whatever carries the player. Without this a
+-- stream would drag somebody back across the whole world.
+local function torn(expected: Vector3): boolean
+	if (root.Position - expected).Magnitude < TORN then
+		return false
+	end
+	flight, ride, stepped = nil, nil, nil
+	root.AssemblyLinearVelocity = Vector3.zero
+	setMode("Air")
+	return true
+end
+
 local function soar(dt: number)
+	if torn(flightAt(flight.Time)) then
+		return
+	end
 	flight.Time += dt
 	if flight.Time >= flight.Length then
 		local speed = (flight.To - flight.From) / flight.Length
@@ -184,64 +202,22 @@ end
 --------------------------------------------------------------------------------
 -- BLUE
 --------------------------------------------------------------------------------
--- The same curve the map was drawn with
-local function curve(points: { Vector3 }, t: number): Vector3
-	local count = #points - 1
-	local index = math.clamp(math.floor(t * count) + 1, 1, count)
-	local u = t * count - (index - 1)
-	local p1, p2 = points[index], points[index + 1]
-	local p0, p3 = points[index - 1] or (p1 * 2 - p2), points[index + 2] or (p2 * 2 - p1)
-	return (p1 * 2 + (p2 - p0) * u + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * u ^ 2 + (p1 * 3 - p0 - p2 * 3 + p3) * u ^ 3) * 0.5
-end
-
 local function streamOf(object: any): any
 	local stream = streams[object]
-	if stream and stream.Model == object.Model then
-		return stream
-	end
-	local points = {}
-	while true do
-		local point = object.Model:FindFirstChild("P" .. (#points + 1), true)
-		if not point then
-			break
+	if not stream or stream.Model ~= object.Model then
+		stream = Ribbon.of(object.Model)
+		if stream then
+			stream.Model = object.Model
+			streams[object] = stream
 		end
-		table.insert(points, point.WorldPosition)
 	end
-	if #points < 2 then
-		return nil
-	end
-	stream = { Model = object.Model, Points = {}, Length = 0, Width = object.Model:GetAttribute("Width") or 5 }
-	local count = (#points - 1) * 14
-	local last = curve(points, 0)
-	for index = 0, count do
-		local point = curve(points, index / count)
-		stream.Length += (point - last).Magnitude
-		table.insert(stream.Points, { At = point, S = stream.Length })
-		last = point
-	end
-	streams[object] = stream
 	return stream
 end
 
--- The point `s` studs along a stream, and its direction
-local function along(stream: any, s: number): (Vector3, Vector3)
-	local points = stream.Points
-	for index = 1, #points - 1 do
-		local a, b = points[index], points[index + 1]
-		if s <= b.S or index == #points - 1 then
-			local share = math.clamp((s - a.S) / math.max(b.S - a.S, 0.001), 0, 1)
-			return a.At:Lerp(b.At, share), (b.At - a.At).Unit
-		end
-	end
-	return points[1].At, Vector3.zAxis
-end
-
 local function stepIn(now: number)
-	if now < rideAgain then
-		return
-	end
 	local position = root.Position
 	local low = position.Y - feet()
+	local still = false
 	for _, object in Client.Canvas.List do
 		if object.Fn ~= "Stream" or not object.Done or not object.Live or Extents.distance(object.Box, position) > 6 then
 			continue
@@ -250,17 +226,19 @@ local function stepIn(now: number)
 		if not stream then
 			continue
 		end
-		local best, closest = nil, math.huge
-		for _, point in stream.Points do
-			local gap = (Vector3.new(position.X, low, position.Z) - point.At).Magnitude
-			if gap < closest then
-				best, closest = point, gap
-			end
-		end
+		local best, closest = Ribbon.nearest(stream, Vector3.new(position.X, low, position.Z))
 		-- The pools at the ends are wider than the stream
 		local near = best.S < 2 or best.S > stream.Length - 2
 		if closest < stream.Width / 2 + (if near then 2.2 else 1.2) and math.abs(low - best.At.Y) < 3 then
-			local _, direction = along(stream, best.S)
+			local _, direction = Ribbon.at(stream, best.S)
+			if object == stepped then
+				-- Whoever has just got out is left in peace, unless they turn around and walk in
+				still = true
+				local into = if best.S < stream.Length / 2 then direction else -direction
+				if now < rideAgain or humanoid.MoveDirection:Dot(into) < 0.4 then
+					continue
+				end
+			end
 			local way
 			if best.S < stream.Length * 0.12 then
 				way = 1
@@ -270,29 +248,44 @@ local function stepIn(now: number)
 				way = if (root.AssemblyLinearVelocity + humanoid.MoveDirection * 10):Dot(direction) >= 0 then 1 else -1
 			end
 			ride = { Stream = stream, S = best.S, Way = way, Speed = math.max(16, root.AssemblyLinearVelocity.Magnitude * 0.7), Time = 0, Object = object }
+			stepped = nil
 			humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 			setMode("Ride")
 			return
 		end
 	end
+	if not still and now >= rideAgain then
+		stepped = nil
+	end
 end
 
 local function carry(dt: number, now: number)
 	local stream = ride.Stream
+	if torn((Ribbon.at(stream, math.clamp(ride.S, 0, stream.Length)))) then
+		return
+	end
 	ride.Time += dt
 	ride.Speed += (RIDE - ride.Speed) * math.min(1, dt * 2.4)
 	ride.S += ride.Way * ride.Speed * dt
-	local at, direction = along(stream, math.clamp(ride.S, 0, stream.Length))
+	local at, direction = Ribbon.at(stream, math.clamp(ride.S, 0, stream.Length))
 	direction *= ride.Way
 	Movement.Heading = direction
 	local jumped = jumpFresh and ride.Time > 0.3
 	if ride.S <= 0 or ride.S >= stream.Length or jumped then
+		-- Whoever was carried up high only steps out: up there is little room
+		local first, last = stream.Points[1].At.Y, stream.Points[#stream.Points].At.Y
+		local climbed = not jumped and (last - first) * ride.Way > 20
+		stepped = ride.Object
 		ride = nil
-		rideAgain = now + (if jumped then 0.7 else 1.4)
+		rideAgain = now + 0.7
 		jumpFresh = false
 		local flat = Vector3.new(direction.X, 0, direction.Z)
 		flat = if flat.Magnitude > 0.01 then flat.Unit else Vector3.zAxis
-		root.AssemblyLinearVelocity = flat * (if jumped then 30 else 32) + Vector3.new(0, if jumped then 50 else 36, 0)
+		-- Clear of the ground first: the pools at the ends lie half in it, and somebody who stands
+		-- does not fly
+		root.CFrame += Vector3.new(0, 0.8, 0)
+		humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+		root.AssemblyLinearVelocity = flat * (if jumped then 30 elseif climbed then 12 else 32) + Vector3.new(0, if jumped then 50 elseif climbed then 24 else 36, 0)
 		setMode("Air")
 		return
 	end
@@ -432,6 +425,7 @@ function Movement.Simulate(dt: number)
 		return
 	end
 	local now = os.clock()
+	dt = math.min(dt, 0.1)
 	Movement.Inked = math.max(0, Movement.Inked - dt)
 	humanoid.WalkSpeed = walkSpeed()
 	local before = grounded
@@ -512,7 +506,7 @@ local function adopt(model: Model)
 	humanoid = model:WaitForChild("Humanoid", 20)
 	root = model:WaitForChild("HumanoidRootPart", 20)
 	Movement.Humanoid, Movement.Root = humanoid, root
-	flight, ride = nil, nil
+	flight, ride, stepped = nil, nil, nil
 	airborne, grounded = 0, true
 	Movement.Mode = "Walk"
 	if humanoid then
@@ -528,7 +522,7 @@ function Movement.Init()
 		if kind == "Inked" then
 			Movement.Inked = Rules.Inked.Seconds * (if Gear.perk(Client.State.Data) == "Wash" then 0.5 else 1)
 		elseif kind == "Washed" then
-			flight, ride = nil, nil
+			flight, ride, stepped = nil, nil, nil
 			Movement.Inked = 0
 		end
 	end)
@@ -551,7 +545,11 @@ end
 function Movement.isStream(position: Vector3): boolean
 	for _, object in Client.Canvas.List do
 		if object.Fn == "Stream" and object.Done and object.Live and Extents.distance(object.Box, position) < 5 then
-			return true
+			for _, box in object.Boxes do
+				if Extents.distance(box, position) < 5 then
+					return true
+				end
+			end
 		end
 	end
 	return false

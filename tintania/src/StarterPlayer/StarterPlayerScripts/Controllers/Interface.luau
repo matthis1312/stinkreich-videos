@@ -173,7 +173,8 @@ local function refresh()
 	layers.Hud.Gui.Enabled = free and Client.Talk.Current == nil
 	layers.Touch.Gui.Enabled = free and UI.Touch and Client.Talk.Current == nil
 	layers.Dialogue.Gui.Enabled = free
-	layers.Notices.Gui.Enabled = playing
+	-- News waits while a window is open: behind it nobody could read it
+	layers.Notices.Gui.Enabled = free
 	layers.Window.Gui.Enabled = Interface.Window ~= nil
 	layers.Title.Gui.Enabled = Interface.Title
 	Client.Device.setBusy(Interface.Window ~= nil or Interface.Title)

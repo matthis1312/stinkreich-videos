@@ -18,7 +18,7 @@ return function(root: Frame, trove: any, Client: any): any
 	local keys = Client.Device.Kind == "Keys"
 	local low = if keys then KEY + 8 else 0 -- room for the key under each pot
 	local holder = UI.frame(root, { Name = "Pots", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if compact then -10 else -14), Size = UDim2.fromOffset(0, high + low + 30), AutomaticSize = Enum.AutomaticSize.X })
-	UI.list(holder, "H", if compact then 14 else 20, "Center", "Bottom")
+	UI.list(holder, "H", if compact then 22 else 24, "Center", "Bottom")
 	if Client.Device.Kind == "Pad" then
 		UI.key(holder, "Previous", 32).LayoutOrder = 0
 		UI.key(holder, "Next", 32).LayoutOrder = 9

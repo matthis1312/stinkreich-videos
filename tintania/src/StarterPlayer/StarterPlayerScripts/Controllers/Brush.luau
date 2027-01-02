@@ -154,10 +154,11 @@ local function aim(ray: Ray?): any
 	end
 	for _, object in Client.Canvas.List do
 		if object.Live and not object.Done then
-			local entry = { Id = object.Id, Object = object, Model = object.Model }
-			-- In front, a thing that takes the colour on the brush comes first
-			local bonus = if ray or Brush.wants(entry, Brush.Base) > 0 then 0 else 0.5
-			weigh(object.Box, entry, bonus)
+			for _, box in object.Boxes do
+				local entry = { Id = object.Id, Object = object, Model = object.Model }
+				-- In front, a thing that takes the colour on the brush comes first
+				weigh(box, entry, if ray or Brush.wants(entry, Brush.Base) > 0 then 0 else 0.5)
+			end
 		end
 	end
 	for _, entry in Client.Blots.targets() do
@@ -170,7 +171,7 @@ local function aim(ray: Ray?): any
 	table.sort(list, function(a, b)
 		return a.Score < b.Score
 	end)
-	for index = 1, math.min(#list, 4) do
+	for index = 1, math.min(#list, 5) do
 		local entry = list[index]
 		if entry.Great or entry.Blot or not hidden(entry.At, entry.Model) then
 			return entry

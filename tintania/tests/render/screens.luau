@@ -152,7 +152,9 @@ world:server(function()
 	data.Story.Step, data.Story.Count = 6, 3
 	data.Stats.Thing, data.Stats.Splash = 64, 180
 end)
-actor:send("Ready")
+world:server(function()
+	world:module("Net").fire(actor.player, "Profile", data, {})
+end)
 world:run(1)
 local function window(name, view, argument)
 	if not need(name) then

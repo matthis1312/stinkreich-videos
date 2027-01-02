@@ -46,6 +46,7 @@ return function(world)
 
 	-- Landmark
 	stage:put("Lighthouse", LIGHT[1], LIGHT[2], { In = "Buildings", Hue = "Red", Need = 5, Foot = 12.5, Face = { 0, 300 }, Patch = false, Attributes = { Landmark = true } }, Shore.lighthouse)
+	stage:put("Stream", LIGHT[1], LIGHT[2], { In = "InteractiveObjects", Hue = "Blue", Need = 3, Fn = "Stream", Foot = 0, Face = { 0, 300 }, Patch = false }, Shore.slide)
 	stage:put("Whale", -14, 372, { In = "InteractiveObjects", Y = -0.6, Hue = "Blue", Need = 3, Fn = "Lift", Foot = 14, Patch = false }, Shore.whale)
 
 	Common.spring(stage, "Red", 30, 232, { 0, 236 })
@@ -138,7 +139,7 @@ return function(world)
 	stage:sketch(-14, 44, 374, true)
 	stage:puddle(-4, 302, 3.4)
 	stage:puddle(52, 222, 3.2)
-	stage:puddle(104, 358, 3)
+	stage:puddle(124, 356, 3)
 	Common.fill(world, stage, "grass", { 0, 250 }, 70, 16, GREENS, 1)
 	Common.scatter(world, stage, { 0, 252 }, 78, 9, 14, rgb(244, 224, 196))
 	return stage

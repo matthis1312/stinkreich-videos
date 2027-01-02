@@ -119,7 +119,7 @@ return function(root: Frame, trove: any, Client: any, argument: any): any
 		local across = if count > 6 then 4 else 3
 		local width = window.Wide - side - 18
 		local visible = window.High - head
-		local high = UI.rowHeight(visible, 2, width / across * 1.25)
+		local high = UI.rowHeight(visible, 2, width / across * 1.55)
 		local named = high > 190
 		local scroll = UI.cards(left, { Name = "Shelf", Position = UDim2.fromOffset(0, head), Size = UDim2.new(1, 0, 1, -head) }, width, across, high)
 		for index, id in Config.Order do

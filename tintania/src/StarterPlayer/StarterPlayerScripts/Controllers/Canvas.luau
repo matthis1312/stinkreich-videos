@@ -23,6 +23,7 @@ local Easing = require(ReplicatedStorage.Modules.Easing)
 local Extents = require(ReplicatedStorage.Modules.Extents)
 local Hues = require(ReplicatedStorage.Configurations.Hues)
 local Rules = require(ReplicatedStorage.Configurations.Rules)
+local Ribbon = require(ReplicatedStorage.Modules.Ribbon)
 local Signal = require(ReplicatedStorage.Modules.Signal)
 
 local Canvas = {}
@@ -319,6 +320,9 @@ local function add(model: Model)
 	object.Pivot = model:GetPivot()
 	object.Position = object.Pivot.Position
 	object.Box = Extents.of(model)
+	-- What bends through the air is aimed at where it really is
+	local ribbon = if object.Fn == "Stream" then Ribbon.of(model) else nil
+	object.Boxes = if ribbon then Ribbon.boxes(ribbon) else { object.Box }
 	object.Live = true
 	object.Hue = "Red"
 	read(object)

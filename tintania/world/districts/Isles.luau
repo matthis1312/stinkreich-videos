@@ -61,9 +61,14 @@ return function(world)
 			Toys.moonlamp(pen, rng, moon[3])
 		end)
 	end
-	-- And where it is much too far
-	for _, drum in { { -50, -252, 3.6, nil, V(-34, 79.5, -292) }, { 96, -354, 3.8, nil, V(26, 101.5, -402) }, { -104, -344 + 6, 3.6, nil, V(-84, 107.5, -402) } } do
-		stage:put("Drum", drum[1], drum[2], { In = "InteractiveObjects", Hue = "Yellow", Need = 1, Fn = "Bounce", Foot = drum[3] + 0.4, Patch = false, Attributes = { Goal = drum[5] } }, function(pen, rng)
+	-- And where it is much too far. The last one throws you over the roof of the observatory.
+	for _, drum in {
+		{ -50, -252, 3.6, Goal = V(-34, 79.5, -292) },
+		{ 96, -354, 3.8, Goal = V(26, 101.5, -402) },
+		{ -104, -338, 3.6, Goal = V(-84, 107.5, -402) },
+		{ 36, -414, 3.8, Height = 46 },
+	} do
+		stage:put("Drum", drum[1], drum[2], { In = "InteractiveObjects", Hue = "Yellow", Need = 1, Fn = "Bounce", Foot = drum[3] + 0.4, Patch = false, Attributes = { Goal = drum.Goal, Height = drum.Height } }, function(pen, rng)
 			Toys.drum(pen, rng, drum[3])
 		end)
 	end
@@ -108,7 +113,7 @@ return function(world)
 	stage:sketch(-66, 18, -252)
 	stage:puddle(-78, -238, 3)
 	stage:puddle(0, -322, 3.2)
-	stage:puddle(24, -412, 3)
+	stage:puddle(-20, -436, 3)
 	for _, place in { { 4, -208, 30, 8 }, { -66, -240, 26, 7 }, { 72, -248, 26, 7 }, { 0, -308, 44, 12 }, { -102, -322, 24, 6 }, { 104, -336, 24, 6 }, { 0, -418, 40, 9 } } do
 		Common.fill(world, stage, "grass", { place[1], place[2] }, place[3], place[4], GRASS, 0.9)
 	end

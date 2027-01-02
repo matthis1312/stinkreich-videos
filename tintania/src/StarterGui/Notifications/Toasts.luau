@@ -1,8 +1,5 @@
 --!nonstrict
---[[
-	Small news at the side of the screen. They come in one after the other and leave alone.
-	While a window is open they wait: behind it nobody could read them.
-]]
+-- Small news at the side of the screen. They come in one after the other and leave alone.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Atelier = require(ReplicatedStorage.Configurations.Atelier)
@@ -99,7 +96,7 @@ return function(root: Frame, trove: any, Client: any): any
 
 	return {
 		Update = function(dt: number)
-			if #queue > 0 and #shown < MOST and not Client.Interface.Window then
+			if #queue > 0 and #shown < MOST then
 				put(table.remove(queue, 1))
 			end
 			for index = #shown, 1, -1 do

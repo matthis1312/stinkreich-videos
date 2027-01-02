@@ -672,6 +672,9 @@ define("Humanoid", {
 		self.__state = state
 		if state == Enum.HumanoidStateType.Jumping then
 			self.__jump = true
+		elseif state == Enum.HumanoidStateType.Freefall then
+			-- The ground lets go, so that a velocity set afterwards is not held back by it
+			self.__airborne = true
 		end
 		Instances.fire(self, "StateChanged", old, state)
 	end,

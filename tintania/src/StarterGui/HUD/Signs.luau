@@ -139,7 +139,7 @@ return function(root: Frame, trove: any, Client: any): any
 	end
 
 	-- Signs keep clear of what stands at the top of the screen
-	local top = UI.Top + (if UI.Compact then 66 else 84)
+	local top = math.max(UI.Top, 20) + (if UI.Compact then 66 else 84)
 	local function room(y: number): number
 		return math.clamp((y - SIZE - top) / 34, 0, 1)
 	end
@@ -171,7 +171,11 @@ return function(root: Frame, trove: any, Client: any): any
 				end
 				local aimed = target ~= nil and target.Object == object
 				local goal = 0
-				if at and (aimed or not quiet) then
+				if at and aimed then
+					-- The one that is meant is always shown, if need be a little lower
+					at = Vector2.new(at.X, math.max(at.Y, top + SIZE * 1.3))
+				end
+				if at and (not quiet or (aimed and math.abs(at.Y / UI.Canvas.Y - 0.3) > 0.16)) then
 					goal = math.clamp(34 / math.max(depth, 1), 0.46, 1) * math.clamp((REACH - (entry.Gap or 0)) / 8, 0, 1)
 					goal *= if aimed then 1.2 else room(at.Y)
 				end

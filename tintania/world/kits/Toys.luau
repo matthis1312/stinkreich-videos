@@ -160,9 +160,9 @@ Toys.curve = curve
 
 --[[
 	A ribbon of water through the air. Whoever steps on either end is carried to the other.
-	The points P1, P2 ... are read by the game.
+	The points P1, P2 ... are read by the game. `step` is the length of one piece.
 ]]
-function Toys.stream(pen, rng, points, width)
+function Toys.stream(pen, rng, points, width, step)
 	width = width or 5
 	local long = 0
 	for index = 1, #points - 1 do
@@ -171,7 +171,7 @@ function Toys.stream(pen, rng, points, width)
 	for index, point in points do
 		pen:point("P" .. index, point)
 	end
-	local count = math.ceil(long / 6)
+	local count = math.ceil(long / (step or 6))
 	local last = curve(points, 0)
 	for index = 1, count do
 		local point = curve(points, index / count)

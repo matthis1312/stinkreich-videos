@@ -2,8 +2,8 @@
 --[[
 	Tintlings
 	The little creature behind every player. On the ground it hops along in the player's own
-	footsteps, so it never walks through a wall; as soon as the player leaves the ground it
-	jumps on their shoulder and holds tight.
+	footsteps, so it never walks through a wall, and sits down beside somebody who stops. As
+	soon as the player leaves the ground it jumps on their shoulder and holds tight.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,6 +29,8 @@ local own = Players.LocalPlayer
 local folder: Folder
 local clock = 0
 local parade: { any } = {} -- new ones that are being celebrated
+local ground = RaycastParams.new()
+ground.FilterType = Enum.RaycastFilterType.Include
 
 local function soft(part: BasePart): boolean
 	return part.Name ~= "Ink" and part.Name ~= "Always"
@@ -110,6 +112,18 @@ local function trail(pet: any, at: Vector3): Vector3
 	return from
 end
 
+-- A place at the side of somebody who stands still, where it can be seen and the ground is
+-- level; nil if there is none
+local function beside(player: Player, root: BasePart, low: Vector3): Vector3?
+	local right = if player == own then Workspace.CurrentCamera.CFrame.RightVector else root.CFrame.RightVector
+	local level = right * V(1, 0, 1)
+	if level.Magnitude < 0.1 then
+		return nil
+	end
+	local hit = Workspace:Raycast(low - level.Unit * 2.8 + V(0, 2.5, 0), V(0, -3.5, 0), ground)
+	return if hit and hit.Normal.Y > 0.9 then hit.Position else nil
+end
+
 local function follow(player: Player, pet: any, character: Model, root: BasePart, dt: number)
 	local low = feet(character, root)
 	local velocity = root.AssemblyLinearVelocity
@@ -121,6 +135,16 @@ local function follow(player: Player, pet: any, character: Model, root: BasePart
 	end
 	pet.Ride = math.clamp(pet.Ride + (if flying then dt * 5 else -dt * 3.4), 0, 1)
 	local goal = trail(pet, low)
+	if flying or velocity.Magnitude > 2 then
+		pet.Still, pet.Seat = 0, nil
+	else
+		local before = pet.Still or 0
+		pet.Still = before + dt
+		if before < 0.5 and pet.Still >= 0.5 then
+			pet.Seat = beside(player, root, low)
+		end
+		goal = pet.Seat or goal
+	end
 	local before = pet.Position
 	local gap = goal - before
 	if gap.Magnitude > 60 then
@@ -223,6 +247,7 @@ function Tintlings.Init()
 	folder = Instance.new("Folder")
 	folder.Name = "Tintlings"
 	folder.Parent = Workspace
+	ground.FilterDescendantsInstances = { Workspace.Map, Workspace.Buildings, Workspace.InteractiveObjects }
 	Players.PlayerRemoving:Connect(drop)
 	Net.on("Notice", function(kind: string, details: any)
 		if kind == "Tintling" then

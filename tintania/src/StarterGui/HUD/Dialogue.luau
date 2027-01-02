@@ -7,15 +7,22 @@ local UI = require(ReplicatedStorage.Modules.UI)
 local Words = require(ReplicatedStorage.Modules.Words)
 
 local SPEED = 46 -- letters a second
+local LETTER = 0.53 -- average width of one, as a share of its height
 
 return function(root: Frame, trove: any, Client: any): any
 	local wide = math.min(UI.Canvas.X - 60, 780)
-	local high = if UI.Compact then 148 else 176
+	local size = if UI.Compact then 21 else 24
+	-- As high as the words need, but never so low that it jumps about between two sentences
+	local function height(count: number): number
+		local lines = math.ceil(count * LETTER * size / (wide - 56) + 0.1)
+		return 50 + math.max(lines, 2) * size * 1.25 + 40
+	end
+	local high = height(0)
 	local button = UI.new("TextButton", root, { Name = "Dialogue", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, if UI.Compact then -14 else -34), Size = UDim2.fromOffset(wide, high), Visible = false })
 	local paper = UI.sheet(button, { Size = UDim2.fromScale(1, 1) })
 	local tape: any = nil
 	local job = UI.text(paper, "", "Small", { Name = "Job", Position = UDim2.fromOffset(28, 26) })
-	local text = UI.text(paper, "", "Strong", { Name = "Text", Position = UDim2.fromOffset(28, 50), Size = UDim2.new(1, -56, 0, 0), Wrap = true, TextSize = if UI.Compact then 21 else 24 })
+	local text = UI.text(paper, "", "Strong", { Name = "Text", Position = UDim2.fromOffset(28, 50), Size = UDim2.new(1, -56, 0, 0), Wrap = true, TextSize = size })
 	local row = UI.frame(paper, { Name = "Row", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -18, 1, 20), Size = UDim2.fromOffset(0, 50), AutomaticSize = Enum.AutomaticSize.X })
 	UI.list(row, "H", 12, "Right")
 	local current = nil
@@ -59,6 +66,7 @@ return function(root: Frame, trove: any, Client: any): any
 		current = entry
 		text.Text = words
 		letters, total = 0, utf8.len(words) or #words
+		button.Size = UDim2.fromOffset(wide, height(total))
 		text.MaxVisibleGraphemes = 0
 		if entry.Window then
 			local name = entry.Window

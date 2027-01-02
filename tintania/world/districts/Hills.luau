@@ -48,8 +48,8 @@ return function(world)
 	Common.spring(stage, "Blue", 318, 70, { 290, 60 })
 	Common.villager(stage, "Stitch", "Orange", 226, 4, { 200, 18 })
 
-	-- Warm air to the mesas
-	for index, stove in { { 292, 12, 38 }, { 322, -36, 50 }, { 238, 64, 44 } } do
+	-- Warm air to the mesas, and from the highest meadow past the grand balloon
+	for index, stove in { { 292, 12, 38 }, { 322, -36, 50 }, { 238, 64, 44 }, { 318, -8, 74 } } do
 		stage:put("Stove", stove[1], stove[2], { In = "InteractiveObjects", Hue = "Red", Need = index // 3 + 1, Fn = "Lift", Foot = 5.5, Patch = false }, function(pen, rng)
 			Toys.stove(pen, rng, stove[3], 4.2)
 		end)

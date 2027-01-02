@@ -169,13 +169,13 @@ return function(world)
 		Toys.drum(pen, rng, 8)
 	end)
 
-	stage:sketch(0, 30, -20) -- above the spring, on the way of a high bounce
+	stage:sketch(-3.6, 17.2, 4) -- on the ink of the great inkwell, where everybody sees it
 	stage:sketch(36, 31.5, 62, false)
 	stage:sketch(-74, 46, 40)
 	stage:sketch(0, 5, -118)
 	stage:puddle(-88, -8, 4)
 	stage:puddle(80, -30, 3.6)
-	stage:puddle(-4, -62, 0.01)
+	stage:puddle(-42, -66, 3.6)
 
 	-- Hedges, stones and doodles: nobody paints them, they follow their district
 	for _, hedge in { { -52, 30, 20, 1 }, { 52, 62, 200, 1.1 }, { -78, 12, 90, 1 }, { 60, 26, 300, 0.9 }, { -20, 62, 30, 0.8 }, { 22, 58, 330, 0.8 }, { 30, -56, 200, 1.1 }, { -56, -46, 150, 1 }, { 88, 4, 260, 1 }, { -44, 46, 60, 0.9 } } do

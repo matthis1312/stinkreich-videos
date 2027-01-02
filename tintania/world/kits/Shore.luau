@@ -2,6 +2,7 @@
 -- Ripple Bay: folded boats, striped umbrellas, paper waves, huts on stilts, a lighthouse.
 local roblox = require("@lune/roblox")
 local Houses = require("./Houses")
+local Toys = require("./Toys")
 local Paper = require("../lib/Paper")
 
 local CFrame, Vector3, Color3 = roblox.CFrame, roblox.Vector3, roblox.Color3
@@ -269,9 +270,9 @@ function Shore.lighthouse(pen, rng)
 	end)
 	pen:ball("Fix", V(0, 67.6, 0), 1, GOLD)
 	pen:rod("Ink", V(0, 68, 0), V(0, 71.5, 0), 0.14)
-	-- Rail of the gallery
-	pen:hoop("Ink", V(0, 55.4, 0), 6.9, 0.24, 0.24, 16)
-	for index = 0, 15 do
+	-- Rail of the gallery, with a gap for the slide
+	pen:hoop("Ink", V(0, 55.4, 0), 6.9, 0.24, 0.24, 13, nil, rad(337.5), rad(630))
+	for index = 15, 28 do
 		local angle = index / 16 * math.pi * 2
 		pen:rod("Ink", V(math.cos(angle) * 6.9, 52.4, math.sin(angle) * 6.9), V(math.cos(angle) * 6.9, 55.4, math.sin(angle) * 6.9), 0.1)
 	end
@@ -293,6 +294,27 @@ function Shore.lighthouse(pen, rng)
 		Houses.porthole(pen, A(0, rad(turn), 0) * CFrame.new(0, 12 + index * 7, -7.42 + (6 + index * 7) * 0.07 + 0.34), 1.05)
 	end
 	pen:point("Light", V(0, 57.4, 0))
+end
+
+-- Water that winds around the lighthouse, up to its gallery: a slide for both directions.
+-- It stands in the same place and looks the same way as the lighthouse.
+function Shore.slide(pen, rng)
+	local function at(degrees, radius, y)
+		return V(math.cos(rad(degrees)) * radius, y, math.sin(rad(degrees)) * radius)
+	end
+	local points = { at(78, 17.5, 1.1), at(123, 14.4, 6.2) }
+	for index = 2, 11 do
+		table.insert(points, at(78 + index * 45, 13, 1.6 + index * 4.5))
+	end
+	-- Inwards through the gap in the rail
+	table.insert(points, at(608, 12.6, 53))
+	table.insert(points, at(638, 10.4, 53.6))
+	table.insert(points, at(661, 6.8, 53.6))
+	Toys.stream(pen, rng, points, 5, 4.2)
+	for index = 2, 11 do
+		local point = points[index + 1]
+		pen:rod("Ink", at(78 + index * 45, 7.4 - (point.Y - 6.3) * 0.07 - 0.4, point.Y - 2.6), point - V(0, 0.5, 0), 0.24)
+	end
 end
 
 -- A buoy that nods in the water.

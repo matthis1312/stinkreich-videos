@@ -8,7 +8,7 @@ export type Sketch = { Id: string, Icon: string, Name: { string }, Hint: { strin
 
 local Sketches: { [string]: { Sketch } } = {
 	Village = {
-		{ Id = "Village_1", Icon = "Drop", Name = { "The Ring of Ink", "Der Tintenring" }, Hint = { "High above the blue spring", "Hoch über der blauen Quelle" } },
+		{ Id = "Village_1", Icon = "Drop", Name = { "The Ring of Ink", "Der Tintenring" }, Hint = { "Up on the great inkwell", "Oben auf dem großen Tintenfass" } },
 		{ Id = "Village_2", Icon = "Sun", Name = { "Above the Roofs", "Über den Dächern" }, Hint = { "On a roof beside the drum", "Auf einem Dach neben der Trommel" } },
 		{ Id = "Village_3", Icon = "Parasol", Name = { "Warm Wind", "Warmer Wind" }, Hint = { "Where the warm air ends", "Wo die warme Luft aufhört" } },
 		{ Id = "Village_4", Icon = "Crown", Name = { "The Back Door", "Die Hintertür" }, Hint = { "Behind the castle", "Hinter dem Schloss" } },

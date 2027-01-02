@@ -136,7 +136,7 @@ return function(root: Frame, trove: any, Client: any): any
 		end,
 		Update = function(dt: number)
 			if not current then
-				if #queue > 0 and not Client.Talk.Current and not Client.Interface.Window then
+				if #queue > 0 and not Client.Talk.Current then
 					begin(table.remove(queue, 1))
 				end
 				return
