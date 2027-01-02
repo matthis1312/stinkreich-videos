@@ -31,7 +31,7 @@ return function(root: Frame, trove: any, Client: any): any
 		local scale = UI.new("UIScale", face)
 		face.AnchorPoint = Vector2.new(0.5, 0.5)
 		face.Position = UDim2.fromScale(0.5, 0.5)
-		if Client.Device.Kind == "Keys" then
+		if Client.Device.Kind ~= "Touch" then
 			local key = UI.key(button, entry[1], 22)
 			key.AnchorPoint = Vector2.new(0.5, 0.5)
 			key.Position = UDim2.new(0.5, 0, 1, 2)

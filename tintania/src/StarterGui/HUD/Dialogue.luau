@@ -28,7 +28,7 @@ return function(root: Frame, trove: any, Client: any): any
 	local current = nil
 	local letters, total = 0, 0
 	local window = nil
-	local nextButton = UI.button(row, { Text = Words.get("Next"), Style = "Go", Action = "Talk", Height = 48 }, function()
+	local nextButton = UI.button(row, { Name = "Next", Text = Words.get("Next"), Style = "Go", Action = "Talk", Height = 48 }, function()
 		if letters < total then
 			letters = total
 		else
@@ -70,7 +70,7 @@ return function(root: Frame, trove: any, Client: any): any
 		text.MaxVisibleGraphemes = 0
 		if entry.Window then
 			local name = entry.Window
-			window = UI.button(row, { Text = Words.get(if name == "Atelier" then "Shop" else "Book"), Icon = if name == "Atelier" then "Shop" else "Book", Style = entry.Object.Hue, Height = 48 }, function()
+			window = UI.button(row, { Name = "Open", Text = Words.get(if name == "Atelier" then "Shop" else "Book"), Icon = if name == "Atelier" then "Shop" else "Book", Style = entry.Object.Hue, Action = name, Height = 48 }, function()
 				Client.Interface.open(name)
 			end, { LayoutOrder = 1 })
 		end

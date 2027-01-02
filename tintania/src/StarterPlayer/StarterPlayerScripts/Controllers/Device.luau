@@ -45,16 +45,17 @@ local KEYS: { [any]: string } = {
 	[K.ButtonL1] = "Previous",
 	[K.ButtonX] = "Talk",
 	[K.ButtonB] = "Back",
+	[K.ButtonY] = "Settings",
 	[K.DPadUp] = "Map",
 	[K.DPadLeft] = "Atelier",
 	[K.DPadRight] = "Sketchbook",
 	[K.DPadDown] = "Tasks",
 }
 
--- What is written on the buttons of the interface
+-- What is written on the buttons of the interface. "@Left" is not a word but an icon.
 local NAMES: { [string]: { [string]: string } } = {
 	Keys = { Red = "1", Yellow = "2", Blue = "3", Next = "Q", Talk = "E", Atelier = "B", Sketchbook = "K", Tasks = "J", Map = "M", Settings = "P", Jump = "Space" },
-	Pad = { Next = "RB", Previous = "LB", Paint = "RT", Talk = "X", Back = "B", Jump = "A" },
+	Pad = { Next = "RB", Previous = "LB", Paint = "RT", Talk = "X", Back = "B", Jump = "A", Atelier = "@Left", Sketchbook = "@Right", Tasks = "@Down", Map = "@Up", Settings = "Y" },
 	Touch = {},
 }
 

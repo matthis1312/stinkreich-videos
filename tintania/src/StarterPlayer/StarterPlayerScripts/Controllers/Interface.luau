@@ -202,23 +202,69 @@ end
 --------------------------------------------------------------------------------
 local window: any = nil
 local windowArgument: any = nil
+local title: any = nil
 
--- Puts the gamepad focus on something sensible
-function Interface.select(item: GuiObject?)
-	GuiService.SelectedObject = if Client.Device.Kind == "Pad" then item else nil
+-- Can a gamepad stand on this button?
+local function steady(item: any, root: Instance): boolean
+	if not item or not item:IsA("GuiButton") or not item.Active or not item.Selectable or not item:IsDescendantOf(root) then
+		return false
+	end
+	while item ~= root do
+		if item:IsA("GuiObject") and not item.Visible then
+			return false
+		end
+		item = item.Parent
+	end
+	return true
 end
 
-local function firstButton(root: Instance): GuiObject?
-	local best: GuiObject?, order = nil, math.huge
+-- The best button by a rank; the lowest one wins
+local function bestButton(root: Instance, rank: (any) -> number): GuiObject?
+	local best: GuiObject?, lowest = nil, math.huge
 	for _, item in root:GetDescendants() do
-		if item:IsA("GuiButton") and item.Visible and item.Active and item.Selectable then
-			local rank = item.SelectionOrder * 100000 + item.AbsolutePosition.Y * 10 + item.AbsolutePosition.X * 0.1
-			if rank < order then
-				best, order = item, rank
+		if item:IsA("GuiButton") and steady(item, root) then
+			local value = rank(item)
+			if value < lowest then
+				best, lowest = item, value
 			end
 		end
 	end
 	return best
+end
+
+--[[
+	A gamepad always stands on a button while a window or the title is open. Pressing one
+	often builds its surroundings anew; then the same button, or the closest one, is taken.
+]]
+local held = { Window = "", Name = "", At = Vector2.zero }
+
+local function keepFocus()
+	local view = if Interface.Window then window elseif Interface.Title then title else nil
+	if not view or Client.Device.Kind ~= "Pad" or not view.Root.Visible then
+		held.Window = ""
+		return
+	end
+	local root = view.Root
+	local current = GuiService.SelectedObject :: any
+	if not steady(current, root) then
+		if held.Window == view.Name then
+			current = bestButton(root, function(item)
+				return (item.AbsolutePosition + item.AbsoluteSize / 2 - held.At).Magnitude + (if item.Name == held.Name then 0 else 300)
+			end)
+		elseif steady(view.Api.Focus, root) then
+			current = view.Api.Focus
+		elseif not view.Api.Focus then
+			current = bestButton(root, function(item)
+				return item.SelectionOrder * 100000 + item.AbsolutePosition.Y * 10 + item.AbsolutePosition.X * 0.1
+			end)
+		else
+			return
+		end
+		GuiService.SelectedObject = current
+	end
+	if current then
+		held.Window, held.Name, held.At = view.Name, current.Name, current.AbsolutePosition + current.AbsoluteSize / 2
+	end
 end
 
 local function show(name: string, argument: any, fresh: boolean)
@@ -234,13 +280,6 @@ local function show(name: string, argument: any, fresh: boolean)
 	end
 	refresh()
 	Interface.Changed:Fire(name)
-	if Client.Device.Kind == "Pad" then
-		task.delay(0.05, function()
-			if window and Interface.Window == name then
-				Interface.select(window.Api.Focus or firstButton(window.Root))
-			end
-		end)
-	end
 end
 
 function Interface.open(name: string, argument: any)
@@ -281,8 +320,6 @@ end
 --------------------------------------------------------------------------------
 -- TITLE
 --------------------------------------------------------------------------------
-local title: any = nil
-
 -- The title screen calls this when somebody has pressed Play
 function Interface.play()
 	if not Interface.Title then
@@ -294,6 +331,8 @@ function Interface.play()
 		unmount(title)
 		title = nil
 	end
+	-- A gamepad would still stand on Play otherwise, and its buttons would mean nothing else
+	GuiService.SelectedObject = nil
 	refresh()
 	local views = Interface.Views
 	if views.Banner and views.Banner.Arrive then
@@ -387,6 +426,7 @@ function Interface.Update(dt: number)
 			end
 		end
 	end
+	keepFocus()
 	-- The loading screen waits for this
 	if not announced and Client.Canvas.Ready and Client.Land.Ready then
 		announced = true

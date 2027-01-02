@@ -47,7 +47,7 @@ return function(root: Frame, trove: any, Client: any): any
 
 	local leaving: number? = nil
 	local started = 0
-	local play = UI.button(root, { Text = Words.get("Play"), Icon = "Brush", Style = "Go", Width = if compact then 250 else 310, Height = if compact then 72 else 90, TextSize = if compact then 38 else 48, Lip = 10 }, function()
+	local play = UI.button(root, { Name = "Play", Text = Words.get("Play"), Icon = "Brush", Style = "Go", Width = if compact then 250 else 310, Height = if compact then 72 else 90, TextSize = if compact then 38 else 48, Lip = 10 }, function()
 		if not leaving and Client.Movement.Root then
 			leaving = 0
 			started = os.clock()
@@ -113,7 +113,6 @@ return function(root: Frame, trove: any, Client: any): any
 			if clock > 1.9 and not play.Root.Visible then
 				play.Root.Visible = true
 				UI.popIn(play.Root, 0.5)
-				Client.Interface.select(play.Root)
 			end
 			if clock > DREAM and not Client.Canvas.Dreaming and not leaving then
 				dream(true)

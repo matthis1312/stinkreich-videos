@@ -461,15 +461,29 @@ end
 -- A key cap showing what to press for an action on the current device.
 local caps: { any } = {}
 
+local function printKey(cap: any)
+	local name = UI.KeyName(cap.Action)
+	local icon = string.match(name, "^@(.+)")
+	cap.Label.Text = if icon then "" else name
+	cap.Label.Visible = icon == nil
+	cap.Icon.Frame.Visible = icon ~= nil
+	if icon then
+		cap.Icon:Set(icon)
+	end
+	cap.Frame.Visible = name ~= ""
+end
+
 function UI.key(parent: Instance, action: string, size: number?): Frame
 	local height = size or 26
 	local item = UI.new("Frame", parent, { Name = "Key", Size = fromOffset(height, height), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = C.Ink })
 	UI.corner(item, height * 0.3)
 	UI.pad(item, 6, 0)
-	local label = UI.text(item, UI.KeyName(action), "Large", { Size = fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X, TextSize = math.floor(height * 0.66), TextColor3 = C.Paper, TextXAlignment = Enum.TextXAlignment.Center })
+	local label = UI.text(item, "", "Large", { Size = fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X, TextSize = math.floor(height * 0.66), TextColor3 = C.Paper, TextXAlignment = Enum.TextXAlignment.Center })
 	UI.new("UISizeConstraint", item, { MinSize = Vector2.new(height, height) })
-	item.Visible = label.Text ~= ""
-	table.insert(caps, { Frame = item, Label = label, Action = action })
+	local icon = UI.icon(item, "Left", math.floor(height * 0.72), C.Paper, { AnchorPoint = Vector2.new(0.5, 0.5), Position = fromScale(0.5, 0.5), Thickness = 4 })
+	local cap = { Frame = item, Label = label, Icon = icon, Action = action }
+	table.insert(caps, cap)
+	printKey(cap)
 	return item
 end
 
@@ -480,8 +494,7 @@ function UI.refreshKeys()
 		if not cap.Frame.Parent then
 			table.remove(caps, index)
 		else
-			cap.Label.Text = UI.KeyName(cap.Action)
-			cap.Frame.Visible = cap.Label.Text ~= ""
+			printKey(cap)
 		end
 	end
 end

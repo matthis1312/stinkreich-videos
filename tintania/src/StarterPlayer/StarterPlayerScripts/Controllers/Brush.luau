@@ -109,6 +109,22 @@ local function hidden(at: Vector3, model: Model?): boolean
 	return true
 end
 
+-- The thing that a ray really meets, if it is one to paint, and the place it meets
+local function meet(ray: Ray, reach: number): (any, Vector3?)
+	sight.FilterDescendantsInstances = { own.Character }
+	local hit = Workspace:Raycast(ray.Origin, ray.Direction.Unit * reach, sight)
+	local model = hit and hit.Instance:FindFirstAncestorOfClass("Model")
+	while model do
+		local id = model:GetAttribute("Id")
+		local object = id and Client.Canvas.Objects[id]
+		if object and object.Model == model then
+			return object, hit.Position
+		end
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	return nil, if hit then hit.Position else nil
+end
+
 local function consider(list: { any }, entry: any, score: number)
 	entry.Score = score
 	table.insert(list, entry)
@@ -129,6 +145,10 @@ local function aim(ray: Ray?): any
 	local flat = Vector3.new(look.X, 0, look.Z)
 	flat = if flat.Magnitude > 0.05 then flat.Unit else Vector3.zAxis
 	local list = {}
+	local met, spot: any = nil, nil
+	if ray then
+		met, spot = meet(ray, range + 90)
+	end
 	local function weigh(box: any, entry: any, bonus: number)
 		local distance = Extents.distance(box, position)
 		entry.Far = distance > range
@@ -137,15 +157,28 @@ local function aim(ray: Ray?): any
 				return
 			end
 			local gap, depth, at = miss(ray, box)
-			-- Small things far away deserve a little help
-			if gap < WIDE then
+			local score = gap * 12 + depth * 0.004 + bonus + (if entry.Far then 1 else 0)
+			if met and entry.Object == met then
+				entry.At = spot
+				consider(list, entry, depth * 0.004 - 0.4 + (if entry.Far then 1 else 0))
+			elseif depth < 0.01 then
+				-- The camera stands within the outline of something large, beside a castle for
+				-- example. That is only meant when nothing else is.
+				entry.At = Extents.nearest(box, spot or position)
+				consider(list, entry, score + 0.6)
+			elseif gap < WIDE then
+				-- Small things far away deserve a little help
 				entry.At = at
-				consider(list, entry, gap * 12 + depth * 0.004 + bonus + (if entry.Far then 1 else 0))
+				consider(list, entry, score)
 			end
 		elseif not entry.Far then
 			local offset = box.Frame.Position - position
 			local level = Vector3.new(offset.X, 0, offset.Z)
-			local angle = if distance < 3 then 0.2 else math.acos(math.clamp(level.Unit:Dot(flat), -1, 1))
+			local angle = math.acos(math.clamp((if level.Magnitude > 0.05 then level.Unit else flat):Dot(flat), -1, 1))
+			if distance < 3 then
+				-- Close to something large its middle can be anywhere
+				angle = 0.1 + math.min(angle, 1.6) * 0.3
+			end
 			if angle < FRONT then
 				entry.At = Extents.nearest(box, position)
 				consider(list, entry, angle + distance / range * 0.9 + bonus)

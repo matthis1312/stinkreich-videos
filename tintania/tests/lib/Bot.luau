@@ -50,7 +50,6 @@ end
 function Bot:walk(goal, near, seconds)
 	local pilot = self.pilot
 	local deadline = self:time() + (seconds or 20)
-	local space = if pilot.c.Device.Kind == "Pad" then K.ButtonA else K.Space
 	local best, since = math.huge, self:time()
 	local around, turn = 0, 0
 	while self:time() < deadline do
@@ -74,9 +73,9 @@ function Bot:walk(goal, near, seconds)
 			around = self:time() + 1.1 + (self.Stuck % 2) * 0.6
 			since, best = around, math.huge
 		elseif self:time() - since > 0.5 then
-			pilot:press(space)
+			pilot:jump(true)
 			pilot:run(0.1)
-			pilot:release(space)
+			pilot:jump(false)
 		end
 		pilot:look(direction)
 		pilot:stick(0, -1)
@@ -117,6 +116,7 @@ function Bot:paint(object, seconds)
 	local deadline = self:time() + (seconds or 60)
 	local range = self.c.State.brush().Range
 	local near = range - 14
+	local failed = 0
 	while not object.Done and self:time() < deadline do
 		local base = nil
 		for _, name in { "Red", "Yellow", "Blue" } do
@@ -148,7 +148,8 @@ function Bot:paint(object, seconds)
 		pilot:aim(at)
 		pilot:run(self.React)
 		local target = self.c.Brush.Target
-		if pilot.c.Device.Kind == "Keys" and (not target or target.Id ~= object.Id) then
+		if failed > 2 or (pilot.c.Device.Kind == "Keys" and (not target or target.Id ~= object.Id)) then
+			failed = 0
 			-- Something else is in front of it
 			near = math.max(near - 9, 6)
 			local way = (at - pilot:position()) * FLAT
@@ -160,13 +161,15 @@ function Bot:paint(object, seconds)
 			end
 			continue
 		end
-		for _ = 1, object.Left[base] or 0 do
+		local before = object.Left[base] or 0
+		for _ = 1, before do
 			if self:pots()[base] > 0 and self.c.Brush.wants({ Id = object.Id, Object = object }, base) > 0 then
 				pilot:splash(at)
 				pilot:run(self.c.State.brush().Cooldown + 0.03)
 			end
 		end
 		pilot:run(0.25)
+		failed = if (object.Left[base] or 0) < before then 0 else failed + 1
 	end
 	return object.Done
 end
@@ -179,6 +182,16 @@ function Bot:grey(test)
 	end)
 end
 
+-- Begins a conversation or goes on with it, the way it is done on the device
+function Bot:speak()
+	local pilot, kind = self.pilot, self.c.Device.Kind
+	if kind == "Touch" then
+		pilot:click(if self.c.Talk.Current then "Dialogue/Next" else "Signs/Talk")
+	else
+		pilot:tap(if kind == "Pad" then K.ButtonX else K.E)
+	end
+end
+
 function Bot:talk(name)
 	local pilot = self.pilot
 	local object = nil
@@ -189,8 +202,7 @@ function Bot:talk(name)
 	end
 	self:walk(object.Position, 7, 30)
 	pilot:run(0.4)
-	local key = if pilot.c.Device.Kind == "Pad" then K.ButtonX else K.E
-	pilot:tap(key)
+	self:speak()
 	pilot:run(0.3)
 	local spoke = self.c.Talk.Current ~= nil
 	for _ = 1, 8 do
@@ -198,7 +210,7 @@ function Bot:talk(name)
 			break
 		end
 		pilot:run(1.5)
-		pilot:tap(key)
+		self:speak()
 		pilot:run(0.3)
 	end
 	return spoke
@@ -285,10 +297,6 @@ end
 --------------------------------------------------------------------------------
 -- TOYS
 --------------------------------------------------------------------------------
-function Bot:key()
-	return if self.pilot.c.Device.Kind == "Pad" then K.ButtonA else K.Space
-end
-
 -- The painted thing of a kind that is nearest to a place
 function Bot:toy(fn, x, z)
 	local best, closest = nil, math.huge
@@ -310,10 +318,10 @@ end
 
 -- Steers to a point with the parasol open. Ends when `done` says so, or on the ground.
 function Bot:glide(goal, seconds, done)
-	local pilot, key = self.pilot, self:key()
+	local pilot = self.pilot
 	local movement = self.c.Movement
 	local deadline = self:time() + seconds
-	pilot:press(key)
+	pilot:jump(true)
 	while self:time() < deadline do
 		if done and done() then
 			break
@@ -331,7 +339,7 @@ function Bot:glide(goal, seconds, done)
 		end
 	end
 	pilot:stick(0, 0)
-	pilot:release(key)
+	pilot:jump(false)
 	pilot:run(0.1)
 	return done ~= nil and done()
 end
@@ -354,14 +362,16 @@ function Bot:bounce(object, goal, seconds, done)
 	return high, high
 end
 
--- Warm air: stays in it until `height` (of the feet) is reached, then steers to the goal
-function Bot:rise(object, height, goal, done)
-	local pilot, key = self.pilot, self:key()
+-- Warm air: stays in it until `height` (of the feet) is reached. Jump is still held then.
+function Bot:rise(object, height)
+	local pilot = self.pilot
 	local from = self:top(object)
 	self.actor:teleport(from + Vector3.new(0, 4, 0))
-	pilot:tap(key, 0.1)
+	pilot:jump(true)
+	pilot:run(0.1)
+	pilot:jump(false)
 	pilot:run(0.15)
-	pilot:press(key)
+	pilot:jump(true)
 	local high = -math.huge
 	pilot:run(9, function()
 		local offset = (from - pilot:position()) * FLAT
@@ -374,16 +384,50 @@ function Bot:rise(object, height, goal, done)
 		high = math.max(high, pilot:position().Y - 3)
 		return high >= height
 	end)
-	if goal and high >= height then
-		return self:glide(goal, 6, done), high
-	end
-	pilot:release(key)
+	-- The parasol stays open: what follows decides where to
 	return high >= height, high
+end
+
+-- Gets to a point by all means a player has: running, jumping whenever it is higher or the way
+-- is blocked, and the open parasol while falling. Ends when `done` says so.
+function Bot:reach(goal, seconds, done)
+	local pilot = self.pilot
+	local movement = self.c.Movement
+	local deadline = self:time() + seconds
+	local held, since, closest = movement.holdsJump(), self:time(), math.huge
+	while self:time() < deadline and not done() do
+		local offset = (goal - pilot:position()) * FLAT
+		if offset.Magnitude > 0.8 then
+			pilot:look(offset.Unit)
+			pilot:stick(0, -1)
+		else
+			pilot:stick(0, 0)
+		end
+		if offset.Magnitude < closest - 0.5 then
+			closest, since = offset.Magnitude, self:time()
+		end
+		local stands = movement.Mode == "Walk"
+		local wants = if stands then goal.Y > pilot:position().Y + 2.5 or self:time() - since > 0.4 else true
+		if stands and held then
+			-- It has to be let go before the next jump counts
+			pilot:jump(false)
+			held = false
+		elseif wants and not held then
+			pilot:jump(true)
+			held = true
+		end
+		pilot:run(0.05)
+	end
+	if held then
+		pilot:jump(false)
+	end
+	pilot:stick(0, 0)
+	return done()
 end
 
 -- Over stepping stones: runs and jumps from one to the next
 function Bot:hops(points)
-	local pilot, key = self.pilot, self:key()
+	local pilot = self.pilot
 	for _, point in points do
 		local deadline = self:time() + 5
 		local landed = false
@@ -393,15 +437,15 @@ function Bot:hops(points)
 			pilot:stick(0, if offset.Magnitude > 1.5 then -1 else 0)
 			if self.c.Movement.Mode == "Walk" then
 				landed = offset.Magnitude < 4 and math.abs(pilot:position().Y - 3 - point.Y) < 3
-				pilot:release(key)
+				pilot:jump(false)
 				pilot:run(0.05)
 				if not landed then
-					pilot:press(key)
+					pilot:jump(true)
 				end
 			end
 			pilot:run(0.05)
 		end
-		pilot:release(key)
+		pilot:jump(false)
 		pilot:stick(0, 0)
 		if not landed then
 			return false, point
@@ -432,9 +476,9 @@ function Bot:gateway(object)
 	elseif object.Fn == "Bounce" then
 		local top = object.Model:FindFirstChild("Top", true).WorldPosition
 		self:walk(top, 2, 30)
-		pilot:press(K.Space)
+		pilot:jump(true)
 		pilot:run(0.3)
-		pilot:release(K.Space)
+		pilot:jump(false)
 	elseif object.Fn == "Stream" then
 		self:walk(object.Model:FindFirstChild("P1", true).WorldPosition, 1.5, 30)
 	else

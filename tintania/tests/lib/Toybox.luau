@@ -91,6 +91,7 @@ function Toybox.try(set, districts)
 			local from = bot:top(object)
 			local wanted = from.Y + model:GetAttribute("Height") - 4
 			local ok, high = bot:rise(object, wanted)
+			pilot:jump(false)
 			world:check(`{name} lifts to the top`, ok, `{high} {wanted}`)
 		elseif object.Fn == "Stream" then
 			local first = model:FindFirstChild("P1", true).WorldPosition

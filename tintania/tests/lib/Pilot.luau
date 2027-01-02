@@ -85,7 +85,7 @@ end
 -- Tells the game which device is in front of it, like the first touch of a button does.
 function Pilot:wake()
 	if self.client.context.input.gamepad then
-		self:tap(K.ButtonY)
+		self:tap(K.ButtonL3)
 	end
 	self:run(0.2)
 end
@@ -121,6 +121,18 @@ function Pilot:release(key)
 end
 function Pilot:tap(key, hold)
 	self.emulator:tap(self.client, key, hold)
+end
+
+-- Holds or releases jump: the space bar, a button, or the engine's own touch button
+function Pilot:jump(down)
+	local kind = self.c.Device.Kind
+	if kind == "Touch" then
+		self.client.context.input.jump = down
+	elseif down then
+		self:press(if kind == "Pad" then K.ButtonA else K.Space)
+	else
+		self:release(if kind == "Pad" then K.ButtonA else K.Space)
+	end
 end
 
 -- Turns the camera so that it looks along `direction`.

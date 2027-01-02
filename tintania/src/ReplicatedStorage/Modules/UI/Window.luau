@@ -31,7 +31,7 @@ function Window.new(root: Frame, trove: any, Client: any, name: string, hue: str
 	UI.tape(sheet, Words.get(name), hue, { Position = UDim2.fromOffset(26, if compact then -16 else -24) }, if compact then 28 else 38)
 	local close = UI.button(sheet, { Icon = "Close", Style = "Red", Width = 50, Height = 50, Name = "Close", Sound = "Close" }, function()
 		Client.Interface.close()
-	end, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, if compact then 10 else 16, 0, if compact then -10 else -18), ZIndex = 5 })
+	end, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, if compact then 10 else 16, 0, if compact then -10 else -18), ZIndex = 5, SelectionOrder = 9 })
 	if drops then
 		local purse = UI.new("Frame", sheet, { Name = "Purse", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, if compact then -58 else -60, 0, if compact then -12 else -20), Size = UDim2.fromOffset(0, 42), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = C.White, ZIndex = 4 })
 		UI.corner(purse, 0.5)
