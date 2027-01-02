@@ -184,8 +184,9 @@ local function ashgate(root, ctx)
 	PartKit.cylinder(model, CF(0, y - 0.9, 468), 13, 2.5, P.KeepFloor)
 	-- Fountain with a headless king: water still runs black
 	PartKit.cylinder(model, CF(0, y + 1, 468), 8, 2.4, P.KeepTrim)
-	PartKit.cylinder(model, CF(0, y + 1.3, 468), 6.9, 2.2, PartKit.with(P.Water, { Color = Color3.fromRGB(70, 84, 150) }))
+	local basin = PartKit.cylinder(model, CF(0, y + 1.3, 468), 6.9, 2.2, PartKit.with(P.Water, { Color = Color3.fromRGB(70, 84, 150) }))
 	PartKit.cylinder(model, CF(0, y + 3, 468), 1.7, 6, P.KeepDark)
+	Village.spouts(model, basin, CF(0, y + 2.4, 468))
 	Statues.knight(model, CF(0, y + 4.6, 468) * A(0, rad(180), 0), 0.62, { Broken = true })
 	for index = 0, 7 do
 		local angle = index / 8 * math.pi * 2 + rad(22)

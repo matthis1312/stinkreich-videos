@@ -14,6 +14,7 @@ local EventBus = require(ServerScriptService.EventBus)
 local Motion = require(ServerScriptService.EnemyService.Motion)
 local Net = require(ReplicatedStorage.Modules.Net)
 local Props = require(script.Parent.Kits.Props)
+local Relics = require(script.Parent.Kits.Relics)
 local Radiance = require(script.Parent.Radiance)
 local Services = require(ServerScriptService.Services)
 local WorldContent = require(ReplicatedStorage.Configurations.WorldContent)
@@ -158,7 +159,9 @@ function Content.build(regions: { [string]: boolean })
 	end
 	for _, entry in WorldContent.Inspectables do
 		if included(entry.Position) then
-			local root = Props.inspectable(parent, Content.drop(entry.Position), entry.Id, entry.Action, entry.Label, entry.Color)
+			local position = Content.drop(entry.Position)
+			local root = Props.inspectable(parent, position, entry.Id, entry.Action, entry.Label, entry.Color)
+			Relics.place(parent, position, entry.Id, entry.Quest)
 			root:SetAttribute("Quest", entry.Quest)
 			onUse(root, inspect(entry))
 		end

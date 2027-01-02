@@ -159,6 +159,7 @@ return function(root: Frame, trove: any, Client: any)
 			if not current then
 				return
 			end
+			Dialogue.Speaking = shown < total
 			if shown < total then
 				shown = math.min(shown + dt * SPEED, total)
 				line.MaxVisibleGraphemes = if shown >= total then -1 else math.floor(shown)

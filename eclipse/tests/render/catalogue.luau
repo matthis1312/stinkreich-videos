@@ -528,9 +528,10 @@ local function bodies()
 		prop("FlamePedestal", function(parent)
 			Props.flamePedestal(parent, origin, "Sample", roblox.Color3.fromRGB(255, 170, 90), "Sample")
 		end)
-		for _, entry in shared("Configurations/WorldLayout").Inspectables or {} do
-			prop("Inspect" .. entry.Id, function(parent)
-				Props.inspectable(parent, origin, entry.Id, entry.Action, entry.Label, entry.Color)
+		local Relics = emulator:serverModule("ServerScriptService/WorldService/Kits/Relics")
+		for _, id in { "Gravecap1", "Star1", "Book1", "TobinLocket", "RiftSouth" } do
+			prop("Relic" .. id, function(parent)
+				Relics.place(parent, origin, id, "Sample")
 			end)
 		end
 	end

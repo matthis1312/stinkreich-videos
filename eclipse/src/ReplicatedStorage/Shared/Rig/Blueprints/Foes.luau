@@ -349,52 +349,84 @@ local function wolf(B)
 	local fur, deep = paint(main, M.Fabric), paint(dark(main, 0.45), M.Fabric)
 	local bone, vein = paint(rgb(206, 196, 184), M.SmoothPlastic), glow(accent)
 	quadruped(B, { H = 2.25, L = 2.2, W = 0.46, FU = 1.05, FK = 1.1, BU = 1.2, BK = 1.25, NeckY = 0.35, NeckZ = 0.55, HeadY = 0.45, HeadZ = 0.6 })
+	local rough = paint(light(main, 0.1), M.Fabric)
 	B.on("Body")
-	B.egg({ 0, -0.02, 0 }, { 1.05, 1.15, 2.4 }, fur)
+	B.egg({ 0, 0.05, 0 }, { 0.94, 1.08, 2.5 }, fur)
+	B.egg({ 0, -0.2, -0.5 }, { 0.8, 0.86, 1.5 }, deep, { -10, 0, 0 })
 	B.on("Chest")
-	B.egg({ 0, 0.04, 0 }, { 1.3, 1.6, 1.7 }, fur)
-	B.block({ 0, 0.05, -0.05 }, { 1.36, 0.08, 0.5 }, vein, { 0, 0, 38 })
-	-- Ragged mane of spines
-	for index = 0, 5 do
-		B.cone({ (index % 2 - 0.5) * 0.34, 0.6, -0.35 + index * 0.26 }, 0.17, 0.95 - index * 0.07, 4, deep, { 40 + index * 4, 0, (index % 2 - 0.5) * -26 })
+	B.egg({ 0, 0.02, 0.04 }, { 1.06, 1.5, 1.5 }, fur)
+	B.pair(function()
+		B.egg({ 0.36, -0.06, 0 }, { 0.5, 1.14, 0.86 }, fur, { -14, 0, 6 })
+		-- The corruption breaks through the hide and runs down the shoulder
+		B.strap({ 0.34, 0.66, 0.12 }, { 0.58, 0.3, -0.06 }, 0.07, 0.06, vein, { 1, 0.5, 0 })
+		B.strap({ 0.58, 0.3, -0.06 }, { 0.6, -0.02, 0.16 }, 0.06, 0.06, vein, { 1, 0, 0 })
+		B.strap({ 0.6, -0.02, 0.16 }, { 0.58, -0.36, 0.02 }, 0.04, 0.06, vein, { 1, 0, 0 })
+	end)
+	-- Spines from the withers to the tail, tallest over the shoulders
+	for index = 0, 3 do
+		B.cone({ (index % 2 - 0.5) * 0.16, 0.6, -0.3 + index * 0.36 }, 0.15, 0.98 - index * 0.14, 4, bone, { 44 + index * 5, 0, (index % 2 - 0.5) * -20 })
 	end
 	B.on("Hips")
-	B.egg({ 0, 0, 0 }, { 1.05, 1.25, 1.3 }, fur)
-	for index = 0, 2 do
-		B.cone({ 0, 0.5, -0.5 + index * 0.4 }, 0.12, 0.55 - index * 0.08, 4, deep, { 48, 0, 0 })
+	B.egg({ 0, 0.04, 0 }, { 0.96, 1.18, 1.3 }, fur)
+	for index = 0, 1 do
+		B.cone({ 0, 0.5, -0.46 + index * 0.42 }, 0.11, 0.5 - index * 0.1, 4, bone, { 54, 0, 0 })
 	end
+
+	-- Neck and ruff: ragged fur that points backwards
 	B.on("Neck")
-	B.egg({ 0, 0.25, -0.25 }, { 0.92, 1.05, 1.35 }, fur, { 35, 0, 0 })
-	B.on("Head")
-	B.egg({ 0, 0.05, -0.1 }, { 0.86, 0.8, 1 }, fur)
-	B.wedge({ 0, -0.02, -0.76 }, { 0.46, 0.42, 0.85 }, fur, { 0, 180, 0 })
-	B.ball({ 0, 0.1, -1.18 }, 0.09, deep)
+	B.egg({ 0, 0.2, -0.16 }, { 0.84, 1.08, 1.3 }, fur, { 34, 0, 0 })
 	B.pair(function()
-		B.egg({ 0.27, 0.14, -0.48 }, { 0.22, 0.12, 0.16 }, vein, { 0, -14, 22 })
-		B.cone({ 0.28, 0.32, 0.12 }, 0.19, 0.62, 4, fur, { 22, 0, -14 })
-		B.cone({ 0.16, -0.14, -1.02 }, 0.05, 0.24, 4, bone, { 180, 0, 0 })
-		-- Bone plate over the brow
-		B.wedge({ 0.17, 0.3, -0.42 }, { 0.26, 0.12, 0.5 }, bone, { 0, 170, 0 })
+		B.taper({ 0.3, 0.52, -0.34 }, { 0.66, 0.24, 0.46 }, 0.2, rough, 0.2)
+		B.taper({ 0.34, 0.16, -0.4 }, { 0.62, -0.38, 0.14 }, 0.2, deep, 0.2)
+		B.taper({ 0.16, 0.74, -0.12 }, { 0.3, 0.78, 0.66 }, 0.17, deep, 0.2)
+		B.taper({ 0.14, -0.06, -0.5 }, { 0.2, -0.72, -0.22 }, 0.18, rough, 0.2)
+	end)
+	B.on("Head")
+	B.egg({ 0, 0.07, -0.06 }, { 0.72, 0.64, 0.88 }, fur)
+	B.egg({ 0, 0.01, -0.66 }, { 0.36, 0.32, 0.92 }, rough, { -5, 0, 0 })
+	B.taper({ 0, 0.26, -0.26 }, { 0, 0.14, -0.98 }, 0.12, deep, 0.2)
+	B.egg({ 0, 0.07, -1.1 }, { 0.2, 0.16, 0.16 }, deep)
+	B.pair(function()
+		-- Hollow sockets, slanted eyes
+		B.egg({ 0.24, 0.13, -0.38 }, { 0.16, 0.2, 0.3 }, deep, { 0, 16, 18 })
+		B.taper({ 0.2, 0.09, -0.52 }, { 0.36, 0.22, -0.28 }, 0.055, vein, 0.1)
+		B.taper({ 0.16, 0.24, -0.58 }, { 0.36, 0.34, -0.2 }, 0.075, bone, 0.1)
+		B.cone({ 0.24, 0.28, 0.1 }, 0.18, 0.66, 4, fur, { 16, 0, -16 })
+		B.taper({ 0.28, 0.34, -0.02 }, { 0.38, 0.78, 0.1 }, 0.06, deep, 0)
+		-- Cheek fur
+		B.taper({ 0.28, 0, -0.22 }, { 0.56, -0.24, 0.3 }, 0.15, deep, 0.2)
+		B.cone({ 0.13, -0.1, -0.96 }, 0.045, 0.26, 4, bone, { 180, 0, 0 })
 	end)
 	B.on("Jaw")
-	B.block({ 0, -0.1, -0.56 }, { 0.36, 0.15, 0.8 }, deep)
+	B.egg({ 0, -0.04, -0.5 }, { 0.3, 0.18, 0.8 }, deep, { -3, 0, 0 })
 	B.pair(function()
-		B.cone({ 0.13, -0.02, -0.86 }, 0.045, 0.2, 4, bone)
+		B.cone({ 0.1, 0, -0.78 }, 0.04, 0.2, 4, bone)
 	end)
 	B.on("Tail1")
-	B.egg({ 0, 0, 0.45 }, { 0.36, 0.36, 1.2 }, fur)
+	B.taper({ 0, 0, 0 }, { 0, 0, 1.04 }, 0.2, fur, 0.3)
 	B.on("Tail2")
-	B.cone({ 0, 0, 0 }, 0.24, 1.3, 5, deep, { 90, 0, 0 })
+	B.taper({ 0, 0, -0.12 }, { 0, 0.02, 1.24 }, 0.25, deep, 0.2)
+	B.taper({ 0, -0.1, 0 }, { 0, -0.3, 0.9 }, 0.16, rough, 0.1)
 	for _, name in { "FR", "FL", "BR", "BL" } do
 		local back = string.sub(name, 1, 1) == "B"
 		B.on(name .. "1")
-		B.limb(if back then 1.2 else 1.05, if back then 0.34 else 0.28, 0.17, fur)
+		if back then
+			B.egg({ 0, -0.24, -0.02 }, { 0.5, 1.04, 0.84 }, fur, { 8, 0, 0 })
+			B.taper({ 0, -0.3, 0 }, { 0, -1.34, 0 }, 0.21, fur, 0.2)
+		else
+			B.egg({ 0, -0.26, 0 }, { 0.42, 0.94, 0.56 }, fur)
+			B.taper({ 0, -0.3, 0 }, { 0, -1.18, 0 }, 0.18, fur, 0.2)
+		end
+		local lower = if back then 1.25 else 1.1
 		B.on(name .. "2")
-		B.limb(if back then 1.25 else 1.1, 0.17, 0.11, deep)
+		B.tube({ 0, 0, 0 }, { 0, -lower + 0.1, 0 }, 0.13, 0.1, deep)
+		-- Torn fur at the heel
+		B.taper({ 0, -0.1, 0.06 }, { 0, -0.62, 0.22 }, 0.1, rough, 0.2)
 		B.on(name .. "3")
-		B.egg({ 0, -0.02, -0.12 }, { 0.32, 0.24, 0.5 }, deep)
+		B.egg({ 0, 0, -0.04 }, { 0.32, 0.26, 0.4 }, deep)
 		for index = -1, 1, 2 do
-			B.cone({ index * 0.08, -0.04, -0.34 }, 0.045, 0.2, 4, bone, { -100, 0, 0 })
+			B.egg({ index * 0.085, -0.03, -0.2 }, { 0.17, 0.19, 0.32 }, deep)
+			B.cone({ index * 0.09, -0.05, -0.34 }, 0.04, 0.17, 4, bone, { -102, 0, 0 })
 		end
 	end
 	return { Kind = "Beast", Gait = "Quad", Grounded = true, Height = 3.6, Stride = 5.2, Reach = 0.95, Lift = 0.55, Hit = "QHit", Stagger = "QStagger", Death = "QDeath" }
@@ -583,49 +615,99 @@ end
 --------------------------------------------------------------------------------
 local function golem(B)
 	local main, accent = B.P.Main or rgb(96, 100, 116), B.P.Accent or rgb(120, 220, 255)
-	local stone, deep = paint(main, M.Slate), paint(dark(main, 0.4), M.Basalt)
-	local moss, core = paint(rgb(82, 118, 88), M.Grass), glow(accent)
+	local stone, pale = paint(main, M.Slate), paint(light(main, 0.14), M.Slate)
+	local deep, core = paint(dark(main, 0.4), M.Basalt), glow(accent)
+	local moss, fern = paint(rgb(82, 118, 88), M.Grass), paint(rgb(116, 164, 106), M.Grass)
 	B.humanoid({
 		Head = { 0, 1.42, -0.42 },
 		UpperArmR = { 1.45, 1.28, 0 }, UpperArmL = { -1.45, 1.28, 0 },
 		LowerArmR = { 0.1, -1.05, 0 }, LowerArmL = { -0.1, -1.05, 0 }, HandR = { 0, -1.1, 0 }, HandL = { 0, -1.1, 0 },
 	})
+	-- A weathered stone: two blocks turned against each other leave it without a straight edge
+	local stones = 0
+	local function rock(at, size, style, angles)
+		stones += 1
+		local a, lean = angles or { 0, 0, 0 }, if stones % 2 == 0 then 1 else -1
+		B.block(at, { size[1] * 0.97, size[2] * 0.97, size[3] * 0.97 }, style, a)
+		B.block(at, { size[1] * 0.95, size[2] * 0.93, size[3] * 0.96 }, style, { a[1] + 10 * lean, a[2] + 17 * lean, a[3] - 9 * lean })
+	end
+	local function strand(x, y, z, length)
+		B.taper({ x, y, z }, { x * 1.03, y - length, z * 1.05 }, 0.13, moss, 0.15)
+	end
 	B.on("Hips")
-	B.block({ 0, 0.1, 0 }, { 1.7, 0.85, 1.15 }, deep, { 0, 0, 0 })
-	B.block({ 0, 0.1, -0.56 }, { 0.66, 0.9, 0.24 }, stone, { 0, 0, 0 })
+	rock({ 0, 0.1, 0.02 }, { 1.62, 0.86, 1.16 }, deep)
+	B.wedge({ 0, -0.02, -0.66 }, { 0.72, 0.98, 0.3 }, stone, { 180, 0, 0 })
+
 	B.on("Torso")
-	B.egg({ 0, 0.85, 0.05 }, { 2.9, 2.1, 1.9 }, stone)
-	B.block({ 0, 1.25, 0.2 }, { 2.7, 0.95, 1.4 }, stone, { 8, 0, 0 })
-	B.block({ 0, 0.82, -0.82 }, { 1.15, 1.15, 0.3 }, deep, { 0, 0, 45 })
-	B.ball({ 0, 0.82, -0.88 }, 0.4, core)
-	B.pair(function()
-		B.block({ 0.72, 0.6, -0.78 }, { 0.08, 0.95, 0.12 }, core, { 0, 0, -36 })
-		B.block({ 1.5, 1.55, 0 }, { 1.15, 0.95, 1.35 }, stone, { 0, 6, -14 })
-		B.block({ 1.62, 2.02, 0.1 }, { 0.8, 0.3, 0.9 }, moss, { 0, 6, -14 })
-		B.crystal({ 1.5, 1.9, 0.35 }, 0.17, 0.85, core, { 20, 0, -24 })
+	B.egg({ 0, 0.85, 0.05 }, { 2.95, 2.2, 1.95 }, stone)
+	B.block({ 0, 1.32, 0.3 }, { 2.5, 0.84, 1.3 }, stone, { 12, 0, 0 })
+	-- The black sun it was built to watch
+	B.eclipse({ 0, 0.82, -0.95 }, 0.46, core, deep, 8, { -4, 0, 0 })
+	B.pair(function(side)
+		B.strap({ 0.66, 1.06, -0.9 }, { 1.0, 1.3, -0.7 }, 0.07, 0.08, core)
+		B.strap({ 1.0, 1.3, -0.7 }, { 1.06, 1.62, -0.58 }, 0.06, 0.08, core)
+		if side == 1 then
+			B.strap({ 0.3, 0.3, -0.92 }, { 0.5, -0.02, -0.76 }, 0.06, 0.08, core)
+		end
+		rock({ 1.5, 1.54, 0 }, { 1.16, 0.94, 1.36 }, stone, { 0, 6, -14 })
+		B.egg({ 1.46, 1.9, 0.1 }, { 1.12, 0.62, 1.2 }, moss, { 0, 6, -14 })
+		B.egg({ 1.74, 1.84, -0.3 }, { 0.72, 0.5, 0.74 }, moss, { 0, 30, -20 })
 	end)
-	B.block({ 0, 1.74, 0.25 }, { 1.6, 0.24, 0.9 }, moss, { 8, 0, 0 })
+	B.egg({ 0.1, 1.68, 0.44 }, { 1.9, 0.5, 1.06 }, moss, { 10, 0, 3 })
+	strand(-1.3, 1.95, -0.66, 0.62)
+	strand(-1.72, 1.86, -0.6, 0.94)
+	strand(1.66, 1.88, -0.62, 0.7)
+	strand(-0.5, 1.66, 0.94, 0.8)
+	strand(0.35, 1.68, 0.98, 1.1)
+	-- Long watches: crystals grew on one shoulder, a young tree on the other
+	B.crystal({ 1.5, 2.02, 0.3 }, 0.17, 0.8, core, { 20, 0, -24 })
+	B.crystal({ 1.78, 1.96, 0.02 }, 0.12, 0.5, core, { -12, 0, -38 })
+	B.tube({ -1.5, 2.06, 0.16 }, { -1.58, 2.5, 0.12 }, 0.07, 0.05, paint(rgb(104, 82, 76), M.Wood), true)
+	B.tube({ -1.58, 2.5, 0.12 }, { -1.42, 2.84, 0.2 }, 0.05, 0.04, paint(rgb(104, 82, 76), M.Wood), true)
+	B.egg({ -1.34, 2.94, 0.22 }, { 0.86, 0.6, 0.84 }, fern, { 0, 0, 10 })
+	B.egg({ -1.72, 2.78, 0.04 }, { 0.66, 0.5, 0.64 }, paint(rgb(96, 140, 96), M.Grass), { 0, 0, -12 })
+	B.egg({ -1.48, 3.2, 0.1 }, { 0.58, 0.44, 0.58 }, paint(rgb(138, 184, 120), M.Grass))
+	B.ball({ -1.16, 2.9, -0.16 }, 0.07, core)
+	B.ball({ -1.84, 2.72, -0.22 }, 0.06, core)
+	B.ball({ -1.5, 3.3, -0.14 }, 0.06, core)
+
+	-- A face somebody took their time over: heavy brow, straight nose, closed mouth
 	B.on("Head")
-	B.block({ 0, 0.4, 0 }, { 0.95, 0.9, 0.95 }, stone, { 4, 0, 0 })
-	B.block({ 0, 0.72, -0.1 }, { 1.1, 0.3, 1.1 }, deep, { 4, 0, 0 })
-	B.block({ 0, 0.44, -0.47 }, { 0.62, 0.12, 0.1 }, core, { 4, 0, 0 })
+	rock({ 0, 0.36, 0.02 }, { 0.98, 0.92, 0.92 }, stone, { 4, 0, 0 })
+	B.block({ 0, 0.68, -0.18 }, { 1.16, 0.26, 0.98 }, pale, { 8, 0, 0 })
+	B.wedge({ 0, 0.38, -0.56 }, { 0.2, 0.44, 0.22 }, pale, { 0, 180, 0 })
+	B.block({ 0, 0.08, -0.5 }, { 0.46, 0.05, 0.1 }, deep)
+	B.pair(function()
+		B.egg({ 0.25, 0.47, -0.49 }, { 0.25, 0.15, 0.14 }, core, { 0, 0, -7 })
+		B.block({ 0.53, 0.3, 0 }, { 0.16, 0.5, 0.34 }, deep)
+	end)
+	B.egg({ 0.04, 0.8, 0.04 }, { 1.02, 0.4, 0.92 }, moss)
+	strand(0.42, 0.84, -0.44, 0.4)
+	strand(-0.5, 0.82, -0.3, 0.62)
+
 	B.pair(function(side, suffix)
 		B.on("UpperArm" .. suffix)
-		B.block({ 0.1, -0.5, 0 }, { 0.72, 1.15, 0.72 }, deep)
+		rock({ 0.1, -0.5, 0 }, { 0.76, 1.12, 0.78 }, deep)
 		B.on("LowerArm" .. suffix)
-		B.block({ 0, -0.5, 0 }, { 1.02, 1.25, 1.02 }, stone, { 0, 12, 0 })
-		B.block({ 0.5, -0.5, 0 }, { 0.09, 0.9, 0.3 }, core, { 0, 12, 0 })
+		rock({ 0, -0.5, 0 }, { 1.02, 1.3, 1.04 }, stone, { 0, 12, 0 })
+		B.cyl({ 0, -0.94, 0 }, 0.58, 0.2, pale)
+		B.strap({ 0.58, -0.2, -0.1 }, { 0.62, -0.72, 0.06 }, 0.1, 0.08, core, { 1, 0, 0 })
 		B.on("Hand" .. suffix)
-		B.block({ 0, -0.38, 0 }, { 1.12, 0.95, 1.12 }, deep, { 0, 8, 0 })
+		rock({ 0, -0.3, 0 }, { 0.98, 0.72, 0.98 }, deep, { 0, 8, 0 })
 		for index = -1, 1 do
-			B.block({ index * 0.34, -0.82, -0.3 }, { 0.3, 0.42, 0.5 }, stone, { 24, 0, 0 })
+			B.block({ index * 0.36, -0.7, -0.24 }, { 0.3, 0.46, 0.38 }, stone, { 18, index * -6, index * 7 })
+			B.block({ index * 0.38, -1, -0.12 }, { 0.25, 0.4, 0.3 }, pale, { -20, index * -6, index * 4 })
 		end
+		B.block({ -0.56, -0.5, -0.24 }, { 0.28, 0.52, 0.3 }, stone, { 12, 0, 24 })
 		B.on("UpperLeg" .. suffix)
-		B.block({ 0.08, -0.38, 0 }, { 0.8, 0.95, 0.85 }, deep)
+		rock({ 0.08, -0.36, 0 }, { 0.84, 0.98, 0.88 }, deep)
 		B.on("LowerLeg" .. suffix)
-		B.block({ 0.08, -0.42, 0 }, { 0.95, 1.05, 1 }, stone, { 0, 6, 0 })
+		rock({ 0.08, -0.42, 0 }, { 0.98, 1.06, 1 }, stone, { 0, 6, 0 })
 		B.on("Foot" .. suffix)
-		B.block({ 0.08, -0.05, -0.16 }, { 1.1, 0.42, 1.35 }, deep)
+		B.block({ 0.08, -0.04, -0.04 }, { 1.08, 0.44, 1.1 }, deep)
+		for index = -1, 1 do
+			B.wedge({ 0.08 + index * 0.35, -0.07, -0.74 }, { 0.32, 0.38, 0.4 }, stone, { 0, index * -5, 0 })
+		end
 	end)
 	return { Kind = "Humanoid", Gait = "Heavy", Height = 5.8, Hit = "GHit", Stagger = "GStagger", Death = "GDeath" }
 end

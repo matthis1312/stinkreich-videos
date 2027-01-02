@@ -18,7 +18,7 @@ NpcConfig.Npcs = {
 		Title = "Keeper of the First Light",
 		Position = V3(8, 119, 866),
 		Face = V3(0, 0, 898),
-		Look = { Build = "Elder", Robe = rgb(74, 60, 104), Trim = rgb(226, 190, 120), Skin = rgb(214, 178, 156), Hair = rgb(226, 226, 236), Style = "Bun", Prop = "Lantern", Glow = rgb(255, 206, 130) },
+		Look = { Build = "Elder", Robe = rgb(74, 60, 104), Trim = rgb(226, 190, 120), Skin = rgb(214, 178, 156), Hair = rgb(226, 226, 236), Style = "Bun", Prop = "Lantern", Glow = rgb(255, 206, 130), Mood = "Kind", Extra = "Oriel" },
 		Voice = 0.82,
 		Greetings = {
 			{ After = "", Lines = { "You are staring at the Eclipse. Everyone does. It does not mind." } },
@@ -38,7 +38,7 @@ NpcConfig.Npcs = {
 		Title = "Ashgate Watch",
 		Position = V3(9, 35, 412),
 		Face = V3(0, 0, 440),
-		Look = { Build = "Guard", Robe = rgb(96, 98, 116), Trim = rgb(128, 44, 56), Skin = rgb(186, 142, 118), Hair = rgb(64, 52, 48), Style = "Short", Prop = "Sword", Cape = rgb(118, 38, 52) },
+		Look = { Build = "Guard", Robe = rgb(96, 98, 116), Trim = rgb(128, 44, 56), Skin = rgb(186, 142, 118), Hair = rgb(64, 52, 48), Style = "Short", Prop = "Sword", Cape = rgb(118, 38, 52), Mood = "Stern", Eyes = rgb(96, 128, 150), Extra = "Rourke" },
 		Voice = 0.7,
 		Greetings = {
 			{ After = "", Lines = { "Keep to the lit streets. The rest of town is technically still ours." } },
@@ -56,7 +56,7 @@ NpcConfig.Npcs = {
 		Title = "Smith of Ashgate",
 		Position = V3(41, 36, 490),
 		Face = V3(0, 0, 486),
-		Look = { Build = "Smith", Robe = rgb(98, 66, 52), Trim = rgb(60, 46, 42), Skin = rgb(166, 116, 92), Hair = rgb(120, 62, 40), Style = "Beard", Prop = "Hammer" },
+		Look = { Build = "Smith", Robe = rgb(98, 66, 52), Trim = rgb(60, 46, 42), Skin = rgb(166, 116, 92), Hair = rgb(120, 62, 40), Style = "Beard", Prop = "Hammer", Mood = "Cocky", Eyes = rgb(122, 84, 52), Extra = "Bram" },
 		Voice = 0.62,
 		Service = "Forge",
 		Shop = "Bram",
@@ -74,7 +74,7 @@ NpcConfig.Npcs = {
 		Title = "Apothecary",
 		Position = V3(30, 35, 455),
 		Face = V3(0, 0, 462),
-		Look = { Build = "Villager", Robe = rgb(66, 104, 92), Trim = rgb(196, 214, 190), Skin = rgb(232, 196, 172), Hair = rgb(52, 40, 52), Style = "Braid", Prop = "Satchel" },
+		Look = { Build = "Villager", Robe = rgb(66, 104, 92), Trim = rgb(196, 214, 190), Skin = rgb(232, 196, 172), Hair = rgb(52, 40, 52), Style = "Braid", Prop = "Satchel", Mood = "Kind", Eyes = rgb(74, 142, 108), Extra = "Mira" },
 		Voice = 1.12,
 		Shop = "Mira",
 		Greetings = {
@@ -91,7 +91,7 @@ NpcConfig.Npcs = {
 		Title = "Farmer, retired against his will",
 		Position = V3(-27, 35, 487),
 		Face = V3(0, 0, 478),
-		Look = { Build = "Elder", Robe = rgb(104, 88, 70), Trim = rgb(76, 62, 54), Skin = rgb(222, 180, 152), Hair = rgb(206, 200, 196), Style = "Hat", Prop = "Cane" },
+		Look = { Build = "Elder", Robe = rgb(104, 88, 70), Trim = rgb(76, 62, 54), Skin = rgb(222, 180, 152), Hair = rgb(206, 200, 196), Style = "Hat", Prop = "Cane", Mood = "Wise", Eyes = rgb(104, 120, 96), Extra = "Tobin" },
 		Voice = 0.76,
 		Greetings = {
 			{ After = "", Lines = { "Best turnips in the valley, before. Ask anybody. Well. Ask me." } },
@@ -107,7 +107,7 @@ NpcConfig.Npcs = {
 		Title = "The Seventh's Sister",
 		Position = V3(17, 65, 134),
 		Face = V3(0, 0, 146),
-		Look = { Build = "Ronin", Robe = rgb(44, 46, 72), Trim = rgb(196, 62, 78), Skin = rgb(238, 206, 184), Hair = rgb(34, 30, 46), Style = "Ponytail", Prop = "Katana", Cape = rgb(158, 44, 62) },
+		Look = { Build = "Ronin", Robe = rgb(44, 46, 72), Trim = rgb(196, 62, 78), Skin = rgb(238, 206, 184), Hair = rgb(34, 30, 46), Style = "Ponytail", Prop = "Katana", Cape = rgb(158, 44, 62), Mood = "Stern", Eyes = rgb(150, 52, 74), Extra = "Kaede" },
 		Voice = 1.02,
 		Greetings = {
 			{ After = "", Lines = { "Stand where I can see your feet. Feet are honest." } },
@@ -123,7 +123,7 @@ NpcConfig.Npcs = {
 		Title = "",
 		Position = V3(-98, 65, 88),
 		Face = V3(-60, 0, 82),
-		Look = { Build = "Spirit", Robe = rgb(196, 198, 226), Trim = rgb(140, 150, 220), Skin = rgb(226, 228, 246), Hair = rgb(226, 228, 246), Style = "Veil", Glow = rgb(170, 180, 255) },
+		Look = { Build = "Spirit", Robe = rgb(196, 198, 226), Trim = rgb(140, 150, 220), Skin = rgb(226, 228, 246), Hair = rgb(226, 228, 246), Style = "Veil", Glow = rgb(170, 180, 255), Mood = "Calm", Extra = "Veiled" },
 		Voice = 1.3,
 		Greetings = { { After = "", Lines = { "..." } }, { After = "TheHollowKing", Lines = { "He let go of the crown first. Then of the rest. Thank you for waiting." } } },
 		Topics = {},
@@ -134,7 +134,7 @@ NpcConfig.Npcs = {
 		Title = "Warden of Three Shrines",
 		Position = V3(-692, 57, 158),
 		Face = V3(-680, 0, 146),
-		Look = { Build = "Ranger", Robe = rgb(48, 86, 92), Trim = rgb(140, 246, 226), Skin = rgb(176, 130, 104), Hair = rgb(196, 226, 232), Style = "Long", Prop = "Bow", Cape = rgb(34, 66, 84) },
+		Look = { Build = "Ranger", Robe = rgb(48, 86, 92), Trim = rgb(140, 246, 226), Skin = rgb(176, 130, 104), Hair = rgb(196, 226, 232), Style = "Long", Prop = "Bow", Cape = rgb(34, 66, 84), Mood = "Calm", Eyes = rgb(64, 168, 160), Extra = "Nihla" },
 		Voice = 1.08,
 		Shop = "Nihla",
 		Greetings = {
@@ -152,7 +152,7 @@ NpcConfig.Npcs = {
 		Title = "Counts stars",
 		Position = V3(-934, 47, -106),
 		Face = V3(-910, 0, -92),
-		Look = { Build = "Child", Robe = rgb(120, 96, 176), Trim = rgb(255, 224, 150), Skin = rgb(240, 208, 186), Hair = rgb(150, 236, 224), Style = "Tuft" },
+		Look = { Build = "Child", Robe = rgb(120, 96, 176), Trim = rgb(255, 224, 150), Skin = rgb(240, 208, 186), Hair = rgb(150, 236, 224), Style = "Tuft", Mood = "Bright", Eyes = rgb(92, 122, 214), Extra = "Fen" },
 		Voice = 1.5,
 		Greetings = {
 			{ After = "", Lines = { "Shh. Ninety-one. Ninety-two. Oh, now I have to start again." } },
@@ -166,7 +166,7 @@ NpcConfig.Npcs = {
 		Title = "Last Foreman of Undermere",
 		Position = V3(190, -319, -52),
 		Face = V3(210, 0, -20),
-		Look = { Build = "Smith", Robe = rgb(62, 66, 88), Trim = rgb(96, 214, 255), Skin = rgb(150, 156, 178), Hair = rgb(208, 212, 226), Style = "Beard", Prop = "Hammer", Glow = rgb(96, 214, 255) },
+		Look = { Build = "Smith", Robe = rgb(62, 66, 88), Trim = rgb(96, 214, 255), Skin = rgb(150, 156, 178), Hair = rgb(208, 212, 226), Style = "Beard", Prop = "Hammer", Glow = rgb(96, 214, 255), Mood = "Stern", Apron = rgb(46, 48, 62), Extra = "Durn" },
 		Voice = 0.56,
 		Service = "Forge",
 		Shop = "Durn",
@@ -182,7 +182,7 @@ NpcConfig.Npcs = {
 		Title = "Archivist of Aetherion",
 		Position = V3(12, 522, -664),
 		Face = V3(0, 0, -640),
-		Look = { Build = "Scholar", Robe = rgb(226, 224, 240), Trim = rgb(232, 190, 104), Skin = rgb(204, 160, 134), Hair = rgb(94, 74, 122), Style = "Bun", Prop = "Book", Glow = rgb(255, 224, 150) },
+		Look = { Build = "Scholar", Robe = rgb(226, 224, 240), Trim = rgb(232, 190, 104), Skin = rgb(204, 160, 134), Hair = rgb(94, 74, 122), Style = "Bun", Prop = "Book", Glow = rgb(255, 224, 150), Mood = "Bright", Extra = "Thessaly" },
 		Voice = 1.16,
 		Shop = "Thessaly",
 		Greetings = {
@@ -197,7 +197,7 @@ NpcConfig.Npcs = {
 		Title = "She Who Waits",
 		Position = V3(716, 63, 122),
 		Face = V3(690, 0, 136),
-		Look = { Build = "Ranger", Robe = rgb(44, 34, 62), Trim = rgb(206, 96, 255), Skin = rgb(222, 196, 204), Hair = rgb(206, 190, 226), Style = "Hood", Prop = "Daggers", Cape = rgb(30, 20, 44), Glow = rgb(196, 90, 255) },
+		Look = { Build = "Ranger", Robe = rgb(44, 34, 62), Trim = rgb(206, 96, 255), Skin = rgb(222, 196, 204), Hair = rgb(206, 190, 226), Style = "Hood", Prop = "Daggers", Cape = rgb(30, 20, 44), Glow = rgb(196, 90, 255), Mood = "Cocky", Extra = "Vesper" },
 		Voice = 0.94,
 		Shop = "Vesper",
 		Greetings = {

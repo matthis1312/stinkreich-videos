@@ -76,7 +76,45 @@ local function wanted(part: BasePart): boolean
 	return false
 end
 
+-- What somebody already took is gone for them; the next pilgrim still finds it.
+local relics: { [Instance]: boolean } = {}
+
+local function present(model: Instance): boolean
+	local data = Client.State.Data
+	local quest, id = model:GetAttribute("Quest") or "", model:GetAttribute("Id")
+	if not data then
+		return model:GetAttribute("Early") == true
+	end
+	local active = data.Quests.Active[quest]
+	if active then
+		return not (active.Marks and active.Marks[id])
+	elseif data.Quests.Completed[quest] then
+		return model:GetAttribute("Lasting") == true
+	end
+	return model:GetAttribute("Early") == true
+end
+
+local function show(model: Instance)
+	local on = present(model)
+	if relics[model] == on then
+		return
+	end
+	relics[model] = on
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") then
+			item.LocalTransparencyModifier = if on then 0 else 1
+		elseif item:IsA("Light") then
+			item.Enabled = on
+		elseif item:IsA("ParticleEmitter") then
+			Client.Scenery.switch(item, on)
+		end
+	end
+end
+
 local function refresh()
+	for model in relics do
+		show(model)
+	end
 	for part in inspectables do
 		local on = wanted(part)
 		local prompt = part:FindFirstChildOfClass("ProximityPrompt")
@@ -225,7 +263,16 @@ function Interaction.Start()
 	for _, part in CollectionService:GetTagged("Inspectable") do
 		inspectables[part :: BasePart] = true
 	end
-	Client.State.watch("Quests.Active", refresh)
+	CollectionService:GetInstanceAddedSignal("Relic"):Connect(function(model)
+		task.defer(show, model)
+	end)
+	CollectionService:GetInstanceRemovedSignal("Relic"):Connect(function(model)
+		relics[model] = nil
+	end)
+	for _, model in CollectionService:GetTagged("Relic") do
+		show(model)
+	end
+	Client.State.watch("Quests", refresh)
 	refresh()
 end
 

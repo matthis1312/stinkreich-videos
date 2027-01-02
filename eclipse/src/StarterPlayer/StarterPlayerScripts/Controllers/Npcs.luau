@@ -42,6 +42,8 @@ local MARKS = {
 	Talk = { Text = "\u{2026}", Color = rgb(150, 220, 255) },
 }
 
+local BLINK = 0.15
+
 local holder: ScreenGui? = nil
 
 local function mark(npc: any): any
@@ -115,6 +117,7 @@ local function add(root: Instance)
 		Yaw = MathUtil.yawOf(root.CFrame.LookVector),
 		Scale = if config.Look.Build == "Child" then 0.72 else 1,
 		Skip = 0,
+		Blink = 1 + math.random() * 3,
 	}
 	Npcs.refresh()
 end
@@ -154,6 +157,22 @@ function Npcs.face(id: string): Vector3?
 		return nil
 	end
 	return if npc.Body then npc.Body:Point("Head", V3(0, 0.5 * npc.Scale, 0)) else npc.Root.Position + V3(0, 1.9, 0)
+end
+
+-- Eyes close for a moment every few seconds, mouths follow the words
+local function face(npc: any, step: number)
+	local actor = npc.Body.Actor
+	npc.Blink -= step
+	if npc.Blink <= -BLINK then
+		npc.Blink = if math.random() < 0.16 then 0.1 else 1.8 + math.random() * 3.6
+	end
+	actor.Lids = if npc.Blink < 0 then 1 - math.abs(npc.Blink / BLINK * 2 + 1) ^ 3 else 0
+	local open = 0
+	if Npcs.Talking == npc.Id and Client.Dialogue.Speaking then
+		local time = os.clock() * 15 * npc.Config.Voice
+		open = math.clamp(0.35 + math.sin(time) * 0.6 + math.sin(time * 0.37) * 0.4, 0, 1)
+	end
+	actor.Mouth = MathUtil.approach(actor.Mouth, open, 24, step)
 end
 
 local wait = 0
@@ -198,6 +217,7 @@ function Npcs.Update(dt: number)
 		end
 		npc.Yaw = MathUtil.lerpAngle(npc.Yaw, wanted, 1 - math.exp(-5 * step))
 		body.Actor.LookYaw = MathUtil.approach(body.Actor.LookYaw, look, 4, step)
+		face(npc, step)
 		body:Step(step, feet, npc.Yaw)
 		if npc.Mark and npc.Mark.Gui.Enabled then
 			npc.Mark.Gui.StudsOffsetWorldSpace = V3(0, (if npc.Scale < 1 then 2.7 else 4.3) + math.sin(os.clock() * 2.2) * 0.18, 0)

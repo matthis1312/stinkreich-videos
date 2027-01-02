@@ -22,6 +22,7 @@ local V3 = Vector3.new
 Dialogue.Current = nil :: any -- { Npc, Node, Lines, Choices, Quest }
 Dialogue.Changed = Signal.new() -- (current?)
 Dialogue.Trade = Signal.new() -- (shopId | "Forge", npcId)
+Dialogue.Speaking = false -- the line is still being written; mouths move along
 
 local framed: string? = nil
 local answered = false
@@ -63,6 +64,7 @@ end
 local function close()
 	if Dialogue.Current then
 		Dialogue.Current = nil
+		Dialogue.Speaking = false
 		framed = nil
 		Client.Npcs.talk(nil)
 		Client.Camera.release(0.6)

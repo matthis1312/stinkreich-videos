@@ -15,6 +15,7 @@
 	                                    moves its origin from here to rig.Targets[name]
 	  B.on(name)                        following shapes belong to this bone
 	  B.block / wedge / cyl / ball / egg / cone / crystal / tri / rod   shapes in bone space
+	  B.taper / tube / strap / eclipse  locks and folds, smooth limbs, flat bands, the sign of the black sun
 	  B.weapon(bone, itemId)            a weapon from ItemConfig in that hand
 	  B.pair(function(side, suffix))    runs twice: 1,"R" and -1,"L"
 	  B.P                               palette
@@ -364,6 +365,36 @@ function RigBuilder.build(name: string, options: any?): Rig
 	function B.rod(a: any, b: any, radius: number, style: any)
 		draw(function()
 			PartKit.rod(model, spot(a), spot(b), radius * scale, surface(style))
+		end)
+	end
+	-- Soft pointed lock or fold; `sink` is the share that reaches back behind `a`
+	function B.taper(a: any, b: any, radius: number, style: any, sink: number?)
+		draw(function()
+			PartKit.taper(model, spot(a), spot(b), radius * scale, surface(style), sink)
+		end)
+	end
+	-- Smooth limb between two joints: a rod with round ends. `open` leaves out the first
+	-- ball where another limb already ends in one.
+	function B.tube(a: any, b: any, first: number, last: number, style: any, open: boolean?)
+		if not open then
+			B.ball(a, first, style)
+		end
+		B.rod(a, b, (first + last) / 2, style)
+		B.ball(b, last, style)
+	end
+	-- Flat band from `a` to `b` whose broad side faces `normal` (the front by default)
+	function B.strap(a: any, b: any, width: number, thickness: number, style: any, normal: any?)
+		draw(function()
+			local from, to = spot(a), spot(b)
+			local face = if normal then V3(normal[1] * mirrored, normal[2], normal[3]) else -Vector3.zAxis
+			local frame = CFrame.lookAt((from + to) / 2, to, face)
+			PartKit.block(model, frame, V3(width * scale, thickness * scale, (to - from).Magnitude + thickness * scale), surface(style))
+		end)
+	end
+	-- The black sun in its ring, facing the front
+	function B.eclipse(position: any, radius: number, ring: any, disc: any, rays: number?, angles: any?)
+		draw(function()
+			PartKit.eclipse(model, frameOf(position, angles), radius * scale, surface(ring), surface(disc), rays)
 		end)
 	end
 	-- Tapered limb segment hanging down from the bone

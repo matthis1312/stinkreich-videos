@@ -330,16 +330,17 @@ local function ring(ctx: Context, center: CFrame, radius: number, count: number,
 	end
 end
 
+-- The branch itself curls around its light
 heads.Crook = function(ctx, y, gem)
-	local last = V3(0, y, 0)
-	for index = 1, 8 do
-		local angle = rad(-90 + index * 34)
-		local radius = 0.62 - index * 0.035
-		local spot = V3(math.sin(index * 1.3) * 0.05, y + 0.6 + math.sin(angle) * radius, math.cos(angle) * radius)
-		PartKit.bar(ctx.Parent, last, spot, 0.2 - index * 0.012, 0.2 - index * 0.012, ctx.Metal)
+	local center = V3(0, y + 0.66, 0.06)
+	local last = V3(0, y - 0.12, 0.06)
+	for index = 1, 9 do
+		local angle, radius = rad(-96 - index * 32), 0.64 - index * 0.032
+		local spot = center + V3(math.sin(index * 1.3) * 0.05, math.sin(angle) * radius, math.cos(angle) * radius)
+		PartKit.taper(ctx.Parent, last - (spot - last) * 0.3, spot + (spot - last) * 0.3, 0.155 - index * 0.011, ctx.Metal, 0)
 		last = spot
 	end
-	PartKit.ball(ctx.Parent, V3(0, y + 0.62, 0.02), 0.2, gem)
+	PartKit.ball(ctx.Parent, center, 0.21, gem)
 end
 heads.Lantern = function(ctx, y, gem)
 	PartKit.bar(ctx.Parent, V3(0, y, 0), V3(0, y + 0.25, 0.75), 0.13, 0.13, ctx.Metal)
@@ -392,11 +393,24 @@ local function buildStaff(ctx: Context): number
 	local bottom = -length * 0.42
 	local top = length * 0.58
 	local grip = style(visual.Grip, Enum.Material.Wood)
-	PartKit.cylinder(ctx.Parent, CF(0, (bottom + top) / 2, 0), 0.115, length, grip)
-	PartKit.cylinder(ctx.Parent, CF(0, bottom + 0.12, 0), 0.16, 0.24, ctx.Metal)
-	PartKit.cylinder(ctx.Parent, CF(0, top - 0.1, 0), 0.17, 0.3, ctx.Metal)
-	PartKit.cylinder(ctx.Parent, CF(0, 0.55, 0), 0.14, 0.12, ctx.Metal)
-	PartKit.cylinder(ctx.Parent, CF(0, -0.6, 0), 0.14, 0.12, ctx.Metal)
+	if visual.Crooked then
+		-- Straight only where hands hold it; knots at the bends, a stub and one last leaf
+		local spine = { V3(0.03, bottom, 0.14), V3(-0.03, bottom + 1, -0.08), V3(0, -0.66, 0.03), V3(0, 0.7, -0.02), V3(0.05, 1.5, 0.17), V3(-0.04, 2.45, -0.1), V3(0, top, 0.06) }
+		local bark = style(visual.Grip, Enum.Material.Wood)
+		PartKit.limb(ctx.Parent, spine, { 0.12, 0.13, 0.13, 0.13, 0.135, 0.13, 0.15 }, bark, 1.8)
+		for _, index in { 2, 5, 6 } do
+			PartKit.ellipsoid(ctx.Parent, CFrame.new(spine[index] + V3(0.03, 0, 0.03)) * A(0.3, index, 0.2), V3(0.26, 0.42, 0.28), ctx.Metal)
+		end
+		PartKit.taper(ctx.Parent, spine[5], V3(0.14, 2.02, 0.66), 0.07, bark, 0.2)
+		PartKit.taper(ctx.Parent, spine[2], V3(-0.1, bottom + 1.24, -0.42), 0.07, bark, 0.2)
+		PartKit.taper(ctx.Parent, V3(0.13, 1.98, 0.6), V3(0.16, 2.02, 1.02), 0.1, style(visual.Crooked, Enum.Material.Grass), 0)
+	else
+		PartKit.cylinder(ctx.Parent, CF(0, (bottom + top) / 2, 0), 0.115, length, grip)
+		PartKit.cylinder(ctx.Parent, CF(0, bottom + 0.12, 0), 0.16, 0.24, ctx.Metal)
+		PartKit.cylinder(ctx.Parent, CF(0, top - 0.1, 0), 0.17, 0.3, ctx.Metal)
+		PartKit.cylinder(ctx.Parent, CF(0, 0.55, 0), 0.14, 0.12, ctx.Metal)
+		PartKit.cylinder(ctx.Parent, CF(0, -0.6, 0), 0.14, 0.12, ctx.Metal)
+	end
 	if visual.Runes then
 		for index = 1, 4 do
 			PartKit.cylinder(ctx.Parent, CF(0, 0.8 + index * 0.42, 0), 0.128, 0.06, neon(visual.Runes))
@@ -482,7 +496,7 @@ local function assemble(model: Model, visual: any, seed: number): (BasePart, num
 		Visual = visual,
 		Blade = style(visual.Blade or visual.Grip, material),
 		Edge = if visual.Edge then neon(visual.Edge) else nil,
-		Metal = style(visual.Metal),
+		Metal = style(visual.Metal, if visual.Crooked then Enum.Material.Wood else nil),
 		Rng = Random.new(seed),
 	}
 	return handle, if visual.Head then buildStaff(ctx) else buildBlade(ctx)

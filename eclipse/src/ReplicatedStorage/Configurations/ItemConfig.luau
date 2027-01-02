@@ -174,7 +174,7 @@ weapon("GnarledBranch", "Gnarled Branch", "Staff", "Common", 1, {
 	Lore = "It hums when the Eclipse is loud.",
 	Price = 90,
 	Stats = { AbilityPower = 0.04 },
-	Visual = { Head = "Crook", Length = 6.0, Metal = rgb(84, 64, 52), Grip = rgb(76, 58, 48), Gem = rgb(150, 130, 255) },
+	Visual = { Head = "Crook", Length = 6.0, Metal = rgb(84, 64, 52), Grip = rgb(76, 58, 48), Gem = rgb(150, 130, 255), Crooked = rgb(126, 158, 104) },
 })
 weapon("PilgrimsLantern", "Pilgrim's Lantern", "Staff", "Uncommon", 7, {
 	Lore = "The flame inside has never been lit. It simply burns.",
@@ -258,7 +258,7 @@ weapon("GlasswroughtSaber", "Glasswrought Saber", "Sword", "Rare", 20, {
 gear("Armor", "PilgrimWraps", "Pilgrim Wraps", "Common", 1, {
 	Lore = "Burial cloth, repurposed.",
 	Stats = { MaxHealth = 18, Defense = 3 },
-	Visual = { Style = "Wraps", Main = rgb(92, 84, 86), Trim = rgb(60, 52, 60), Cape = rgb(66, 56, 70) },
+	Visual = { Style = "Wraps", Main = rgb(86, 82, 104), Trim = rgb(186, 168, 148), Cape = rgb(164, 70, 52) },
 })
 gear("Armor", "AshgateMail", "Ashgate Mail", "Uncommon", 6, {
 	Lore = "The previous owner's name has been carefully scratched out.",

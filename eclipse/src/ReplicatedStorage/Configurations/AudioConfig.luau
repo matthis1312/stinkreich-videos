@@ -362,6 +362,7 @@ AudioConfig.Spots = {
 	Rift = { Sample = "hum", Volume = 0.8, Pitch = 1.3, Range = 110 },
 	Wind = { Sample = "wind", Volume = 0.6, Pitch = 1.7, Range = 80 },
 	Forge = { Sample = "fire", Volume = 0.6, Pitch = 1, Range = 55 },
+	Fountain = { Sample = "water", Volume = 0.42, Pitch = 1.55, Range = 62 },
 } :: { [string]: any }
 
 return AudioConfig

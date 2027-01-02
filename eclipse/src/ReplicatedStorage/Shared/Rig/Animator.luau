@@ -21,6 +21,9 @@ local Animator = {}
 
 type Pose = { [string]: CFrame }
 
+-- Lids and mouths wait this far inside the head (see People/Face)
+local FACE_OUT = 0.15
+
 local UPPER = { Torso = true, Head = true, UpperArmR = true, LowerArmR = true, HandR = true, UpperArmL = true, LowerArmL = true, HandL = true }
 
 export type PlayOptions = { Speed: number?, Fade: number?, At: number?, Hold: boolean? }
@@ -162,7 +165,8 @@ Actor.__index = Actor
 
 --[[
 	Drives one RigBuilder rig: idle, gait, one action at a time, flinches and hit-stop.
-	  actor.Speed, actor.Direction (body space), actor.Look (yaw, pitch in radians)
+	  actor.Speed, actor.Direction (body space), actor.LookYaw, actor.LookPitch (radians)
+	  actor.Lids, actor.Mouth (0..1) for rigs with a face: closed eyes, open mouth
 ]]
 function Animator.actor(rig: any, idle: string): any
 	return setmetatable({
@@ -182,6 +186,8 @@ function Animator.actor(rig: any, idle: string): any
 		Shudder = 0,
 		LookYaw = 0,
 		LookPitch = 0,
+		Lids = 0,
+		Mouth = 0,
 	}, Actor)
 end
 
@@ -256,6 +262,10 @@ function Actor.Update(self: any, dt: number, root: CFrame)
 	end
 	if (self.LookYaw ~= 0 or self.LookPitch ~= 0) and pose.Head then
 		pose.Head *= CFrame.Angles(self.LookPitch, self.LookYaw, 0)
+	end
+	if self.Info.Face then
+		pose.Lids = CFrame.new(0, 0, -FACE_OUT * self.Lids)
+		pose.Mouth = CFrame.new(0, 0, -FACE_OUT * self.Mouth)
 	end
 	if self.Frozen > 0 and self.Shudder > 0 then
 		local shake = math.sin(os.clock() * 95) * self.Shudder * rig.Scale

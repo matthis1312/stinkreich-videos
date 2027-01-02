@@ -503,6 +503,30 @@ function Village.gravestone(parent, frame, rng)
 	end
 end
 
+-- Four iron mouths around a fountain's pillar; `level` stands on the water. What comes out is
+-- as dark as the sky it was named after.
+function Village.spouts(parent, basin, level)
+	local B = PartKit.carver(parent, level, 1, PartKit.with(P.Iron, { Collide = false }))
+	local black = PartKit.with(P.Water, { Color = Color3.fromRGB(54, 50, 98), Transparency = 0.25 })
+	local foam = PartKit.with(P.Water, { Color = Color3.fromRGB(168, 176, 226), Transparency = 0.5 })
+	for index = 0, 3 do
+		local angle = index * rad(90) + rad(45)
+		local x, z = math.cos(angle), math.sin(angle)
+		B.egg({ x * 1.66, 2.1, z * 1.66 }, { 1, 1.1, 1 })
+		B.rod({ x * 1.9, 2, z * 1.9 }, { x * 2.5, 2.1, z * 2.5 }, 0.24)
+		B.rod({ x * 2.45, 2.09, z * 2.45 }, { x * 2.6, 2.11, z * 2.6 }, 0.32)
+		-- The stream: three falling pieces, a ring where it lands
+		B.taper({ x * 2.4, 2.1, z * 2.4 }, { x * 3.5, 1.7, z * 3.5 }, 0.2, black, 0.1)
+		B.taper({ x * 3.2, 1.86, z * 3.2 }, { x * 4.1, 0.86, z * 4.1 }, 0.19, black, 0.1)
+		B.taper({ x * 3.9, 1.16, z * 3.9 }, { x * 4.34, -0.2, z * 4.34 }, 0.18, black, 0.1)
+		B.drum({ x * 4.34, 0.03, z * 4.34 }, 0.72, 0.05, foam)
+		local splash = B.drum({ x * 4.34, 0.08, z * 4.34 }, 0.4, 0.04, foam)
+		Particles.world(splash, "Waterfall", { Rate = 5, Size = Particles.curve({ { 0, 0.3 }, { 1, 1.3 } }), Speed = NumberRange.new(0.6, 1.8), Lifetime = NumberRange.new(0.5, 1) })
+	end
+	basin:SetAttribute("Ambient", "Fountain")
+	basin:AddTag("AmbientSound")
+end
+
 -- Notice board: shingled roof, curled notes, a candle lantern.
 function Village.board(parent, frame)
 	local B = PartKit.carver(parent, frame, 1, P.Timber)
