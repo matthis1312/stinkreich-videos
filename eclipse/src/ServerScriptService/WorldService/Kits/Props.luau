@@ -278,11 +278,17 @@ function Props.flamePedestal(parent, position, id, color, label)
 		B.taper({ math.cos(angle) * 1.2, 1, math.sin(angle) * 1.2 }, { math.cos(angle) * 0.84, 3.6, math.sin(angle) * 0.84 }, 0.28, nil, 0.1)
 		B.eclipse({ math.sin(angle) * 2.22, 0.42, -math.cos(angle) * 2.22 }, 0.3, gold, dark, { 0, -index * 90, 0 })
 	end
-	B.egg({ 0, 4, 0 }, { 3.5, 1.5, 3.5 })
-	B.drum({ 0, 4.5, 0 }, 1.84, 0.5, P.ShrineStone)
-	B.drum({ 0, 4.66, 0 }, 1.94, 0.18, gold)
+	B.egg({ 0, 3.86, 0 }, { 3.5, 1.3, 3.5 })
+	B.drum({ 0, 4.3, 0 }, 1.84, 0.44, P.ShrineStone)
+	-- Golden rim around a hollow with cold coals in it
+	B.ring({ 0, 4.62, 0 }, 1.84, 0.2, 0.34, gold, { 90, 0, 0 }, 14)
 	B.corona(4.7, 1.84, 8, 0.9, gold)
-	local coals = PartKit.cylinder(model, CF(position + V3(0, 4.84, 0)), 1.5, 0.24, PartKit.with(P.Magma, { Color = Color3.fromRGB(44, 40, 54) }))
+	local coals = PartKit.cylinder(model, CF(position + V3(0, 4.5, 0)), 1.76, 0.12, PartKit.with(P.Magma, { Color = Color3.fromRGB(44, 40, 54) }))
+	local ash = PartKit.style(Enum.Material.Slate, 74, 70, 82, { Collide = false, Shadow = false })
+	for index = 0, 6 do
+		local angle, out = index * 1.05, if index == 6 then 0 else 1.02
+		B.egg({ math.cos(angle) * out, 4.62 + (index % 2) * 0.05, math.sin(angle) * out }, { 0.84, 0.5, 0.66 }, PartKit.shade(ash, 0.74 + (index % 3) * 0.2), { 0, index * 70, index * 9 - 24 })
+	end
 	coals.Name = "Coals"
 	local fire = Particles.world(coals, "Fire", { Enabled = false, Color = Particles.colors(Color3.new(1, 1, 1), color, color:Lerp(Color3.new(0, 0, 0), 0.6)) })
 	fire.Name = "Flame"

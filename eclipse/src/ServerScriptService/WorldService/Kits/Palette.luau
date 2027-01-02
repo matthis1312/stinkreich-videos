@@ -18,6 +18,7 @@ return {
 	KeepRoof = S(M.RoofShingles, 62, 72, 116),
 	KeepRoofDark = S(M.RoofShingles, 48, 50, 82),
 	Iron = S(M.Metal, 58, 56, 68),
+	Steel = S(M.Metal, 172, 174, 190),
 	Rust = S(M.CorrodedMetal, 98, 74, 66),
 	Gold = S(M.Metal, 196, 156, 86),
 	GoldBright = S(M.Metal, 236, 196, 116),

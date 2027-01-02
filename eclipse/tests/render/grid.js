@@ -2,11 +2,11 @@
 // and a floor with a line every stud (every ten studs under large objects).
 //
 // params: { size, columns, cell: [w, h], scenes: [catalogue files], items: [
-//   { scene: 0, name, group, view: [yaw, pitch], label, frame: { scene, name, group } }
+//   { scene: 0, name, group, view: [yaw, pitch], label, frame: [{ scene, name, group }, ...] }
 //   { image: "/path/picture.png", label }                    a reference picture
 // ] }
-// The camera is fitted to the model, or to the one named in `frame`: a model is then seen
-// from exactly the same place before and after it was changed.
+// The camera is fitted to the model, or to all those named in `frame`: a model is then seen
+// from exactly the same place before and after it was changed, and nothing is cut off.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { Pass } from 'three/addons/postprocessing/Pass.js';
@@ -42,12 +42,13 @@ function figure(x, z) {
 function stage(item) {
   const cell = find(books[item.scene || 0], item);
   if (!cell) return null;
-  const known = item.frame ? find(books[item.frame.scene], item.frame) : cell;
+  const framed = [item.frame || []].flat().map(f => find(books[f.scene], f)).filter(Boolean);
+  const boxes = (framed.length ? framed : [cell]).map(c => c.box);
   const scene = new THREE.Scene();
   scene.background = color(params.background || [.30, .31, .37]);
   addParts(scene, cell.parts, books[item.scene || 0].materials);
-  const [lo, hi] = known.box;
-  const low = new THREE.Vector3(...lo), high = new THREE.Vector3(...hi), size = high.clone().sub(low);
+  const low = new THREE.Vector3(...[0, 1, 2].map(i => Math.min(...boxes.map(b => b[0][i]))));
+  const high = new THREE.Vector3(...[0, 1, 2].map(i => Math.max(...boxes.map(b => b[1][i])))), size = high.clone().sub(low);
   const big = Math.max(size.x, size.y, size.z);
   const box = new THREE.Box3(low, high);
   const withFigure = item.figure !== false && big > 3;

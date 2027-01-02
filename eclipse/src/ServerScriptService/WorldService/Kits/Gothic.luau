@@ -365,17 +365,26 @@ function Gothic.pillar(parent, position, height, radius, options)
 		PartKit.cylinder(parent, CF(position + V3(0, y, 0)), radius * 1.4, math.min(0.5, radius * 0.3), dark)
 	end
 	if broken then
-		-- Jagged break: three splinters of different height, turned against each other
+		-- Slanted break: splinters that follow the round of the shaft, high on one side
 		local spin = rng:NextNumber(0, 6)
-		for index = 0, 2 do
-			local splinter = CF(position + V3(0, height + 1, 0)) * A(0, spin + index * 2.1, 0)
-			local tall = radius * rng:NextNumber(0.5, 1.5)
-			PartKit.wedge(parent, splinter * CF(0, tall / 2 - 0.05, radius * 0.3), V3(radius * 1.05, tall, radius * 1.05), if index == 1 then PartKit.shade(soft, 0.86) else soft)
+		local top = position + V3(0, height + 0.96, 0)
+		for index = 0, 6 do
+			local angle = spin + index * rad(60)
+			local out = if index == 6 then Vector3.zero else V3(math.cos(angle), 0, math.sin(angle)) * radius
+			local tall = radius * (if index == 6 then 1.1 else 1.05 + math.cos(index * rad(60)) * 0.72 + rng:NextNumber(-0.14, 0.14))
+			PartKit.spike(parent, top + out * 0.44, top + out * 0.84 + V3(0, tall, 0), radius * 0.86, PartKit.shade(soft, 0.88 + (index % 3) * 0.07), index)
 		end
+		-- A drum of the shaft on its side, the slab of the capital flat in the dirt
 		local turn = rng:NextNumber(0, 6)
-		local fallen = CF(position + V3(math.cos(turn) * radius * 2.5, radius * 0.5, math.sin(turn) * radius * 2.5)) * A(rng:NextNumber(0.3, 0.7), turn, rng:NextNumber(-0.3, 0.3))
-		PartKit.cylinder(parent, fallen, radius * 0.9, radius * 1.1, soft)
-		PartKit.block(parent, fallen * CF(0, radius * 0.7, 0), V3(radius * 2, radius * 0.4, radius * 2), dark)
+		local fallen = CF(position + V3(math.cos(turn) * radius * 2.5, radius * 0.7, math.sin(turn) * radius * 2.5)) * A(0, turn * 2, rad(94))
+		PartKit.cylinder(parent, fallen, radius * 0.86, radius * 1.3, soft)
+		turn += if rng:NextNumber() < 0.5 then 1 else -1
+		PartKit.block(
+			parent,
+			CF(position + V3(math.cos(turn) * radius * 2.9, radius * 0.12, math.sin(turn) * radius * 2.9)) * A(rad(9), turn, rad(-7)),
+			V3(radius * 1.8, radius * 0.42, radius * 1.8),
+			PartKit.shade(dark, 1.2)
+		)
 	else
 		PartKit.cylinder(parent, CF(position + V3(0, height + 0.9, 0)), radius * 1.44, 0.7, soft)
 		PartKit.cylinder(parent, CF(position + V3(0, height + 1.42, 0)), radius * 1.56, 0.5, PartKit.shade(dark, 1.3))
@@ -433,8 +442,12 @@ function Gothic.brazier(parent, position, scale, lit, color)
 	for index = 0, 2 do
 		local angle = index / 3 * math.pi * 2
 		local x, z = math.cos(angle), math.sin(angle)
-		B.ball({ x * 1.86, 0.24, z * 1.86 }, 0.28)
-		B.rod({ x * 1.8, 0.3, z * 1.8 }, { x * 0.56, 2.2, z * 0.56 }, 0.17)
+		-- Curled leg: out from the collar, back in, and out again to its foot
+		B.ball({ x * 1.94, 0.24, z * 1.94 }, 0.28)
+		B.rod({ x * 1.94, 0.26, z * 1.94 }, { x * 1.42, 0.62, z * 1.42 }, 0.15)
+		B.rod({ x * 1.42, 0.54, z * 1.42 }, { x * 1.52, 1.16, z * 1.52 }, 0.16)
+		B.ball({ x * 1.52, 1.16, z * 1.52 }, 0.18)
+		B.rod({ x * 1.52, 1.16, z * 1.52 }, { x * 0.56, 2.2, z * 0.56 }, 0.17)
 		B.rod({ x * 0.56, 2.1, z * 0.56 }, { x * 1.16, 3.6, z * 1.16 }, 0.16)
 	end
 	B.drum({ 0, 2.16, 0 }, 0.72, 0.24, rust)
@@ -489,7 +502,11 @@ function Gothic.torch(parent, position, color)
 			)
 		end
 	end
-	local flame = PartKit.ball(parent, (CF(position) * lean * CF(0, 5.7, 0)).Position, 0.42, PartKit.with(P.Magma, { Color = color }))
+	-- Three tongues of fire, the tallest in the middle
+	local fire = PartKit.with(P.Magma, { Color = color })
+	local flame = B.spike({ 0, 5.24, 0 }, { 0.04, 6.66, 0 }, 0.62, fire)
+	B.spike({ 0.2, 5.3, 0.12 }, { 0.34, 6.24, 0.1 }, 0.4, fire, 60)
+	B.spike({ -0.2, 5.3, -0.1 }, { -0.3, 6.06, -0.16 }, 0.38, fire, 20)
 	Particles.world(flame, "Fire", { Rate = 14, Size = Particles.curve({ { 0, 0.8 }, { 0.4, 1.2 }, { 1, 0.2 } }) })
 	local light = PartKit.light(flame, color, 1.6, 20, false)
 	light:AddTag("FlickerLight")

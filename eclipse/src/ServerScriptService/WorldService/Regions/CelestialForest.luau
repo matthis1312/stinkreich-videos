@@ -104,29 +104,37 @@ local function elderlight(root, ctx)
 		end
 		PartKit.limb(model, points, radii, bark)
 	end
-	-- A hollow towards the road, framed by a ring of light
+	-- A hollow towards the road, as high as a house: a ring of light in the dark, and two
+	-- folds of bark that close above it
 	local toward = V3(44, 0, 32).Unit
-	local hollow = CFrame.lookAt(base + V3(0, 13, 0) + toward * 17.4, base + V3(0, 13, 0) + toward * 40)
-	PartKit.ellipsoid(model, hollow * CF(0, 0, 2), V3(9.4, 14.4, 9), PartKit.with(P.DarkVoid, { Collide = false }))
-	for index = 0, 15 do
-		local angle = index / 16 * math.pi * 2
-		local nextAngle = (index + 1) / 16 * math.pi * 2
+	local hollow = CFrame.lookAt(base + V3(0, 14, 0) + toward * 16.6, base + V3(0, 14, 0) + toward * 40)
+	PartKit.ellipsoid(model, hollow, V3(13, 27, 2), PartKit.with(P.DarkVoid, { Collide = false }))
+	for index = 0, 19 do
 		local function rim(a)
-			return (hollow * CF(math.cos(a) * 5.2, math.sin(a) * 7.8, -1.5)).Position
+			return hollow * V3(math.cos(a) * 5.6, math.sin(a) * 12.4, -0.5)
 		end
-		PartKit.rod(model, rim(angle), rim(nextAngle), 0.34, P.LeafGlow)
+		PartKit.rod(model, rim(index * rad(18)), rim((index + 1) * rad(18)), 0.36, P.LeafGlow)
 	end
-	-- Halo that turns around the trunk once in two minutes
+	local fold = PartKit.with(PartKit.shade(bark, 1.06), { Collide = false })
+	for _, side in { -1, 1 } do
+		PartKit.bough(model, {
+			hollow * V3(side * 12, -17, -4),
+			hollow * V3(side * 8.6, -9, -1.4),
+			hollow * V3(side * 7.6, 2, -0.6),
+			hollow * V3(side * 5.4, 11, -0.4),
+			hollow * V3(side * -1.4, 19 + side, 0),
+		}, 2.9, 1.3, 8, fold)
+	end
+	-- Broken ring around the trunk with the rays of the dark sun; the tree is its disc. It
+	-- turns once in two minutes
 	local halo = PartKit.model(model, "Halo")
-	local sides = 22
-	for index = 0, sides - 1 do
-		local angle = index / sides * math.pi * 2
-		local at = CF(base + V3(0, 64, 0)) * A(rad(7), 0, 0) * A(0, angle, 0)
-		if index % 11 ~= 4 then
-			PartKit.block(halo, at * CF(0, 0, 25), V3(6.4, 0.8, 0.8), P.LeafGlowViolet)
-		end
-		if index % 4 == 0 then
-			PartKit.block(halo, at * CF(0, 0, 25) * A(rad(45), 0, math.atan(1 / math.sqrt(2))), V3(2.2, 2.2, 2.2), P.LeafGlow)
+	local ring = CF(base + V3(0, 64, 0)) * A(rad(13), 0, 0)
+	PartKit.ring(halo, ring * A(rad(90), 0, 0), 25, 1.1, 1.3, P.LeafGlowViolet, 24, 0.14, 0.94)
+	for index = 1, 8 do
+		if index ~= 1 then
+			local angle = index * rad(45) - 0.1
+			local out = V3(math.sin(angle), 0, math.cos(angle))
+			PartKit.spike(halo, ring * (out * 25), ring * (out * (if index % 2 == 0 then 33 else 30)), 2.6, P.LeafGlowViolet)
 		end
 	end
 	halo.WorldPivot = CF(base + V3(0, 64, 0))
@@ -153,11 +161,16 @@ local function elderlight(root, ctx)
 		local tip = crown + V3(math.cos(angle + 0.12) * reach, lift, math.sin(angle + 0.12) * reach)
 		PartKit.limb(model, { crown - V3(0, 12, 0), elbow, tip }, { 3.7, 2.3 }, PartKit.with(bark, { Collide = false }), 1.5)
 		local size = rng:NextNumber(58, 78)
-		local leaf = if index % 3 == 0 then P.LeafViolet else P.LeafTeal
+		-- Violet below, teal towards the top and on the side of the morning
+		local leaf = P.LeafTeal
+		if index ~= 2 and index ~= 3 then
+			leaf = if index % 2 == 0 then P.LeafViolet else PartKit.shade(P.LeafViolet, 1.16)
+		end
 		rng:NextNumber(-0.1, 0.1)
 		local tone = PartKit.vary(leaf, rng, 0.12)
 		-- One heavy cloud that throws the shadow, smaller ones that give it an outline
-		PartKit.ellipsoid(model, CF(tip) * A(0, angle, 0), V3(size * 0.86, size * 0.34, size * 0.86), PartKit.shade(tone, 0.84))
+		local heavy = if index % 2 == 0 then V3(0.96, 0.46, 0.96) else V3(1.28, 0.58, 1.28)
+		PartKit.ellipsoid(model, CF(tip) * A(0, angle, 0), heavy * size, PartKit.shade(tone, 0.84))
 		local top = tip + V3(rng:NextNumber(-20, 20) * 0.5, size * 0.17, rng:NextNumber(-20, 20) * 0.5)
 		PartKit.ellipsoid(model, CF(top), V3(size * 0.56, size * 0.3, size * 0.56), PartKit.with(PartKit.shade(PartKit.vary(leaf, rng, 0.14), 1.16), { Shadow = false }))
 		for lobe = 1, 4 do
@@ -187,10 +200,10 @@ local function elderlight(root, ctx)
 			model,
 			CF(crown + V3(math.cos(angle) * 34, 76 + (index % 3) * 5, math.sin(angle) * 34)) * A(0, angle, extra:NextNumber(-0.14, 0.14)),
 			V3(wide, wide * 0.52, wide),
-			PartKit.with(PartKit.shade(if index % 3 == 0 then P.LeafViolet else P.LeafTeal, extra:NextNumber(0.92, 1.12)), { Shadow = false })
+			PartKit.with(PartKit.shade(if index == 3 then P.LeafViolet else P.LeafTeal, extra:NextNumber(0.92, 1.12)), { Shadow = false })
 		)
 	end
-	PartKit.ellipsoid(model, CF(crown + V3(8, 94, -6)), V3(56, 30, 56), P.LeafViolet)
+	PartKit.ellipsoid(model, CF(crown + V3(8, 94, -6)), V3(56, 30, 56), PartKit.shade(P.LeafTeal, 1.06))
 	PartKit.ellipsoid(model, CF(crown + V3(-10, 104, 8)), V3(34, 20, 34), PartKit.with(PartKit.shade(P.LeafTeal, 1.16), { Shadow = false }))
 	local heart = PartKit.ball(model, base + V3(0, 26, 0), 4, P.LeafGlow)
 	PartKit.light(heart, Color3.fromRGB(120, 246, 226), 2.6, 60, false)

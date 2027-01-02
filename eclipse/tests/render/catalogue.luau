@@ -261,6 +261,7 @@ end
 -- WORLD
 --------------------------------------------------------------------------------
 local function world()
+	local feet = {} -- list of records -> height its foot stands on
 	local KITS = { "Nature", "Village", "Gothic", "Shrine", "Statues", "Exotic", "Props" }
 	for _, name in KITS do
 		local kit = emulator:serverModule("ServerScriptService/WorldService/Kits/" .. name)
@@ -278,6 +279,13 @@ local function world()
 				end
 				local model = Emulator.Instances.new("Model")
 				model.Name = `kit:{name}.{key}`
+				-- What grows stands exactly on the ground below its foot, whatever the slope
+				local foot = ...
+				if name == "Nature" and typeof(foot) == "Vector3" and key ~= "waterfall" and key ~= "root" then
+					model:SetAttribute("Foot", foot.Y)
+				elseif key == "pylon" or key == "deepHouse" then
+					model:SetAttribute("Foot", foot.Y)
+				end
 				model.Parent = parent
 				return original(model, ...)
 			end
@@ -323,7 +331,7 @@ local function world()
 	end
 
 	for _, region in emulator.dm:GetService("Workspace").Regions:GetChildren() do
-		local groups, inline = {}, {}
+		local groups, inline, whole = {}, {}, {}
 		local function collect(node, records)
 			for _, child in node:GetChildren() do
 				if visible(child) then
@@ -337,6 +345,7 @@ local function world()
 				if string.sub(child.Name, 1, 4) == "kit:" then
 					local records = {}
 					collect(child, records)
+					feet[records] = child:GetAttribute("Foot")
 					if #records > 0 then
 						local key = string.sub(child.Name, 5)
 						groups[key] = groups[key] or {}
@@ -351,10 +360,20 @@ local function world()
 			end
 		end
 		walk(region, region.Name)
+		-- A landmark is shown whole, with all that grows on it
+		local landmark = region:FindFirstChild("Elderlight")
+		if landmark then
+			whole.Elderlight = {}
+			collect(landmark, whole.Elderlight)
+		end
 		if wishes then
 			for _, wish in wishes do
 				if wish.group == region.Name then
 					local list = groups[string.gsub(wish.name, "%+$", "")]
+					local landmarks = whole[string.match(wish.name, "^(.-)#") or ""]
+					if landmarks then
+						list = { landmarks }
+					end
 					if not list and inline[string.match(wish.name, "^(.-)#") or ""] then
 						local pieces = {}
 						for _, r in inline[string.match(wish.name, "^(.-)#")] do
@@ -372,7 +391,7 @@ local function world()
 						end
 					end
 					if best then
-						addCell({ Name = wish.name, Group = region.Name, Uses = #list }, best, wish.at[2])
+						addCell({ Name = wish.name, Group = region.Name, Uses = #list }, best, feet[best] or wish.at[2])
 					end
 				end
 			end
@@ -384,7 +403,7 @@ local function world()
 			end)
 			local function picture(records, suffix)
 				local low, high = bounds(records)
-				addCell({ Name = `{key}{suffix}`, Group = region.Name, Uses = #list }, records, groundNear((low[1] + high[1]) / 2, (low[3] + high[3]) / 2, low[2]))
+				addCell({ Name = `{key}{suffix}`, Group = region.Name, Uses = #list }, records, feet[records] or groundNear((low[1] + high[1]) / 2, (low[3] + high[3]) / 2, low[2]))
 			end
 			local middle = list[(#list + 1) // 2]
 			picture(middle, "")

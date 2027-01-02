@@ -35,11 +35,19 @@ return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+v
 mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float brick(vec2 p,vec2 s){p/=s;float r=floor(p.y);p.x+=mod(r,2.)*.5;vec2 f=fract(p);vec2 e=smoothstep(vec2(.0),vec2(.07,.12),f)*smoothstep(vec2(.0),vec2(.07,.12),1.-f);
 return mix(.62,1.,e.x*e.y)*(0.86+0.24*h31(vec3(floor(p),3.)));}
+float pebble(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,b=9.;
+for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(x,y,z);vec3 o=vec3(h31(i+g),h31(i+g+7.3),h31(i+g+3.1));
+float d=length(g+o*.8+.1-f);if(d<a){b=a;a=d;}else if(d<b){b=d;}}
+return .58+.6*smoothstep(0.,.34,b-a);}
+float leafy(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.;vec3 id=i;
+for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(x,y,z);vec3 o=vec3(h31(i+g),h31(i+g+7.3),h31(i+g+3.1));
+float d=length((g+o*.8+.1-f)*vec3(1.,.6,1.));if(d<a){a=d;id=i+g;}}
+return .76+.34*h31(id+1.7)+.1*smoothstep(.5,.1,a);}
 `;
 export function standard(material, transparent) {
   const metal = ['Metal','CorrodedMetal','DiamondPlate','Foil'].includes(material);
   const m = new THREE.MeshStandardMaterial({ roughness: metal ? .42 : material === 'Marble' || material === 'Glass' ? .3 : .86, metalness: metal ? .55 : 0, transparent, opacity: 1 });
-  const kind = { Brick: 1, Cobblestone: 2, RoofShingles: 3, ClayRoofTiles: 3, WoodPlanks: 4, Pavement: 1 }[material] || 0;
+  const kind = { Brick: 1, Cobblestone: 2, RoofShingles: 3, ClayRoofTiles: 3, WoodPlanks: 4, Pavement: 1, Pebble: 5, LeafyGrass: 6 }[material] || 0;
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wPos;varying vec3 oPos;varying vec3 oNor;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -57,8 +65,12 @@ export function standard(material, transparent) {
       ${kind === 1 ? 'diffuseColor.rgb*=brick(uv,vec2(3.4,1.5));' : ''}
       ${kind === 2 ? 'diffuseColor.rgb*=brick(uv+n3(wPos)*.6,vec2(2.1,1.7));' : ''}
       ${kind === 3 ? 'diffuseColor.rgb*=brick(uv,vec2(1.5,1.9))*.96;' : ''}
-      ${kind === 4 ? 'diffuseColor.rgb*=.8+.24*smoothstep(0.,.1,fract(uv.x/1.3))*smoothstep(0.,.1,1.-fract(uv.x/1.3));' : ''}`);
+      ${kind === 4 ? 'diffuseColor.rgb*=.8+.24*smoothstep(0.,.1,fract(uv.x/1.3))*smoothstep(0.,.1,1.-fract(uv.x/1.3));' : ''}
+      ${kind === 5 ? 'diffuseColor.rgb*=pebble(oPos*3.2);' : ''}
+      ${kind === 6 ? 'diffuseColor.rgb*=leafy(oPos*2.4);' : ''}`);
   };
+  // Without its own key every pattern would share the first shader that was compiled
+  m.customProgramCacheKey = () => 'pattern' + kind;
   return m;
 }
 

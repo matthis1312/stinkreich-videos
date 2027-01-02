@@ -99,13 +99,16 @@ def compare(out, pictures):
             if was is None or now is None:
                 print("missing", model["id"], cell["name"], "before" if was is None else "after")
                 continue
-            frame = {"scene": was, "name": cell["name"], "group": cell["group"]}
-            items.append({**frame, "view": cell["view"], "label": "BEFORE  " + cell["name"]})
+            old_one = {"scene": was, "name": cell["name"], "group": cell["group"]}
+            new_one = {"scene": len(old) + now, "name": cell.get("after", cell["name"]), "group": cell["group"]}
+            # One camera for all pictures of a row, far enough away for both versions
+            frame = [new_one] if cell.get("fit") == "after" else [old_one, new_one]
+            items.append({**old_one, "frame": frame, "view": cell["view"], "label": "BEFORE  " + cell["name"]})
             if position == 0 and reference:
                 items.append({"image": os.path.abspath(reference), "label": "REFERENCE"})
             else:
-                items.append({**frame, "view": [cell["view"][0] + 90, cell["view"][1]], "label": "BEFORE, other side"})
-            after = {"scene": len(old) + now, "name": cell.get("after", cell["name"]), "group": cell["group"], "frame": frame}
+                items.append({**old_one, "frame": frame, "view": [cell["view"][0] + 90, cell["view"][1]], "label": "BEFORE, other side"})
+            after = {**new_one, "frame": frame}
             items.append({**after, "view": cell["view"], "label": "AFTER"})
             items.append({**after, "view": [cell["view"][0] + 90, cell["view"][1]], "label": "AFTER, other side"})
         shots["review_" + model["id"]] = sheet(4, len(items) // 4, scenes, items)

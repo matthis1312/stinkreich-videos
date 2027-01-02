@@ -205,18 +205,22 @@ function Village.stall(parent, frame, cloth, rng)
 	-- Awning: every strip sags in the middle and ends in a round tongue
 	for index = -2, 2 do
 		local style = if index % 2 == 0 then cloth else pale
-		B.block({ index * 2.1, 9.55, 1.5 }, { 2.12, 0.2, 3.4 }, style, { -17, 0, 0 })
-		B.block({ index * 2.1, 8.55, -1.5 }, { 2.12, 0.2, 3.3 }, style, { -18, 0, 0 })
-		B.block({ index * 2.1, 7.75, -3.06 }, { 2.12, 0.9, 0.14 }, style)
-		B.drum({ index * 2.1, 7.34, -3.06 }, 1.05, 0.14, style, { 90, 0, 0 })
+		B.block({ index * 2.1, 9.47, 1.25 }, { 2.12, 0.11, 4 }, style, { -17, 0, 0 })
+		B.block({ index * 2.1, 8.53, -1.56 }, { 2.12, 0.2, 3.5 }, style, { -18, 0, 0 })
+		B.block({ index * 2.1, 7.54, -3.06 }, { 2.12, 0.9, 0.22 }, style)
+		B.drum({ index * 2.1, 7.06, -3.06 }, 1.04, 0.14, style, { 90, 0, 0 })
 	end
 	-- Goods, left to right: apples, bread, jars, lamps, a pumpkin
 	for index = 1, 5 do
 		local z, turn, tall = -1.7 + rng:NextNumber(-0.7, 0.7), math.deg(rng:NextNumber(0, 3)), rng:NextNumber(0.6, 1.2)
 		local x = -4.2 + index * 1.45
 		if index == 1 then
-			B.drum({ x, 4.3, z }, 0.74, 0.66, soft(P.Straw))
-			B.drum({ x, 4.6, z }, 0.8, 0.14, soft(P.Straw, 0.7))
+			-- Basket: wider at the top, held by three darker rings
+			B.drum({ x, 4.14, z }, 0.6, 0.34, soft(P.Straw, 0.94))
+			B.drum({ x, 4.44, z }, 0.72, 0.34, soft(P.Straw))
+			for band = 0, 2 do
+				B.drum({ x, 4.06 + band * 0.27, z }, 0.65 + band * 0.08, 0.09, soft(P.Straw, 0.6))
+			end
 			for apple = 1, 4 do
 				local angle = apple * 1.6 + turn
 				B.ball({ x + math.cos(angle) * 0.34, 4.72 + (apple % 2) * 0.1, z + math.sin(angle) * 0.34 }, 0.3, soft(PartKit.style(Enum.Material.SmoothPlastic, 176, 52, 54), 1 + (apple % 2) * 0.16))
@@ -234,13 +238,9 @@ function Village.stall(parent, frame, cloth, rng)
 				B.drum({ jx, 4.9 + tall * 0.1, jz }, 0.18, 0.28, soft(P.Plaster))
 			end
 		elseif index == 4 then
-			for lamp = 0, 1 do
-				local lx, lz = x + lamp * 0.7 - 0.3, z + lamp * 0.3
-				B.drum({ lx, 4.1, lz }, 0.3, 0.16, soft(P.Gold))
-				B.drum({ lx, 4.46, lz }, 0.2, 0.6, P.WindowWarm)
-				B.drum({ lx, 4.8, lz }, 0.28, 0.14, soft(P.Gold))
-				B.ball({ lx, 4.96, lz }, 0.1, soft(P.Gold))
-			end
+			B.drum({ x, 4.1, z }, 0.34, 0.16, soft(P.Gold))
+			B.drum({ x, 4.5, z }, 0.22, 0.68, P.WindowWarm)
+			B.peak({ x, 4.82, z }, { 0.66, 0.4, 0.66 }, soft(P.Gold))
 		else
 			local rind = PartKit.style(Enum.Material.SmoothPlastic, 206, 118, 50)
 			for slice = 0, 2 do
@@ -249,83 +249,82 @@ function Village.stall(parent, frame, cloth, rng)
 			B.rod({ x, 4.9, z }, { x + 0.12, 5.2, z }, 0.08, dark)
 		end
 	end
-	-- Pots, garlic and a lantern on the front beam
-	for index, x in { -3.3, -1.1, 3.2 } do
-		B.rod({ x, 8.2, -2.3 }, { x, 7.2, -2.3 }, 0.05, P.Rope)
-		if index == 1 then
-			B.egg({ x, 6.9, -2.3 }, { 0.9, 0.84, 0.9 }, soft(P.RoofClay))
-			B.drum({ x, 7.24, -2.3 }, 0.34, 0.16, soft(P.RoofClay, 0.8))
-		elseif index == 2 then
-			for bulb = 0, 3 do
-				B.egg({ x + (bulb % 2 - 0.5) * 0.24, 7.2 - bulb * 0.24, -2.3 }, { 0.34, 0.38, 0.34 }, pale)
-			end
-		else
-			B.egg({ x, 6.8, -2.3 }, { 0.7, 0.94, 0.7 }, P.Paper)
-			B.drum({ x, 7.24, -2.3 }, 0.2, 0.12, dark)
-			B.drum({ x, 6.36, -2.3 }, 0.2, 0.12, dark)
-		end
+	-- A pot and garlic on the front beam, a lantern on a hook beside them
+	B.rod({ -3.3, 7.8, -2.3 }, { -3.3, 6.2, -2.3 }, 0.05, P.Rope)
+	B.egg({ -3.3, 5.9, -2.3 }, { 0.9, 0.84, 0.9 }, soft(P.RoofClay))
+	B.drum({ -3.3, 6.24, -2.3 }, 0.34, 0.16, soft(P.RoofClay, 0.8))
+	B.rod({ -1.1, 7.8, -2.3 }, { -1.1, 6.2, -2.3 }, 0.05, P.Rope)
+	for bulb = 0, 3 do
+		B.egg({ -1.1 + (bulb % 2 - 0.5) * 0.24, 6.3 - bulb * 0.24, -2.3 }, { 0.34, 0.38, 0.34 }, pale)
 	end
+	B.rod({ 4.4, 6.5, -2.7 }, { 4.4, 6.9, -3.9 }, 0.08, soft(P.Iron))
+	B.rod({ 4.4, 6.9, -3.8 }, { 4.4, 6.3, -3.8 }, 0.04, soft(P.Iron))
+	B.peak({ 4.4, 5.98, -3.8 }, { 0.84, 0.4, 0.84 }, soft(P.Iron))
+	B.block({ 4.4, 5.6, -3.8 }, { 0.5, 0.74, 0.5 }, P.Paper)
+	B.block({ 4.4, 5.18, -3.8 }, { 0.7, 0.12, 0.7 }, soft(P.Iron))
 	B.block({ 3.3, 2.5, -3.2 }, { 1.7, 1.1, 0.12 }, soft(P.Planks, 1.3), { 0, 0, -4 })
-	B.eclipse({ 3.3, 2.5, -3.27 }, 0.34, dark, soft(P.Gold))
+	B.eclipse({ 3.3, 2.5, -3.27 }, 0.36, soft(P.Gold), soft(P.DarkVoid))
 end
 
--- Crate: planks in a frame with one brace per side; the kingdom's brand is on the front.
+-- Crate: planks with gaps between them, held by a frame and one brace per side; the
+-- kingdom's brand is on the front.
 function Village.crate(parent, frame, size)
-	local B = PartKit.carver(parent, frame, size, P.TimberDark)
-	B.block({ 0, 0.5, 0 }, { 0.94, 0.96, 0.94 }, P.Planks)
-	for _, y in { 0.07, 0.93 } do
-		B.block({ 0, y, 0 }, { 1, 0.14, 1 })
+	local wood = soft(P.Planks, 0.74)
+	local B = PartKit.carver(parent, frame, size, wood)
+	local gap = PartKit.with(soft(P.TimberDark, 0.5), { Shadow = false })
+	B.block({ 0, 0.49, 0 }, { 0.94, 0.96, 0.94 }, P.Planks)
+	-- Thin dark boards run all the way through and show as gaps on every side and on top
+	for _, x in { -0.15, 0.15 } do
+		B.block({ x, 0.49, 0 }, { 0.024, 0.968, 0.95 }, gap)
+		B.block({ 0, 0.49, x }, { 0.95, 0.9, 0.024 }, gap)
 	end
-	for _, x in { -1, 1 } do
+	B.block({ 0, 0.07, 0 }, { 1, 0.14, 1 })
+	for _, side in { -1, 1 } do
+		B.block({ 0, 0.93, side * 0.43 }, { 1, 0.15, 0.14 })
+		B.block({ side * 0.43, 0.93, 0 }, { 0.136, 0.145, 0.74 })
 		for _, z in { -1, 1 } do
-			B.block({ x * 0.435, 0.5, z * 0.435 }, { 0.15, 0.74, 0.15 })
+			B.block({ side * 0.435, 0.5, z * 0.435 }, { 0.146, 0.74, 0.146 })
 		end
 	end
-	for index = 0, 3 do
+	B.eclipse({ 0, 0.5, -0.47 }, 0.17, soft(P.Burnt), soft(P.DarkVoid), nil, 8)
+	for index = 1, 3 do
 		local turn = CFrame.Angles(0, rad(index * 90), 0)
-		if index == 0 then
-			PartKit.eclipse(parent, frame * CF(0, size * 0.5, -size * 0.47), size * 0.17, soft(P.Burnt), soft(P.Planks, 0.8))
-		else
-			PartKit.block(parent, frame * CF(0, size * 0.5, 0) * turn * CF(0, 0, -size * 0.465) * A(0, 0, rad(43)), V3(size * 0.13, size * 0.96, size * 0.05), soft(P.TimberDark))
-		end
+		PartKit.block(parent, frame * CF(0, size * 0.5, 0) * turn * CF(0, 0, -size * 0.462) * A(0, 0, rad(45)), V3(size * 0.12, size * 1.02, size * 0.05), wood)
 	end
 end
 
--- Barrel with a belly, hoops and a sunken lid.
+-- Barrel: staves that swell towards the middle, an iron hoop on every step, a sunken lid.
 function Village.barrel(parent, position, scale)
 	scale = scale or 1
-	local B = PartKit.carver(parent, CF(position), scale, P.Rust)
-	local stave = soft(P.Planks, 0.9)
-	B.drum({ 0, 1.7, 0 }, 1.1, 3.36, P.Planks)
-	B.drum({ 0, 1.7, 0 }, 1.24, 2.3, stave)
-	B.drum({ 0, 1.7, 0 }, 1.33, 1.2, soft(P.Planks))
-	for _, y in { 0.24, 1.06, 2.34, 3.16 } do
-		B.drum({ 0, y, 0 }, if y > 1 and y < 3 then 1.34 else 1.2, 0.24)
+	local B = PartKit.carver(parent, CF(position), scale, P.Iron)
+	B.drum({ 0, 1.7, 0 }, 1.18, 3.4, P.Planks)
+	B.drum({ 0, 1.7, 0 }, 1.25, 2.56, soft(P.Planks, 1.04))
+	B.drum({ 0, 1.7, 0 }, 1.31, 1.4, soft(P.Planks, 1.08))
+	for _, y in { 0.42, 1, 2.4, 2.98 } do
+		B.drum({ 0, y, 0 }, if y > 0.9 and y < 2.9 then 1.34 else 1.28, 0.2, soft(P.Iron, 1.4))
 	end
-	B.drum({ 0, 3.38, 0 }, 0.98, 0.06, soft(P.PlanksDark, 0.8))
+	B.drum({ 0, 3.38, 0 }, 1.02, 0.06, soft(P.PlanksDark, 0.7))
 	B.drum({ 0.1, 1.7, -1.3 }, 0.16, 0.2, soft(P.TimberDark), { 90, 0, 0 })
 end
 
 -- Spoked wheel in the plane of the frame's Y and Z axes.
 function Village.wheel(parent, frame, radius)
-	local rim, hub = soft(P.TimberDark), soft(P.Iron)
-	local sides = 10
-	for index = 1, sides do
-		local piece = frame * A(index / sides * math.pi * 2, 0, 0) * CF(0, radius * 0.9, 0)
-		PartKit.block(parent, piece, V3(0.44, radius * 0.16, radius * 0.66), rim)
-	end
+	PartKit.ring(parent, frame * A(0, rad(90), 0), radius * 0.91, radius * 0.17, 0.44, soft(P.Timber, 0.8), 12)
 	for index = 1, 4 do
-		PartKit.block(parent, frame * A(index * rad(45), 0, 0), V3(0.24, radius * 1.74, radius * 0.11), soft(P.Timber))
+		PartKit.block(parent, frame * A(index * rad(45) + rad(15), 0, 0), V3(0.24 - index * 0.01, radius * 1.74, radius * 0.11), soft(P.Timber))
 	end
-	PartKit.cylinder(parent, frame * A(0, 0, rad(90)), radius * 0.26, 0.9, hub)
+	PartKit.cylinder(parent, frame * A(0, 0, rad(90)), radius * 0.26, 0.9, soft(P.Iron))
 	return frame
 end
 
--- Hay cart. A broken one has lost a wheel and leans on its axle.
+-- Hay cart at rest, its shafts on the ground. A broken one has lost a wheel and lies on the
+-- edge of its bed, the hay half spilled.
 function Village.cart(parent, frame, broken)
-	local body = frame * (if broken then A(0, 0, rad(14)) else CFrame.identity)
+	local lean = if broken then rad(26) else 0
+	-- Tips over the foot of the wheel that is left
+	local body = frame * CF(-3, 0.1, 0) * A(0, 0, -lean) * CF(3, -0.1, 0)
 	local B = PartKit.carver(parent, body, 1, P.PlanksDark)
-	local timber = soft(P.Timber)
+	local timber, straw = soft(P.Timber), PartKit.with(P.Straw, { Collide = false })
 	B.block({ 0, 3, 0 }, { 5, 0.4, 9 }, P.Planks)
 	for _, side in { -1, 1 } do
 		B.block({ side * 2.4, 3.5, 0 }, { 0.3, 0.7, 9 }, P.PlanksDark)
@@ -333,40 +332,50 @@ function Village.cart(parent, frame, broken)
 		for index = -1, 1 do
 			B.block({ side * 2.5, 4, index * 4.2 }, { 0.34, 2, 0.34 }, timber)
 		end
-		-- Shafts reach forward and down to the ground
-		B.rod({ side * 1.6, 2.9, -4 }, { side * 1.3, 1.5, -10.4 }, 0.2, timber)
+		-- Shafts reach forward and down to the ground, however the cart lies
+		local tip = side * 1.3
+		B.rod({ side * 1.6, 2.9, -4 }, { tip, 0.1 + (0.1 + (tip + 3) * math.sin(lean)) / math.cos(lean), -10.4 }, 0.2, timber)
 	end
 	B.block({ 0, 4, 4.5 }, { 5, 1.9, 0.26 })
-	B.rod({ -1.5, 2.1, -8 }, { 1.5, 2.1, -8 }, 0.16, timber)
-	B.rod({ -3.3, 2.3, 1.6 }, { 3.3, 2.3, 1.6 }, 0.24, P.Iron)
+	B.rod({ -1.5, 2.2, -6.4 }, { 1.5, if broken then 2.5 else 2.2, -6.4 }, 0.15, timber)
+	B.rod({ -3.3, 2.3, 1.6 }, { if broken then 1.3 else 3.3, 2.3, 1.6 }, 0.24, P.Iron)
 	Village.wheel(parent, body * CF(-3, 2.3, 1.6), 2.2)
 	if broken then
-		Village.wheel(parent, frame * CF(5.4, 0.3, 3.4) * A(0, 0.4, rad(86)), 2.2)
+		Village.wheel(parent, frame * CF(6.2, 0.34, 3.2) * A(0, 0.4, rad(86)), 2.2)
 	else
 		Village.wheel(parent, body * CF(3, 2.3, 1.6), 2.2)
 	end
-	-- Hay in three shades, a fork stuck in it
-	for index, heap in { { 0, 4.1, 1.6, 4.4, 2.6, 5 }, { -0.5, 4.7, 2.6, 3, 2.2, 3 }, { 0.8, 4.3, -0.4, 2.8, 1.8, 3.2 } } do
-		B.egg({ heap[1], heap[2], heap[3] }, { heap[4], heap[5], heap[6] }, soft(P.Straw, 0.84 + index * 0.1), { 6, index * 40, 0 })
+	-- Hay: flat lumps pressed into each other, stalks sticking out on every side
+	local slid = if broken then 0.7 else 0
+	for index, heap in { { 0, 3.7, 1.7, 4, 1.9, 4.8 }, { -0.6, 4.2, 2.5, 3, 1.5, 3 }, { 0.7, 4.05, -0.2, 2.8, 1.5, 3.4 }, { 0.3, 4.7, 1.5, 2.2, 1.2, 2.4 } } do
+		B.egg({ heap[1] + slid * 0.6, heap[2], heap[3] }, { heap[4], heap[5], heap[6] }, PartKit.shade(straw, 0.8 + index * 0.08), { 4 - index * 3, index * 40, index * 5 - 12 })
 	end
-	-- Loose stalks break the outline
-	for index = 1, 12 do
-		local angle = index * 2.4
-		local reach = 1 + (index % 3) * 0.4
-		local x, z = math.cos(angle) * reach, 1.4 + math.sin(angle) * reach * 1.2
-		B.block({ x, 5.1 - reach * 0.34 + (index % 2) * 0.3, z }, { 0.16, 0.1, 1.5 + (index % 4) * 0.2 }, PartKit.with(PartKit.shade(P.Straw, 0.8 + (index % 3) * 0.16), { Collide = false, Shadow = false }), { -20 + (index % 5) * 16, index * 70, 0 })
-	end
-	for _, side in { -1, 1 } do
-		for index = 0, 1 do
-			B.block({ side * 2.64, 3.7 - index * 0.2, 0.4 + index * 2.2 }, { 0.1, 1.5, 0.16 }, soft(P.Straw, 0.9 + index * 0.2), { side * 14, 0, side * -12 })
+	local function stalks(tools, x, y, z, reach, count, rise)
+		for index = 1, count do
+			local angle = index / count * math.pi * 2 + 0.3
+			local out = reach * (0.86 + (index * 7 % 5) * 0.09)
+			tools.spike(
+				{ x + math.cos(angle) * out * 0.45, y, z + math.sin(angle) * out * 0.5 },
+				{ x + math.cos(angle) * out, y + rise * (0.4 + (index * 3 % 4) * 0.3), z + math.sin(angle) * out * 1.1 },
+				0.2,
+				PartKit.with(PartKit.shade(straw, 0.76 + (index % 3) * 0.16), { Shadow = false })
+			)
 		end
 	end
-	local fork = body * CF(1.2, 4.6, 2.4) * A(rad(14), 0, rad(-16))
-	PartKit.cylinder(parent, fork * CF(0, 2, 0), 0.12, 5, timber)
+	stalks(B, slid * 0.6, 4.4, 1.5, 2.9, 11, 0.9)
+	stalks(B, slid * 0.6, 5, 1.6, 1.6, 6, 0.7)
+	-- Fork stuck in by its handle, so its tines stand against the sky
+	local F = B.sub({ 0.9, 4.2, 2.9 }, { 10, 0, if broken then 30 else -8 })
+	F.rod({ 0, -0.4, 0 }, { 0, 3.4, 0 }, 0.11, timber)
+	F.block({ 0, 3.45, 0 }, { 1.2, 0.16, 0.18 }, soft(P.Iron))
+	for tine = -1, 1 do
+		F.spike({ tine * 0.5, 3.45, 0 }, { tine * 0.52, 4.9, -0.1 }, 0.2, soft(P.Iron))
+	end
 	if broken then
-		for index = 1, 3 do
-			PartKit.ellipsoid(parent, frame * CF(3.6 + index * 0.8, 0.24, -2.4 + index * 1.5), V3(2.2, 0.7, 1.8), soft(P.Straw, 0.8 + index * 0.1))
-		end
+		local G = PartKit.carver(parent, frame * CF(4.6, 0, -1.8), 1, P.Straw)
+		G.egg({ 0, 0.15, 0 }, { 3.2, 1.2, 3.6 }, PartKit.shade(straw, 0.84), { 0, 20, 0 })
+		G.egg({ -0.5, 0.5, 0.3 }, { 2, 0.9, 2.2 }, PartKit.shade(straw, 0.98))
+		stalks(G, 0, 0.3, 0, 2.5, 9, 0.1)
 	end
 end
 
@@ -442,13 +451,21 @@ function Village.lamp(parent, frame, color, height)
 	for _, y in { 0.3, 0.66 } do
 		PartKit.cylinder(parent, frame * CF(0, height * y, 0), 0.36, 0.26, iron)
 	end
-	-- Ring around the lantern, held by the post
+	PartKit.ball(parent, (frame * CF(0, height + 0.1, 0)).Position, 0.34, iron)
+	-- Ring around the lantern, carried by two bent braces
 	local middle = frame * CF(0, height - 1.5, -2)
-	local sides = 10
-	for index = 1, sides do
-		PartKit.block(parent, middle * A(index / sides * math.pi * 2, 0, 0) * CF(0, 1.88, 0), V3(0.24, 0.26, 1.26), iron)
+	PartKit.ring(parent, middle * A(0, rad(90), 0), 1.88, 0.2, 0.22, iron, 16)
+	for _, side in { -1, 1 } do
+		local last = (middle * CF(0, side * 0.9, 2)).Position
+		for _, point in { { 1.58, 1.72 }, { 1.72, 0.9 } } do
+			local here = (middle * CF(0, side * point[1], point[2])).Position
+			PartKit.rod(parent, last, here, 0.1, iron)
+			last = here
+		end
 	end
-	PartKit.triangle(parent, (middle * CF(0, 1.95, -0.26)).Position, (middle * CF(0, 1.95, 0.26)).Position, (middle * CF(0, 2.95, 0)).Position, 0.24, iron)
+	-- The dark sun on top, under a spike
+	PartKit.eclipse(parent, middle * CF(0, 2.32, 0) * A(0, rad(90), 0), 0.38, soft(P.Gold), soft(P.DarkVoid))
+	PartKit.spike(parent, (middle * CF(0, 2.66, 0)).Position, (middle * CF(0, 3.3, 0)).Position, 0.2, iron)
 	PartKit.cylinder(parent, middle * CF(0, 1.4, 0), 0.06, 0.8, iron)
 	-- Four-sided lantern with a pointed roof
 	local glass = PartKit.block(parent, middle * CF(0, -0.1, 0), V3(0.86, 1.3, 0.86), PartKit.with(P.WindowWarm, { Color = color }))
@@ -468,37 +485,67 @@ function Village.gravestone(parent, frame, rng)
 	local style = PartKit.vary(P.KeepTrim, rng, 0.14)
 	local base = frame * tilt
 	local kind = rng:NextInteger(1, 3)
-	local carved, dark, earth = soft(style, 1.18), soft(P.KeepDark), PartKit.style(Enum.Material.Mud, 66, 60, 66, { Collide = false })
+	local carved, dark = soft(style, 1.18), soft(P.KeepDark, 0.7)
+	local B = PartKit.carver(parent, base, 1, style)
+	local own = Random.new(math.floor(frame.X * 7 + frame.Z * 13))
 	PartKit.block(parent, frame * CF(0, 0.2, 0), V3(3.4, 0.9, 1.7), P.KeepDark)
 	if kind == 1 then
-		-- Round slab with the dark sun in relief
-		PartKit.block(parent, base * CF(0, height / 2, 0), V3(2.6, height, 0.8), style)
-		PartKit.cylinder(parent, base * CF(0, height, 0) * A(rad(90), 0, 0), 1.3, 0.8, style)
-		PartKit.eclipse(parent, base * CF(0, height - 0.1, -0.42), 0.72, carved, dark)
+		-- Round slab with the dark sun in relief; one shoulder of it broke off long ago
+		B.block({ 0, height / 2, 0 }, { 2.6, height, 0.78 }, style)
+		B.drum({ 0, height, 0 }, 1.3, 0.72, style, { 90, 0, 0 })
+		B.eclipse({ 0, height - 0.05, -0.39 }, 0.74, carved, soft(P.DarkVoid))
 		for line = 1, 3 do
-			PartKit.block(parent, base * CF((line % 2) * 0.14, height * (0.62 - line * 0.11), -0.4), V3(1.5 - line * 0.16, 0.14, 0.1), dark)
+			B.block({ 0.14, height * (0.62 - line * 0.11), -0.39 }, { 1.4 - line * 0.16, 0.13, 0.1 }, dark)
 		end
+		B.line({ { -1.3, height * 0.72, -0.4 }, { -0.9, height * 0.62, -0.41 }, { -1, height * 0.46, -0.41 }, { -0.6, height * 0.34, -0.41 }, { -0.74, height * 0.2, -0.4 } }, 0.09, dark)
 	elseif kind == 2 then
-		-- Cross in a ring
-		PartKit.block(parent, base * CF(0, height * 0.6, 0), V3(0.8, height * 1.2, 0.7), style)
-		PartKit.block(parent, base * CF(0, height * 0.86, 0), V3(2.8, 0.8, 0.66), style)
-		for index = 0, 7 do
-			PartKit.block(parent, base * CF(0, height * 0.86, 0) * A(0, 0, rad(22.5 + index * 45)) * CF(0, 1.04, 0), V3(0.84, 0.26, 0.5), carved)
-		end
+		-- Cross in a ring, one arm shorter than the other
+		B.block({ 0, height * 0.6, 0 }, { 0.8, height * 1.2, 0.7 }, style)
+		B.block({ 0.2, height * 0.86, 0 }, { 2.4, 0.8, 0.66 }, style)
+		B.ring({ 0, height * 0.86, 0 }, 1.06, 0.26, 0.5, carved, nil, 12)
+		B.line({ { -0.4, height * 0.5, -0.36 }, { 0, height * 0.43, -0.37 }, { -0.1, height * 0.33, -0.37 }, { 0.36, height * 0.26, -0.36 } }, 0.09, dark)
 	else
 		-- Small obelisk, its tip worn to one side
-		PartKit.block(parent, base * CF(0, height / 2, 0), V3(1.7, height, 1.1), style)
-		PartKit.block(parent, base * CF(0, height * 0.24, 0), V3(2.1, height * 0.3, 1.4), soft(style, 0.88))
-		PartKit.block(parent, base * CF(0, height, 0), V3(2, 0.3, 1.4), carved)
-		PartKit.peak(parent, base * CF(0, height + 0.1, 0), V3(1.6, 1.5, 1), style, 0.16, 0)
-		PartKit.eclipse(parent, base * CF(0, height * 0.72, -0.57), 0.46, carved, dark)
+		B.block({ 0, height / 2, 0 }, { 1.7, height, 1.1 }, style)
+		B.block({ 0, height * 0.24, 0 }, { 2.1, height * 0.3, 1.4 }, soft(style, 0.88))
+		B.block({ 0, height, 0 }, { 2, 0.3, 1.4 }, carved)
+		B.peak({ 0, height + 0.1, 0 }, { 1.6, 1.5, 1 }, style, nil, 0.16, 0)
+		B.eclipse({ 0, height * 0.72, -0.57 }, 0.46, carved, soft(P.DarkVoid))
+		B.line({ { 0.85, height * 0.9, -0.56 }, { 0.62, height * 0.8, -0.57 }, { 0.74, height * 0.64, -0.57 }, { 0.56, height * 0.5, -0.56 } }, 0.09, dark)
 	end
-	-- Sunken mound; someone still brings candles
-	PartKit.ellipsoid(parent, frame * CF(0, 0.06, 3.1), V3(3.2, 1.1, 5.2), earth)
-	if kind ~= 3 and height > 4 then
-		for index = 0, 1 do
-			PartKit.cylinder(parent, frame * CF(0.8 + index * 0.4, 0.8 - index * 0.1, 1.1 + index * 0.3), 0.14, 0.7 - index * 0.2, soft(P.Plaster))
-			PartKit.ellipsoid(parent, frame * CF(0.8 + index * 0.4, 1.3 - index * 0.2, 1.1 + index * 0.3), V3(0.16, 0.34, 0.16), P.WindowWarm)
+	-- Chip that broke off, moss at the foot
+	local side = if own:NextNumber() < 0.5 then -1 else 1
+	B.wedge({ side * 1.1, height * 0.16, -0.34 }, { 0.34, 0.8, 0.4 }, dark, { 0, side * 40, 0 })
+	PartKit.wedge(parent, frame * CF(side * 1.9, 0.2, -1.1) * A(0, own:NextNumber(0, 3), rad(90)), V3(0.5, 0.9, 0.7), soft(style, 0.94))
+	for index = -1, 1, 2 do
+		PartKit.ellipsoid(parent, frame * CF(index * own:NextNumber(0.9, 1.4), 0.62, -0.5), V3(own:NextNumber(0.9, 1.4), 0.3, 0.8), soft(P.RockMoss, 0.9 + index * 0.08))
+	end
+	if kind == 3 then
+		-- Poor man's grave: trodden earth between field stones
+		local earth = PartKit.style(Enum.Material.Mud, 66, 60, 66, { Collide = false })
+		PartKit.ellipsoid(parent, frame * CF(0, 0.02, 3.2), V3(3, 0.9, 5), earth)
+		PartKit.ellipsoid(parent, frame * CF(0.3, 0.16, 2.4) * A(0, 0.4, 0), V3(2, 0.8, 2.6), PartKit.shade(earth, 1.14))
+		PartKit.ellipsoid(parent, frame * CF(-0.3, 0.12, 4.1) * A(0, -0.3, 0), V3(2.1, 0.7, 2.2), PartKit.shade(earth, 0.88))
+		for index = 0, 6 do
+			local angle = rad(-20 + index * 36.7)
+			PartKit.wedge(
+				parent,
+				frame * CF(math.cos(angle) * 1.6, 0.16, 3.2 + math.sin(angle) * 2.5) * A(0, own:NextNumber(0, 6), 0),
+				V3(own:NextNumber(0.5, 0.8), own:NextNumber(0.4, 0.66), own:NextNumber(0.6, 0.9)),
+				soft(P.KeepTrim, own:NextNumber(0.66, 0.86))
+			)
+		end
+	else
+		-- Stone lid that sank on one side
+		local lid = frame * CF(0, 0.16, 3.3) * A(rad(-2), 0, rad(side * 3))
+		PartKit.block(parent, lid, V3(3.1, 0.3, 5), soft(P.KeepDark, 1.1))
+		PartKit.block(parent, lid * CF(0, 0.22, 0), V3(2.5, 0.34, 4.4), soft(style, 0.86))
+		if height > 4 then
+			-- Someone still brings candles
+			for index = 0, 1 do
+				PartKit.cylinder(parent, lid * CF(0.5 + index * 0.4, 0.66 - index * 0.1, -1.5 + index * 0.3), 0.14, 0.7 - index * 0.2, soft(P.Plaster))
+				PartKit.ellipsoid(parent, lid * CF(0.5 + index * 0.4, 1.16 - index * 0.2, -1.5 + index * 0.3), V3(0.16, 0.34, 0.16), P.WindowWarm)
+			end
 		end
 	end
 end
@@ -619,11 +666,18 @@ function Village.anvil(parent, frame)
 	local timber = soft(P.Timber)
 	B.drum({ 0, 1.1, 0 }, 1.15, 2.4, P.Timber)
 	B.drum({ 0, 1.8, 0 }, 1.24, 0.24)
-	B.block({ 0, 2.6, 0 }, { 1.3, 0.5, 2.2 })
-	B.block({ 0, 3.1, 0 }, { 0.8, 0.8, 1.2 })
-	B.block({ 0, 3.8, 0.2 }, { 1.3, 0.8, 2.8 }, P.Iron)
-	B.peak({ 0, 3.86, -1.1 }, { 1.24, 2.1, 0.7 }, nil, { -90, 0, 0 }, 0, 0.3)
-	B.block({ 0, 4.22, 0.2 }, { 1.24, 0.08, 2.7 }, soft(P.Iron, 1.7))
+	local body, worn = soft(P.Iron, 1.4), soft(P.Steel)
+	-- Foot, waist and body run into each other over sloping flanks
+	B.block({ 0, 2.5, 0 }, { 1.4, 0.34, 2.4 }, body)
+	B.block({ 0, 3.06, 0.1 }, { 0.8, 0.9, 0.9 }, body)
+	for _, side in { -1, 1 } do
+		local turn = if side < 0 then 0 else 180
+		B.wedge({ 0, 2.84, 0.1 + side * 0.72 }, { 0.84, 0.4, 0.6 }, body, { 0, turn, 0 })
+		B.wedge({ 0, 3.28, 0.1 + side * 0.78 }, { 0.84, 0.44, 0.74 }, body, if side < 0 then { 0, 0, 180 } else { 180, 0, 0 })
+	end
+	B.block({ 0, 3.8, 0.2 }, { 1.3, 0.66, 2.8 }, PartKit.with(body, { Collide = true }))
+	B.block({ 0, 4.18, 0.2 }, { 1.34, 0.16, 2.84 }, worn)
+	B.peak({ 0, 3.9, -1.1 }, { 1.2, 2.1, 0.7 }, worn, { -90, 0, 0 }, 0, 0.3)
 	B.rod({ 0.3, 4.4, 1.1 }, { -0.9, 4.5, -0.5 }, 0.12, timber)
 	B.block({ 0.34, 4.5, 1.2 }, { 0.5, 0.5, 1 }, soft(P.Iron, 1.3), { 0, 53, 0 })
 end
@@ -655,7 +709,7 @@ end
 -- Weapon rack with sword, axe and spear leaning against it.
 function Village.rack(parent, frame)
 	local B = PartKit.carver(parent, frame, 1, P.Timber)
-	local steel, grip = soft(P.Iron, 1.9), soft(P.BannerCrimson)
+	local steel, grip = soft(P.Steel, 0.86), soft(P.BannerCrimson)
 	for _, side in { -1, 1 } do
 		B.rod({ side * 2.5, -0.1, 0.9 }, { side * 2.5, 4.6, 0.1 }, 0.19, P.Timber)
 		B.rod({ side * 2.5, -0.1, -1 }, { side * 2.5, 2.4, 0.4 }, 0.16)
@@ -667,20 +721,25 @@ function Village.rack(parent, frame)
 		PartKit.block(parent, lean * CF(x, y, 0) * A(0, 0, rad(roll or 0)), size, style)
 	end
 	-- Sword, point down
-	piece(-1.5, 2.4, V3(0.44, 3.6, 0.12), steel)
-	piece(-1.5, 2.4, V3(0.1, 3.4, 0.18), soft(P.Iron))
+	local bright = soft(P.Steel, 1.2)
+	piece(-1.5, 3.2, V3(0.46, 2, 0.12), steel)
+	PartKit.peak(parent, lean * CF(-1.5, 2.22, 0) * A(math.pi, 0, 0), V3(0.46, 1.8, 0.12), steel)
+	piece(-1.5, 2.9, V3(0.1, 2.5, 0.18), soft(P.Iron))
 	piece(-1.5, 4.3, V3(1.5, 0.22, 0.3), soft(P.Gold))
 	piece(-1.5, 4.9, V3(0.22, 1, 0.22), grip)
 	PartKit.ball(parent, (lean * CF(-1.5, 5.5, 0)).Position, 0.2, soft(P.Gold))
-	-- Axe
-	piece(0.1, 2.7, V3(0.22, 5.2, 0.22), soft(P.Timber))
-	PartKit.wedge(parent, lean * CF(0.72, 4.7, 0) * A(0, rad(90), 0), V3(0.16, 1.3, 1.1), steel)
-	PartKit.wedge(parent, lean * CF(0.72, 3.7, 0) * A(rad(180), rad(-90), 0), V3(0.16, 0.7, 1.1), steel)
-	piece(-0.3, 4.4, V3(0.5, 0.4, 0.3), soft(P.Iron))
-	-- Spear
-	piece(1.7, 3, V3(0.18, 6.2, 0.18), soft(P.Timber, 1.2))
-	PartKit.peak(parent, lean * CF(1.7, 6, 0), V3(0.5, 1.3, 0.18), steel)
-	piece(1.7, 5.7, V3(0.3, 0.4, 0.3), grip)
+	-- Axe: a short neck that widens to an upright edge, a small poll behind the shaft
+	piece(-0.1, 3, V3(0.22, 5.8, 0.22), soft(P.Timber))
+	piece(0.48, 5.3, V3(1, 0.42, 0.18), steel)
+	PartKit.wedge(parent, lean * CF(0.62, 5.72, 0) * A(0, rad(90), 0), V3(0.16, 0.44, 0.74), steel)
+	PartKit.wedge(parent, lean * CF(0.62, 4.88, 0) * A(rad(180), 0, 0) * A(0, rad(90), 0), V3(0.16, 0.44, 0.74), steel)
+	piece(1, 5.3, V3(0.1, 1.38, 0.1), bright)
+	piece(-0.34, 5.3, V3(0.3, 0.34, 0.28), steel)
+	-- Spear: a closed leaf on the shaft
+	piece(1.7, 3, V3(0.18, 6, 0.18), soft(P.Timber, 1.2))
+	PartKit.peak(parent, lean * CF(1.7, 5.9, 0), V3(0.6, 1.36, 0.3), bright)
+	PartKit.peak(parent, lean * CF(1.7, 5.92, 0) * A(math.pi, 0, 0), V3(0.6, 0.5, 0.3), bright)
+	piece(1.7, 5.2, V3(0.3, 0.4, 0.3), grip)
 end
 
 -- Practice figure: straw body tied with rope, dented helmet, shield arm, painted target.
@@ -690,17 +749,29 @@ function Village.dummy(parent, frame)
 	B.drum({ 0, 2.4, 0 }, 0.26, 5.2, P.Timber)
 	B.block({ 0, 0.14, 0 }, { 2.8, 0.3, 0.4 }, timber)
 	B.block({ 0, 0.14, 0 }, { 0.4, 0.3, 2.8 }, timber)
-	B.egg({ 0, 3, 0 }, { 1.9, 2.9, 1.5 }, straw)
+	B.egg({ 0, 3, 0 }, { 1.8, 2.8, 1.66 }, straw)
 	B.egg({ 0, 3.9, 0 }, { 2.3, 1.1, 1.5 }, soft(P.Straw, 1.1))
-	for _, y in { 2.3, 3.4 } do
-		B.drum({ 0, y, 0 }, 0.94, 0.16, P.Rope)
+	B.drum({ 0, 2.3, 0 }, 0.83, 0.16, P.Rope)
+	B.drum({ 0, 3.3, 0 }, 0.93, 0.16, P.Rope)
+	-- What the ropes cannot hold: straw below the last knot and out of the collar
+	for index = 0, 7 do
+		local angle = index / 8 * math.pi * 2
+		local x, z = math.cos(angle), math.sin(angle)
+		B.spike({ x * 0.5, 2.4, z * 0.46 }, { x * 1.02, 1.3 + (index * 3 % 4) * 0.14, z * 0.94 }, 0.5, soft(P.Straw, 0.86 + (index % 3) * 0.1))
+		if index % 2 == 0 then
+			B.spike({ x * 0.3, 4.3, z * 0.3 }, { x * 0.96, 4.7, z * 0.8 }, 0.3, soft(P.Straw, 0.9))
+		end
 	end
 	B.rod({ -2.1, 3.9, 0 }, { 2.1, 3.9, 0 }, 0.18, timber)
 	B.egg({ 1.9, 3.9, 0 }, { 0.9, 0.7, 0.7 }, straw)
-	-- Head with an old helmet pulled down crooked
+	-- Head with an old helmet pulled down crooked, dented where the recruits keep hitting it
+	local iron = PartKit.style(Enum.Material.Slate, 84, 82, 96, { Collide = false })
 	B.egg({ 0, 5, 0 }, { 1.2, 1.3, 1.2 }, straw)
-	B.egg({ 0.05, 5.3, 0 }, { 1.5, 1.2, 1.5 }, soft(P.Iron, 1.5), { 4, 0, -10 })
-	B.drum({ 0.02, 5.1, 0 }, 0.82, 0.16, soft(P.Iron), { 4, 0, -10 })
+	local H = B.sub({ 0.04, 5.3, 0 }, { 4, 0, -10 })
+	H.egg({ 0, 0, 0 }, { 1.5, 1.2, 1.5 }, iron)
+	H.drum({ 0, -0.2, 0 }, 0.8, 0.16, PartKit.shade(iron, 0.76))
+	H.block({ 0, -0.3, -0.76 }, { 0.17, 0.8, 0.12 }, PartKit.shade(iron, 0.76))
+	H.egg({ 0.42, 0.34, -0.42 }, { 0.5, 0.4, 0.34 }, PartKit.shade(iron, 0.5), { -30, -40, 20 })
 	-- Target on the chest, round shield on the left arm
 	B.drum({ 0, 3, -0.9 }, 0.8, 0.24, soft(P.Plaster), { 90, 0, 0 })
 	B.drum({ 0, 3, -0.95 }, 0.55, 0.24, soft(P.Vermilion), { 90, 0, 0 })
@@ -721,14 +792,21 @@ function Village.scarecrow(parent, frame)
 	B.rod({ -3.1, 5.9, 0 }, { 3.1, 6.1, 0 }, 0.18, soft(P.TimberDark))
 	-- Patched coat, sleeves with straw hands
 	B.egg({ 0, 5, 0 }, { 2.1, 3.1, 1.4 }, coat)
-	for index = -2, 2 do
-		B.block({ index * 0.52, 3.3 - (index % 2) * 0.24, 0 }, { 0.56, 1.5, 0.9 - math.abs(index) * 0.16 }, if index % 2 == 0 then coat else soft(P.Canvas, 0.84), { 0, 0, index * 5 })
+	for index = 0, 7 do
+		-- Torn skirt: every rag ends somewhere else
+		local angle = (index + 0.5) / 8 * math.pi * 2
+		local x, z = math.cos(angle), math.sin(angle)
+		B.spike({ x * 0.56, 4.5, z * 0.4 }, { x * 1.24, 2.1 + (index * 3 % 4) * 0.32, z * 0.9 }, 1.02, if index % 2 == 0 then coat else soft(P.Canvas, 0.82))
 	end
 	B.block({ 0.5, 5.2, -0.66 }, { 0.8, 0.8, 0.12 }, patch, { 8, 0, 10 })
 	B.block({ -0.56, 4.1, -0.62 }, { 0.6, 0.7, 0.12 }, soft(P.LeafAutumn), { -6, 0, -8 })
 	B.drum({ 0, 4.3, 0 }, 1, 0.18, P.Rope)
 	for _, side in { -1, 1 } do
-		B.taper({ side * 0.6, 6, 0 }, { side * 2.9, 5.9 + side * 0.1, 0 }, 0.6, coat, 0.1)
+		-- Sleeve: wide at the wrist, its lower edge in rags
+		B.spike({ side * 2.7, 5.84 + side * 0.1, 0 }, { side * -0.5, 6.1, 0 }, 1.05, coat)
+		for rag = 0, 2 do
+			B.spike({ side * (2.5 - rag * 0.5), 5.8 + side * 0.1, 0 }, { side * (2.64 - rag * 0.52), 4.5 + (rag * 2 % 3) * 0.3, 0.06 }, 0.62, if rag == 1 then coat else soft(P.Canvas, 0.82))
+		end
 		for finger = -1, 1 do
 			B.rod({ side * 2.6, 5.95 + side * 0.1, 0 }, { side * 3.5, 5.9 + finger * 0.34 + side * 0.1, finger * 0.2 }, 0.08, straw)
 		end
@@ -746,10 +824,13 @@ function Village.scarecrow(parent, frame)
 		H.block({ index * 0.2, -0.34 + math.abs(index) * 0.07 + index * 0.03, -0.72 }, { 0.22, 0.05, 0.08 }, dark, { 0, 0, index * 16 })
 		H.block({ index * 0.2, -0.34 + math.abs(index) * 0.07 + index * 0.03, -0.74 }, { 0.05, 0.2, 0.06 }, dark)
 	end
-	H.drum({ 0, 0.66, 0 }, 1.5, 0.16, soft(P.TimberDark, 1.3), { 6, 0, -8 })
-	H.taper({ 0.06, 0.7, 0 }, { 0.5, 1.9, 0.1 }, 0.84, soft(P.TimberDark, 1.3), 0.5)
-	H.taper({ 0.4, 1.6, 0.1 }, { 1.3, 1.9, 0.2 }, 0.34, soft(P.TimberDark, 1.3), 0.2)
-	H.drum({ 0.1, 0.9, 0 }, 0.86, 0.2, patch, { 6, 0, -12 })
+	-- Hat: a wide brim, and a point that gave up and fell over
+	local felt = soft(P.TimberDark, 1.3)
+	H.drum({ 0, 0.66, 0 }, 1.5, 0.14, felt, { 6, 0, -8 })
+	H.drum({ 0.03, 0.84, 0 }, 0.84, 0.3, patch, { 6, 0, -10 })
+	H.peak({ 0.03, 0.9, 0 }, { 1.44, 2, 1.44 }, felt, { 4, 20, -14 })
+	H.spike({ 0.2, 1.75, 0 }, { 1.05, 2.3, 0.1 }, 0.62, felt)
+	H.spike({ 0.8, 2.16, 0.07 }, { 1.72, 1.8, 0.2 }, 0.34, soft(P.TimberDark, 1.15))
 	head.WorldPivot = frame * CF(0, 6.4, 0)
 	head.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	head:SetAttribute("Curious", 40)
@@ -761,18 +842,37 @@ end
 function Village.tent(parent, frame, width, height, length, cloth)
 	local B = PartKit.carver(parent, frame, 1, cloth)
 	local pole, rope = soft(P.Timber), PartKit.with(P.Rope, { Shadow = false })
+	local seam = PartKit.with(soft(cloth, 0.66), { Shadow = false })
 	local half, back = width / 2, length / 2
 	local slope = math.atan2(half, height)
 	local reach = math.sqrt(half * half + height * height)
+	local sag = height * 0.055
+	local droop = math.atan2(sag, back)
 	for _, side in { -1, 1 } do
-		-- Two planes per side: the lower one flares, so the cloth looks soft
-		local upper = frame * CF(side * half * 0.24, height * 0.75, 0) * A(0, 0, side * (slope - 0.1))
+		-- Two planes per side, the lower one flares, so the cloth looks soft; the upper one
+		-- is in two halves that sink towards the middle of the ridge
+		for _, turn in { -1, 1 } do
+			local upper = frame * CF(side * half * 0.24, height * 0.75 - sag / 2, turn * (back / 2 - 0.14)) * A(turn * -droop, 0, 0) * A(0, 0, side * (slope - 0.1))
+			PartKit.block(parent, upper, V3(0.22, reach * 0.56, back + 0.34), cloth)
+			PartKit.block(parent, upper * CF(side * 0.1, 0, -turn * back * 0.16), V3(0.06, reach * 0.56, 0.14), seam)
+			if side * turn > 0 then
+				-- Patch sewn flat onto the cloth
+				local patch = upper * CF(side * 0.1, -reach * 0.06, turn * back * 0.14)
+				PartKit.block(parent, patch, V3(0.07, 1.3, 1.5), soft(cloth, 1.3))
+				for stitch = 0, 3 do
+					local angle = stitch * math.pi / 2
+					PartKit.block(parent, patch * CF(side * 0.02, math.cos(angle) * 0.62, math.sin(angle) * 0.72) * A(angle, 0, 0), V3(0.06, 0.34, 0.07), seam)
+				end
+			end
+		end
 		local lower = frame * CF(side * half * 0.76, height * 0.26, 0) * A(0, 0, side * (slope + 0.16))
-		PartKit.block(parent, upper, V3(0.22, reach * 0.56, length), cloth)
-		PartKit.block(parent, lower, V3(0.22, reach * 0.56, length * 1.02), PartKit.shade(cloth, 0.9))
-		-- Crossed poles at both ends
-		for _, z in { -back, back } do
-			B.rod({ -side * 0.5, height + 0.9, z }, { side * half * 1.02, 0, z }, 0.14, pole)
+		PartKit.block(parent, lower, V3(0.22, reach * 0.56, length), PartKit.shade(cloth, 0.9))
+		-- Crossed poles outside both ends, from the ground to where they meet
+		for _, z in { -back - 0.2, back + 0.24 } do
+			B.rod({ -side * 0.5, height + 0.9, z }, { side * half * 1.06, 0, z }, 0.14, pole)
+		end
+		for _, z in { -back * 0.16, back * 0.16 } do
+			PartKit.block(parent, lower * CF(side * 0.1, 0, z), V3(0.06, reach * 0.56, 0.14), seam)
 		end
 		-- Flap pulled open to the side, ropes and pegs
 		B.sheet({ side * 0.1, height * 0.96, -back - 0.1 }, { side * half * 0.98, 0.1, -back - 0.1 }, { side * half * 0.46, 0.2, -back - 1.5 }, 0.16, PartKit.shade(cloth, 1.12))
@@ -781,13 +881,20 @@ function Village.tent(parent, frame, width, height, length, cloth)
 			B.rod({ side * (half + 1.9), 0.5, z * 1.1 }, { side * (half + 2.1), -0.2, z * 1.1 }, 0.1, pole)
 		end
 	end
-	B.rod({ 0, height, -back - 0.5 }, { 0, height, back + 0.5 }, 0.15, pole)
+	for _, turn in { -1, 1 } do
+		B.rod({ 0, height, turn * (back + 0.5) }, { 0, height - sag, 0 }, 0.15, pole)
+	end
 	B.peak({ 0, 0, back }, { width * 0.96, height, 0.3 }, PartKit.shade(cloth, 0.72))
-	B.block({ half * 0.5, height * 0.62, length * 0.16 }, { 0.12, 1.5, 1.7 }, soft(P.CanvasBlue), { 0, 0, math.deg(slope - 0.1) })
-	-- Bedroll and blanket
+	-- Bedroll inside, and a rolled blanket with two straps by the entrance
 	B.block({ 0.3, 0.2, 0.4 }, { 2, 0.3, length * 0.6 }, soft(P.BannerIndigo, 1.2))
 	B.drum({ 0.3, 0.6, length * 0.3 }, 0.46, 2, soft(P.Straw), { 0, 0, 90 })
-	B.eclipse({ 0, height + 0.2, -back - 0.3 }, 0.5, soft(P.Gold), soft(P.DarkVoid))
+	local roll = B.sub({ -half * 0.2, 0.56, -back - 0.7 }, { 0, 14, 90 })
+	roll.drum({ 0, 0, 0 }, 0.56, 2.3, soft(P.CanvasBlue, 1.1))
+	for _, side in { -1, 1 } do
+		roll.drum({ 0, side * 0.66, 0 }, 0.6, 0.16, soft(P.TimberDark))
+		roll.drum({ 0, side * 1.16, 0 }, 0.36, 0.06, soft(P.CanvasBlue, 0.7))
+	end
+	B.eclipse({ 0, height + 0.2, -back - 0.42 }, 0.5, soft(P.Gold), soft(P.DarkVoid))
 end
 
 return Village

@@ -24,12 +24,13 @@ function Statues.knight(parent, frame, scale, options)
 	options = options or {}
 	local stone = options.Style or P.KeepTrim
 	local pale, dark, deep = soft(stone), soft(P.KeepDark, 1.15), soft(P.KeepDark, 0.8)
+	local void = soft(P.DarkVoid)
 	local B = PartKit.carver(parent, frame, scale, stone)
 	B.block({ 0, 0.7, 0 }, { 9, 1.4, 8 }, P.KeepDark)
 	B.block({ 0, 1.7, 0 }, { 8, 0.8, 7 }, PartKit.shade(P.KeepDark, 1.25))
 	B.block({ 0, 2.5, 0 }, { 7, 0.9, 6.2 }, stone)
 	B.solid({ 0, 10.5, 0 }, { 4.4, 15, 3.4 })
-	B.eclipse({ 0, 1.3, -4 }, 0.75, soft(stone, 1.1), deep)
+	B.eclipse({ 0, 0.72, -4 }, 0.54, soft(stone, 1.1), void)
 	for _, side in { -1, 1 } do
 		-- Sabatons, greaves, knees, thighs
 		B.wedge({ side * 1.3, 3.5, -0.7 }, { 1.5, 1.1, 2.8 }, dark)
@@ -53,25 +54,37 @@ function Statues.knight(parent, frame, scale, options)
 	B.drum({ 0, 10.4, -1.3 }, 0.55, 0.3, pale, { 90, 0, 0 })
 	B.egg({ 0, 11.6, 0 }, { 3.3, 3.2, 2.3 })
 	B.egg({ 0, 13.5, -0.1 }, { 4.7, 4, 3.3 })
-	B.eclipse({ 0, 13.6, -1.72 }, 0.72, pale, deep)
+	B.eclipse({ 0, 13.7, -1.72 }, 0.66, soft(stone, 1.1), void)
 	B.drum({ 0, 15.6, 0 }, 1.1, 0.9, dark)
-	-- Closed helm with a crest
-	B.egg({ 0, 17, 0 }, { 2.3, 2.9, 2.5 })
-	B.block({ 0, 16.5, -0.8 }, { 1.7, 2, 1 }, pale, { 6, 0, 0 })
-	B.block({ 0, 17.1, -1.27 }, { 1.7, 0.24, 0.2 }, options.Eyes or deep, { 6, 0, 0 })
-	B.block({ 0, 16.1, -1.36 }, { 0.16, 1, 0.14 }, deep, { 6, 0, 0 })
+	-- Closed helm: a round skull, cheek and brow plates that meet in a ridge, and between
+	-- them a slit with little light left in it
+	B.drum({ 0, 16.7, 0.05 }, 1.14, 1.7)
+	B.egg({ 0, 17.5, 0.05 }, { 2.28, 2.1, 2.28 })
+	for _, side in { -1, 1 } do
+		B.block({ side * 0.46, 16.35, -0.82 }, { 1.12, 1.4, 0.7 }, pale, { 5, side * -27, 0 })
+		B.block({ side * 0.46, 17.54, -0.78 }, { 1.12, 0.46, 0.72 }, dark, { 5, side * -27, 0 })
+		B.block({ side * 0.4, 17.18, -0.7 }, { 1, 0.36, 0.62 }, void, { 5, side * -27, 0 })
+		if options.Eyes then
+			B.block({ side * 0.36, 17.18, -0.76 }, { 0.5, 0.12, 0.62 }, PartKit.shade(options.Eyes, 0.62), { 5, side * -27, 0 })
+		end
+	end
+	-- Narrow crest from the brow to the nape
+	B.block({ 0, 18.4, -0.42 }, { 0.34, 0.6, 1.3 }, dark, { -24, 0, 0 })
 	if not options.Broken then
-		B.egg({ 0, 18.5, 0.5 }, { 0.5, 2, 3.4 }, dark, { -16, 0, 0 })
+		B.block({ 0, 18.62, 0.5 }, { 0.36, 0.74, 1.2 }, dark, { 13, 0, 0 })
+		B.block({ 0, 17.75, 1.2 }, { 0.34, 1.7, 0.66 }, dark, { -15, 0, 0 })
 	end
-	-- Cloak in folds
-	B.egg({ 0, 15.1, 0.5 }, { 4.9, 1.1, 2.9 }, dark)
-	for index, fold in { { -1.9, 11, 12 }, { -0.7, 11.6, 4 }, { 0.7, 11.3, -5 }, { 1.9, 10.8, -12 } } do
-		B.block({ fold[1], 15.2 - fold[2] / 2, 1.85 + (index % 2) * 0.22 }, { 1.5, fold[2], 0.5 }, if index % 2 == 0 then dark else deep, { -6, fold[3], fold[1] * 1.2 })
+	-- Cloak: panels that overlap and spread towards the hem, gathered under the collar
+	B.egg({ 0, 15.05, 0.55 }, { 5.2, 1.5, 3.4 }, dark)
+	for index = 1, 5 do
+		local x = (index - 3) * 1.08
+		B.block({ x, 9.1, 1.92 + (1 - index % 2) * 0.3 }, { 1.76, 11.9, 0.5 }, if index % 2 == 0 then deep else dark, { -5.5, x * 7, x * 1.9 })
 	end
-	-- Greatsword
-	B.block({ 0, 6.9, -3.05 }, { 1, 8, 0.3 }, dark)
-	B.block({ 0, 7.2, -3.05 }, { 0.3, 7, 0.42 }, pale)
-	B.block({ 0, 11, -3.05 }, { 4, 0.5, 0.6 })
+	-- Greatsword with its point on the plinth
+	B.block({ 0, 8.85, -3.05 }, { 1.08, 4.1, 0.3 }, pale)
+	B.peak({ 0, 6.82, -3.05 }, { 1.08, 3.86, 0.3 }, pale, { 180, 0, 0 })
+	B.block({ 0, 8.5, -3.05 }, { 0.22, 4.4, 0.4 }, deep)
+	B.block({ 0, 11, -3.05 }, { 4, 0.5, 0.6 }, dark)
 	for _, side in { -1, 1 } do
 		B.ball({ side * 2, 11, -3.05 }, 0.42)
 	end
@@ -89,38 +102,40 @@ end
 function Statues.mourner(parent, frame, scale, style)
 	style = style or P.KeepTrim
 	local B = PartKit.carver(parent, frame, scale, style)
-	local fold, hem, deep = soft(style, 0.84), soft(style, 0.92), soft(P.DarkVoid)
+	local fold, hem, void = soft(style, 0.86), soft(style, 0.94), soft(P.DarkVoid)
 	B.block({ 0, 0.45, 0 }, { 6, 0.9, 6 }, P.KeepDark)
 	B.block({ 0, 1.05, 0 }, { 5.2, 0.5, 5.2 }, PartKit.shade(P.KeepDark, 1.25))
 	B.solid({ 0, 5, 0.1 }, { 3.8, 7.4, 4 })
-	-- Robe: wide at the ground, narrow at the shoulders, creased from top to hem
-	B.egg({ 0, 1.5, 0.45 }, { 4.9, 6.2, 4.9 }, hem)
-	B.egg({ 0, 4.3, 0.3 }, { 3.2, 5.6, 2.8 }, nil, { -9, 0, 0 })
-	B.egg({ 0, 1.7, -1.1 }, { 4.2, 2.5, 3.6 })
-	for index = -1, 1 do
-		B.taper({ index * 0.6, 2.8, -1.1 }, { index * 1.2, 1.3, -2.8 }, 0.2, fold, 0)
-	end
-	for index = 0, 8 do
-		local angle = math.rad(-116 + index * 29)
+	-- Robe: two crossed tents of cloth, so eight creases run down to one even hem
+	B.peak({ 0, 1.28, 0.3 }, { 4.3, 7.2, 4.3 }, hem)
+	B.peak({ 0, 1.28, 0.3 }, { 3.56, 7.4, 3.56 }, nil, { 0, 45, 0 })
+	for index = -2, 2 do
+		local angle = rad(index * 38)
 		local x, z = math.sin(angle), math.cos(angle)
-		B.taper({ x * 1.3, 6, 0.1 + z * 1.05 }, { x * 2.5, 1.2, 0.45 + z * 2.5 }, if index % 2 == 0 then 0.3 else 0.22, if index % 2 == 0 then fold else nil, 0)
+		B.spike({ x * 1.95, 1.3, 0.25 + z * 1.95 }, { x * 1.1, 6, 0.1 + z * 0.9 }, 0.8, if index % 2 == 0 then fold else hem)
 	end
+	-- Cloth over the knees, lower legs behind
+	B.wedge({ 0, 2.35, -1.5 }, { 3.5, 2.14, 2.1 })
+	B.wedge({ 0, 1.9, -1.72 }, { 1.1, 1.24, 1.7 }, fold)
+	B.wedge({ 0, 1.85, 2 }, { 3, 1.14, 1 }, hem, { 0, 180, 0 })
+	-- Cape that falls from the neck over shoulders and elbows, wide cuffs, cupped hands
+	B.peak({ 0, 4, -0.1 }, { 4.5, 4.4, 3 }, nil, { -7, 0, 0 })
 	for _, side in { -1, 1 } do
-		-- Wide sleeves, bent arms, cupped hands
-		B.taper({ side * 1.45, 6, 0 }, { side * 1.9, 3.7, -0.9 }, 0.66, nil, 0.2)
-		B.taper({ side * 0.75, 4, -1.9 }, { side * 2, 4.2, -0.3 }, 0.56, hem, 0.5)
+		B.spike({ side * 0.68, 3.95, -2.1 }, { side * 1.7, 4.5, 0 }, 1.3, hem)
 		B.egg({ side * 0.3, 4.15, -2.6 }, { 0.44, 0.36, 0.95 }, soft(style, 1.12), { 16, side * 14, side * 26 })
 	end
-	B.egg({ 0, 5.9, 0 }, { 3.5, 2.3, 2.6 }, nil, { -12, 0, 0 })
-	-- Long cowl bowed over the light: crown, a fall of cloth down the back, and two edges
-	-- that close to a point above the brow; the face is lost in their shadow
-	B.egg({ 0, 7.1, -0.35 }, { 2.3, 3, 2.5 }, nil, { -24, 0, 0 })
-	B.egg({ 0, 6.2, 0.5 }, { 3, 3, 1.9 }, nil, { -24, 0, 0 })
+	-- Hood bowed over the light: closed like a small house, the face lost far inside
+	local H = B.sub({ 0, 5.7, -0.1 }, { -17, 0, 0 })
 	for _, side in { -1, 1 } do
-		B.taper({ side * 0.24, 8.3, -1 }, { side * 1.04, 5.9, -1.2 }, 0.36, hem, 0.06)
-		B.taper({ side * 1.1, 7.2, 0.1 }, { side * 1.5, 5, 0.5 }, 0.3, fold, 0.2)
+		H.block({ side * 1, 0.9, 0 }, { 0.42, 2.3, 2.3 }, nil, { 0, 0, side * 5 })
+		H.block({ side * 0.48, 2.36, 0 }, { 0.42, 1.66, 2.34 }, nil, { 0, 0, side * 44 })
 	end
-	B.egg({ 0, 6.95, -1.2 }, { 1.5, 2.1, 0.9 }, deep, { -20, 0, 0 })
+	H.block({ 0, 1.1, 0.95 }, { 1.9, 2.4, 0.5 })
+	H.block({ 0, 1.95, 0.92 }, { 1.26, 1.26, 0.48 }, nil, { 0, 0, 45 })
+	H.spike({ 0, 2.3, 0.5 }, { 0, 1.7, 2.2 }, 1.5)
+	H.block({ 0, 0.95, -0.3 }, { 1.7, 2, 1 }, void)
+	H.block({ 0, 1.92, -0.3 }, { 1.06, 1.06, 0.98 }, void, { 0, 0, 45 })
+	B.wedge({ 0, 5.4, -1 }, { 1.7, 0.9, 0.7 }, hem)
 	local light = B.egg({ 0, 4.62, -2.6 }, { 0.46, 0.76, 0.46 }, P.WindowWarm)
 	light.Name = "HeldLight"
 end
@@ -133,33 +148,42 @@ function Statues.winged(parent, frame, scale, brokenWing)
 	B.block({ 0, 2, 0 }, { 7, 0.8, 7 }, P.SkyMarble)
 	B.block({ 0, 2.6, 0 }, { 6.4, 0.4, 6.4 }, P.SkyGold)
 	B.solid({ 0, 9.2, 0 }, { 3.6, 12.8, 3.2 })
-	-- Long gown in folds
-	B.egg({ 0, 6.3, 0 }, { 2.9, 9.4, 2.6 })
-	for index = 0, 6 do
-		local angle = index / 7 * math.pi * 2
-		local x, z = math.sin(angle), -math.cos(angle)
-		B.taper({ x * 0.7, 9.6, z * 0.6 }, { x * 2.3, 2.7, z * 2.1 }, 0.74, if index % 2 == 0 then marble else blue, 0.1)
+	-- Long gown: two crossed tents of cloth with a straight hem, flat folds laid on top
+	B.peak({ 0, 2.76, 0 }, { 3.9, 12, 3.6 })
+	B.peak({ 0, 2.76, 0 }, { 3.1, 12, 3.1 }, blue, { 0, 45, 0 })
+	for _, turn in { -128, -58, 0, 58, 128, 180 } do
+		local x, z = math.sin(rad(turn)), -math.cos(rad(turn))
+		B.spike({ x * 1.7, 2.8, z * 1.56 }, { x * 0.8, 10.4, z * 0.7 }, 0.78, if turn % 128 == 0 then marble else blue)
 	end
 	B.drum({ 0, 9.9, 0 }, 1.22, 0.45, gold)
+	B.spike({ 0.1, 9.9, -1 }, { 0.3, 6.6, -1.75 }, 0.4, gold)
 	B.egg({ 0, 11.5, 0 }, { 2.9, 3.8, 2.1 })
 	B.egg({ 0, 12.9, 0 }, { 4, 1.3, 2.3 }, blue)
 	B.rod({ 0, 12.9, 0 }, { 0, 14, -0.05 }, 0.5)
-	B.egg({ 0, 14.8, -0.1 }, { 1.5, 1.95, 1.6 })
-	B.egg({ 0, 14.95, 0.35 }, { 1.95, 2.3, 1.7 }, blue)
-	-- Halo: the eclipse, cast in gold
-	B.eclipse({ 0, 15, 1.35 }, 2.1, gold, soft(P.SkyRoof, 0.7))
+	-- Lowered eyes, a narrow nose, long hair that frames the face
+	B.egg({ 0, 14.8, -0.12 }, { 1.5, 1.95, 1.6 })
+	B.wedge({ 0, 14.75, -0.94 }, { 0.2, 0.62, 0.26 })
+	B.egg({ 0, 15.1, 0.34 }, { 1.95, 2.2, 1.8 }, blue)
+	for _, side in { -1, 1 } do
+		B.block({ side * 0.34, 15.02, -0.84 }, { 0.42, 0.09, 0.14 }, soft(P.SkyRoof, 0.5), { 0, side * -18, side * -7 })
+		B.spike({ side * 0.62, 15.6, -0.3 }, { side * 1, 12.2, -0.75 }, 0.72, blue)
+	end
+	-- Halo: the rim of the dark sun and nothing in it
+	B.ring({ 0, 15.3, 1.1 }, 1.75, 0.24, 0.24, gold, nil, 14)
 	-- One arm holds the spear, the other lies over the heart
 	B.limb({ { 1.7, 12.8, 0 }, { 2.9, 11.2, -0.6 }, { 2.75, 12.3, -2 } }, { 0.46, 0.4 }, marble, 1.5)
 	B.limb({ { -1.7, 12.8, 0 }, { -2.5, 10.9, -0.8 }, { -0.5, 12.1, -1.5 } }, { 0.46, 0.4 }, marble, 1.5)
 	B.egg({ 2.75, 12.4, -2.2 }, { 0.8, 0.8, 0.8 })
 	B.egg({ -0.3, 12.2, -1.5 }, { 0.9, 0.6, 0.5 }, nil, { 0, 0, 24 })
 	B.drum({ 2.75, 9.6, -2.2 }, 0.2, 13.8, gold)
-	B.block({ 2.75, 16.5, -2.2 }, { 1.7, 0.3, 0.3 }, gold)
-	B.peak({ 2.75, 16.6, -2.2 }, { 1, 2.8, 0.4 }, P.SkyGlow)
+	B.drum({ 2.75, 16.5, -2.2 }, 0.34, 0.34, gold)
+	B.peak({ 2.75, 17.3, -2.2 }, { 0.9, 2.5, 0.3 }, gold)
+	B.peak({ 2.75, 17.32, -2.2 }, { 0.9, 0.7, 0.3 }, gold, { 180, 0, 0 })
+	B.block({ 2.75, 17.7, -2.2 }, { 0.12, 1.3, 0.34 }, P.SkyGlow)
 	-- Wings: three rows of feathers fanning out from the bone
 	for _, side in { -1, 1 } do
 		local broken = brokenWing and side > 0
-		local shoulder, wrist, tip = { side * 1, 12.6, 0.9 }, { side * 4.2, 16.4, 1.3 }, { side * 5.8, 18.6, 1.4 }
+		local shoulder, wrist, tip = { side * 1, 12.6, 0.9 }, { side * 4.3, 15.5, 1.3 }, { side * 6, 17, 1.4 }
 		local function feather(x, y, z, angle, length, wide, tone)
 			local a = rad(angle)
 			B.egg({ x + side * math.sin(a) * length / 2, y + math.cos(a) * length / 2, z }, { wide, length, 0.3 }, tone, { 0, 0, -side * angle })
@@ -178,15 +202,15 @@ function Statues.winged(parent, frame, scale, brokenWing)
 		B.limb({ shoulder, wrist, tip }, { 0.55, 0.42 }, marble, 1.5)
 		for index = 1, 7 do
 			local t = (index - 1) / 6
-			feather(side * (5.9 - t * 1.9), 18.5 - t * 2.6, 1.5 + t * 0.1, 22 + index * 13, 7.6 - t * 1.9, 1.15, if index % 2 == 0 then blue else marble)
+			feather(side * (5.9 - t * 1.7), 16.9 - t * 1.6, 1.5 + t * 0.1, 38 + index * 12, 5.3 + t * 0.5, 1.1, if index % 2 == 0 then blue else marble)
 		end
 		for index = 1, 5 do
 			local t = index / 5
-			feather(side * (4.1 - t * 2.9), 16.2 - t * 3.1, 1.75, 118 + index * 7, 5.2 - t * 1.5, 1.1, if index % 2 == 0 then marble else blue)
+			feather(side * (4.3 - t * 3.1), 15.3 - t * 2.5, 1.75, 128 + index * 7, 5.2 - t * 1.5, 1.1, if index % 2 == 0 then marble else blue)
 		end
 		for index = 1, 5 do
 			local t = index / 5
-			feather(side * (5.9 - t * 4.4), 18.6 - t * 5.2, 1.05, 74 + index * 11, 2.7, 1, if index % 2 == 0 then blue else marble)
+			feather(side * (6 - t * 4.5), 17 - t * 4, 1.05, 88 + index * 11, 2.5, 1, if index % 2 == 0 then blue else marble)
 		end
 	end
 end
@@ -194,7 +218,7 @@ end
 -- Seated king of the Depths, carved from the cavern wall: about 34 studs tall at scale 1.
 function Statues.colossus(parent, frame, scale, glow)
 	local stone, trim, dark = soft(P.DeepStone), soft(P.DeepTrim), soft(P.DeepStoneDark)
-	local bronze, shade = soft(P.DeepBronze), soft(P.DeepStone, 0.82)
+	local bronze, shade, void = soft(P.DeepBronze), soft(P.DeepStone, 0.82), soft(P.DarkVoid)
 	local B = PartKit.carver(parent, frame, scale, P.DeepStone)
 	-- Throne
 	B.block({ 0, 1.2, 1 }, { 22, 3.4, 20 }, P.DeepStoneDark)
@@ -211,7 +235,7 @@ function Statues.colossus(parent, frame, scale, glow)
 	B.egg({ 0, 10.4, 2 }, { 12, 8, 9 }, shade)
 	B.egg({ 0, 18, 2 }, { 14, 14, 9.4 })
 	B.egg({ 0, 18.8, -0.4 }, { 10.6, 9, 6.4 }, bronze)
-	B.eclipse({ 0, 17.4, -3.5 }, 2.3, bronze, dark)
+	B.eclipse({ 0, 17.4, -3.5 }, 2.3, bronze, void)
 	B.peak({ 0, 17.4, -3.9 }, { 1.9, 1.9, 0.7 }, glow)
 	B.peak({ 0, 17.4, -3.9 }, { 1.9, 1.9, 0.7 }, glow, { 0, 0, 180 })
 	B.drum({ 0, 12.4, 1.2 }, 5, 1.6, bronze)
@@ -229,87 +253,98 @@ function Statues.colossus(parent, frame, scale, glow)
 		-- Legs
 		B.limb({ { side * 4.4, 8.4, 1 }, { side * 5.3, 8.6, -8.4 } }, { 3.1 }, stone, 1.3)
 		B.egg({ side * 5.3, 8.6, -8.9 }, { 6.2, 5.8, 5.6 }, bronze)
-		B.rod({ side * 5.3, 8, -9 }, { side * 5.3, 1.4, -8.6 }, 2.3, shade)
-		B.egg({ side * 5.3, 4.6, -9.4 }, { 5, 7.4, 4 }, stone)
-		B.block({ side * 5.3, 1.1, -11 }, { 5, 2.2, 7.4 }, trim)
-		B.wedge({ side * 5.3, 1.1, -15.4 }, { 5, 2.2, 1.6 }, trim)
-		B.block({ side * 5.3, 1.7, -12 }, { 5.4, 1.6, 1.2 }, bronze)
+		B.rod({ side * 5.3, 8, -8.8 }, { side * 5.3, 1, -8.4 }, 2.2, shade)
+		B.block({ side * 5.3, 4, -10.2 }, { 2.6, 5, 1.2 }, stone, { -3, 0, 0 })
+		-- Foot: sole, instep under two crossed straps, five toes
+		B.block({ side * 5.3, 0.3, -11.4 }, { 5.3, 0.6, 9.4 }, dark)
+		B.wedge({ side * 5.3, 1.9, -11.2 }, { 4.4, 2.8, 5.4 }, trim)
+		B.block({ side * 5.3, 1, -8 }, { 4.2, 1.4, 2.4 }, trim)
+		for toe = -2, 2 do
+			local big = if toe == -2 * side then 1 else 0
+			B.egg({ side * 5.3 + toe * 1 - side * big * 0.1, 1.05 + big * 0.1, -14.3 - big * 0.4 + math.abs(toe + side * 0.8) * 0.2 }, { 1.06 + big * 0.3, 1.2 + big * 0.24, 2.6 }, trim)
+		end
+		for _, cross in { -1, 1 } do
+			B.block({ side * 5.3, 2.02, -11.35 }, { 5.3, 0.4, 0.7 }, bronze, { -27, cross * 32, 0 })
+		end
 	end
 	B.block({ 0, 7.6, -7 }, { 5, 9.6, 0.8 }, dark, { -4, 0, 0 })
 	B.block({ 0, 3.4, -7.5 }, { 5.2, 1, 0.9 }, bronze, { -4, 0, 0 })
 	-- Head: heavy brow, glowing eyes, braided beard, bronze crown
 	B.drum({ 0, 24.6, 1 }, 2.6, 4, shade)
 	B.egg({ 0, 28, 0.6 }, { 7, 8.4, 7.4 })
-	B.block({ 0, 29.3, -2.4 }, { 5.8, 1.3, 2.2 }, trim, { 10, 0, 0 })
-	B.wedge({ 0, 27.5, -3.4 }, { 1.3, 2.6, 1.4 }, trim, { 0, 180, 0 })
+	B.block({ 0, 29.1, -2.4 }, { 5.8, 1.2, 2.2 }, trim, { 10, 0, 0 })
+	B.wedge({ 0, 27.5, -3.4 }, { 1.3, 2.6, 1.4 }, trim)
 	for _, side in { -1, 1 } do
-		B.egg({ side * 1.6, 28.2, -2.9 }, { 1.7, 0.7, 0.8 }, glow, { 0, 0, side * 8 })
-		B.taper({ side * 1.7, 26, -2.5 }, { side * 2.9, 21.6, -3.9 }, 1.05, trim, 0.1)
+		B.egg({ side * 1.6, 28.1, -2.9 }, { 1.7, 0.7, 0.8 }, glow, { 0, 0, side * 8 })
 		B.egg({ side * 3.5, 27.6, 0.4 }, { 1, 2.4, 1.8 }, trim)
+		-- Moustache and one short strand of beard on each side
+		B.spike({ side * 0.2, 26.3, -3.3 }, { side * 3.1, 24.9, -2.9 }, 1, trim)
+		B.spike({ side * 1.9, 25.8, -2.5 }, { side * 2.5, 22, -3.9 }, 1.7, trim)
 	end
-	B.taper({ 0, 25.8, -2.9 }, { 0, 19.9, -4.8 }, 1.5, trim, 0.1)
-	B.egg({ 0, 22.2, -4.3 }, { 2.6, 0.9, 1.9 }, bronze)
-	B.egg({ 0, 25.7, -3.3 }, { 4, 1.5, 1.7 }, trim)
-	B.drum({ 0, 31.2, 0.7 }, 3.7, 1.6, bronze)
-	for index = -2, 2 do
-		local angle = index * 0.62
-		B.peak({ math.sin(angle) * 3.3, 31.6, 0.7 - math.cos(angle) * 3.3 }, { 1.9, 3.7 - math.abs(index) * 0.6, 0.9 }, bronze, { 0, -math.deg(angle), 0 })
+	-- Beard: one thick braid that ends in a bronze ring
+	B.block({ 0, 25.1, -2.9 }, { 3.4, 1.7, 1.7 }, trim)
+	for index = 0, 4 do
+		local wide = 1.84 - index * 0.2
+		B.block({ 0, 24.2 - index * 1.02, -3.66 - index * 0.2 }, { wide, wide, wide * 0.86 }, if index % 2 == 0 then trim else stone, { 10, 0, 45 })
 	end
+	B.drum({ 0, 19.35, -4.55 }, 0.7, 0.7, bronze, { 10, 0, 0 })
+	B.peak({ 0, 19.1, -4.6 }, { 1.1, 1.5, 1 }, trim, { 190, 0, 0 })
+	-- Crown: a band that sits on the brow, with points all the way round
+	B.drum({ 0, 30.4, 0.6 }, 3.5, 1.7, bronze)
+	for index = 0, 9 do
+		local angle = index / 10 * math.pi * 2
+		local tall = if index % 2 == 0 then 3.1 else 2
+		B.peak({ math.sin(angle) * 3.1, 31, 0.6 - math.cos(angle) * 3.1 }, { 1.7, tall, 0.8 }, bronze, { 0, -math.deg(angle), 0 })
+	end
+	-- What the centuries did
+	local scar = PartKit.with(void, { Shadow = false })
+	B.crack({ -7.6, 22.6, 2 }, { 7.6, 6.2, 8 }, { { -52, 34 }, { -34, 20 }, { -42, 4 }, { -18, -4 }, { -24, -22 } }, 0.3, scar, { 0, 0, 14 })
+	B.crack({ 0, 18, 2 }, { 14, 14, 9.4 }, { { 62, 26 }, { 54, 14 }, { 60, 6 }, { 50, -8 } }, 0.3, scar)
+	B.line({ { 5.9, 6.4, -10.95 }, { 5.2, 5.1, -10.9 }, { 5.8, 4.1, -10.85 }, { 4.9, 2.6, -10.75 } }, 0.28, scar)
 end
 
--- Gorrath's younger brother, never finished: the same body as the boss (Blueprints/Bosses)
--- in bare stone. It lies on its back, the head towards -Z, the empty furnace open to the sky.
+-- Gorrath's younger brother, never finished: the same kind of body as the boss
+-- (Blueprints/Bosses) in bare stone. It lies on its back, the head towards -Z, arms at its
+-- sides, and where the furnace would burn there is only a dark socket.
 function Statues.golem(parent, frame)
-	local stone, trim, dark = soft(P.DeepStone), soft(P.DeepTrim), soft(P.DeepStoneDark)
-	local bronze, void, iron = soft(P.DeepBronze), soft(P.DarkVoid), soft(P.Iron)
+	local stone, trim, dark = soft(P.DeepStone), soft(P.DeepTrim), soft(P.DeepStoneDark, 1.15)
+	local bronze, void = soft(P.DeepBronze), soft(P.DarkVoid)
 	PartKit.block(parent, frame * CF(0, 1.4, -2), V3(13, 7, 11), PartKit.with(P.DeepStone, { Transparency = 1, Shadow = false }))
 	PartKit.block(parent, frame * CF(0, 0.6, 9), V3(8, 5, 11), PartKit.with(P.DeepStone, { Transparency = 1, Shadow = false }))
 	-- From here on as if it stood upright and looked at -Z
 	local B = PartKit.carver(parent, frame * CF(0, 1.6, 4) * A(0, math.pi, 0) * A(rad(90), 0, 0), 4.1, P.DeepStone)
-	B.block({ 0, 0.05, 0 }, { 2.1, 0.95, 1.4 }, dark)
-	B.block({ 0, 0.36, 0 }, { 2.3, 0.3, 1.6 }, bronze)
-	B.egg({ 0, 1.45, 0.05 }, { 3.3, 2.5, 2.3 }, stone)
-	B.block({ 0, 1.95, 0.15 }, { 3.3, 1.05, 1.9 }, stone, { 6, 0, 0 })
-	-- Furnace without a fire, two of five bars in place
-	B.drum({ 0, 1.36, -0.92 }, 0.82, 0.4, bronze, { 90, 0, 0 })
-	B.drum({ 0, 1.36, -0.97 }, 0.66, 0.4, void, { 90, 0, 0 })
-	B.block({ -0.44, 1.36, -1.2 }, { 0.1, 1, 0.08 }, iron)
-	B.block({ -0.2, 1.36, -1.2 }, { 0.1, 1.25, 0.08 }, iron)
-	B.block({ 1.15, 0.5, -0.86 }, { 0.1, 1.3, 0.08 }, iron, { 30, 10, 40 })
-	for index = 0, 5 do
-		local angle = index / 6 * math.pi * 2
-		B.ball({ math.cos(angle) * 0.74, 1.36 + math.sin(angle) * 0.74, -1.14 }, 0.075, iron)
-	end
-	-- Head: brow plate, closed eyes, one horn
-	B.block({ 0, 2.5, -0.35 }, { 1.05, 0.95, 1.05 }, trim, { 4, 0, 0 })
-	B.block({ 0, 3, -0.33 }, { 1.2, 0.2, 1.2 }, bronze, { 4, 0, 0 })
-	B.block({ 0, 2.22, -0.88 }, { 0.72, 0.28, 0.2 }, dark, { 4, 0, 0 })
-	B.taper({ 0.5, 2.8, -0.35 }, { 1.3, 3.3, -0.35 }, 0.2, dark, 0.1)
+	B.block({ 0, -0.4, -0.25 }, { 1.7, 0.8, 1.15 }, dark)
+	B.block({ 0, 0.06, -0.28 }, { 1.95, 0.28, 1.3 }, bronze)
+	-- Belly, and a chest that widens towards the shoulders
+	B.block({ 0, 0.55, -0.28 }, { 1.9, 0.8, 1.2 }, stone)
+	B.block({ 0, 1.5, -0.3 }, { 2.7, 1.3, 1.45 }, stone)
+	B.peak({ 0, 2.1, -0.3 }, { 2.7, 0.9, 1.45 }, stone)
+	B.eclipse({ 0, 1.46, -1.05 }, 0.62, bronze, void)
+	-- Long neck, and a round head that has rolled to one side: brow, two empty sockets, jaw
+	B.drum({ 0, 2.7, -0.2 }, 0.4, 1, dark)
+	local H = B.sub({ 0, 3.62, -0.2 }, { 0, 34, 0 })
+	H.egg({ 0, 0, 0 }, { 1.44, 1.5, 1.4 }, trim)
+	H.block({ 0, 0.22, -0.6 }, { 1.24, 0.24, 0.36 }, stone, { 8, 0, 0 })
+	H.wedge({ 0, -0.14, -0.72 }, { 0.22, 0.5, 0.24 }, trim)
+	H.block({ 0, -0.5, -0.5 }, { 0.84, 0.36, 0.56 }, stone)
 	for _, side in { -1, 1 } do
-		B.block({ side * 0.25, 2.58, -0.9 }, { 0.32, 0.08, 0.1 }, void, { 4, 0, side * 8 })
-		B.block({ side * 1.85, 2.15, 0 }, { 1.5, 1.05, 1.75 }, stone, { 0, side * 4, side * -12 })
-		B.block({ side * 2, 1.3, 0.1 }, { 0.86, 1.2, 0.86 }, dark)
-		B.drum({ side * 2.05, 0.8, 0.1 }, 0.42, 0.95, bronze, { 0, 0, 90 })
-		B.block({ side * 2.15, 0.15, 0.1 }, { 1.2, 1.35, 1.2 }, stone, { 0, 8, side * 5 })
-		B.block({ side * 2.2, -0.42, 0.1 }, { 1.3, 0.2, 1.3 }, bronze, { 0, 8, side * 5 })
-		B.block({ side * 0.68, -0.5, 0 }, { 0.98, 1, 1 }, dark)
-		B.block({ side * 0.7, -1.45, 0 }, { 1.2, 1.1, 1.2 }, stone, { 0, side * 5, 0 })
-		B.block({ side * 0.7, -1.43, -0.62 }, { 0.5, 0.7, 0.1 }, bronze, { 0, side * 5, 0 })
+		H.block({ side * 0.32, 0, -0.62 }, { 0.34, 0.24, 0.2 }, void)
+		-- Arms along the body, fists closed
+		B.block({ side * 1.72, 1.7, -0.1 }, { 1.06, 1.2, 1.2 }, trim, { 0, side * -8, side * -10 })
+		B.rod({ side * 1.84, 1.5, -0.16 }, { side * 1.94, 0.5, -0.16 }, 0.36, dark)
+		B.block({ side * 1.98, -0.06, -0.18 }, { 0.8, 1.24, 0.9 }, stone, { 0, 0, side * 2 })
+		B.block({ side * 2, -0.66, -0.18 }, { 0.92, 0.2, 1.02 }, bronze, { 0, 0, side * 2 })
+		B.block({ side * 2.02, -1.08, -0.2 }, { 0.76, 0.66, 0.84 }, trim)
+		-- Legs, feet upright
+		B.rod({ side * 0.6, -0.6, -0.2 }, { side * 0.66, -1.5, -0.2 }, 0.42, dark)
+		B.block({ side * 0.66, -1.42, -0.36 }, { 0.9, 0.7, 1 }, trim, { 0, 45, 0 })
+		B.block({ side * 0.68, -2.1, -0.22 }, { 0.96, 1.1, 1.06 }, stone)
+		B.block({ side * 0.7, -2.86, -0.4 }, { 1.06, 0.46, 1.56 }, trim)
 	end
-	B.block({ -1.92, 2.68, 0 }, { 1.62, 0.22, 1.9 }, bronze, { 0, -4, 12 })
-	B.drum({ -1.4, 3.06, 0.5 }, 0.24, 1.3, dark, { 14, 0, 8 })
-	-- One hand, one foot; the other foot still waits beside the leg
-	B.block({ -2.25, -0.98, 0.1 }, { 1.2, 0.95, 1.2 }, trim, { 0, 8, -5 })
-	for index = -1, 1 do
-		B.block({ -2.25 + index * 0.38, -1.5, -0.2 }, { 0.33, 0.5, 0.5 }, stone, { 20, 0, 0 })
+	for finger = -1, 1 do
+		B.block({ -2.02 + finger * 0.25, -1.1, -0.64 }, { 0.2, 0.6, 0.12 }, stone)
+		B.block({ 2.02 + finger * 0.25, -1.1, -0.64 }, { 0.2, 0.6, 0.12 }, stone)
 	end
-	B.drum({ 2.25, -0.75, 0.1 }, 0.4, 0.5, iron)
-	B.block({ -0.7, -2.2, -0.2 }, { 1.36, 0.46, 1.65 }, dark)
-	B.block({ 1.35, -2.6, 0.55 }, { 1.36, 0.46, 1.65 }, dark, { 70, 30, 0 })
-	-- Chisel and mallet where the last shift left them
-	B.rod({ 0.5, 1.9, -1.2 }, { 0.66, 2.2, -1.2 }, 0.05, iron)
-	B.rod({ 1.1, 1.5, -1.05 }, { 1.5, 1.2, -0.95 }, 0.05, soft(P.Timber))
-	B.block({ 1.06, 1.53, -1.06 }, { 0.3, 0.2, 0.2 }, iron, { 0, 0, -36 })
 end
 
 return Statues

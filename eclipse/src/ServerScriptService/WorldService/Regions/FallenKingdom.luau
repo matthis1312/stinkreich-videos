@@ -654,7 +654,8 @@ local function descent(root, ctx)
 		local angle = index / 6 * math.pi * 2 + rad(30)
 		local base = V3(center.X + math.cos(angle) * 58, 51, center.Z + math.sin(angle) * 58)
 		Exotic.pylon(model, base, 40, 7, P.DeepGlow)
-		table.insert(lintel, base + V3(0, 38, 0))
+		-- At the inner edge of its upper collar
+		table.insert(lintel, base:Lerp(V3(center.X, 51, center.Z), 0.07) + V3(0, 34.4, 0))
 	end
 	-- Chains meet over the abyss and hold an extinguished sun
 	local heart = V3(center.X, 74, center.Z)

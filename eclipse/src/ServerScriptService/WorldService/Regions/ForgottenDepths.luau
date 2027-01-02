@@ -226,7 +226,13 @@ local function crystalHall(root, ctx)
 		local style = styles[index % 3 + 1]
 		local lean = CF(V3(x, ground - 4, z)) * A(0, -angle, 0) * A(0, 0, rng:NextNumber(0.35, 0.7))
 		local height = rng:NextNumber(38, 72)
-		local shard = PartKit.crystal(model, lean, height * 0.085, height, style)
+		-- The light in them is what sings
+		local vein = PartKit.with(style, { Material = Enum.Material.Neon, Color = style.Color:Lerp(Color3.new(1, 1, 1), 0.3), Transparency = 0, Reflectance = 0, Collide = false, Shadow = false })
+		local shard = PartKit.crystal(model, lean, height * 0.085, height, style, vein, true)
+		for side = -1, 1, 2 do
+			local foot = (lean * CF(0, 2, side * height * 0.06)).Position
+			PartKit.spike(model, foot, (lean * CF(-height * 0.1, height * (0.24 + side * 0.05), side * height * 0.13)).Position, height * 0.11, PartKit.with(PartKit.shade(style, 0.9 + side * 0.08), { Transparency = 0, Collide = false }), index)
+		end
 		if index % 2 == 0 then
 			PartKit.light(shard, style.Color, 2.4, 60, false)
 		end

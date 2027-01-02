@@ -193,6 +193,20 @@ function PartKit.taper(parent: Instance?, a: Vector3, b: Vector3, radius: number
 	return PartKit.ellipsoid(parent, cframe, Vector3.new(radius * 2, radius * 2, delta.Magnitude * (1 + back)), style)
 end
 
+-- Thorn made of a single part: `width` thick where it starts inside `a`, a point at `b`.
+-- Its ridge looks up; `roll` turns it around its axis. Roots, twigs, needles, splinters.
+function PartKit.spike(parent: Instance?, a: Vector3, b: Vector3, width: number, style: Style, roll: number?): CornerWedgePart
+	local delta = b - a
+	local length = delta.Magnitude
+	local wide = math.min(width, length * 0.9)
+	local high = math.sqrt(length * length - wide * wide / 2)
+	-- Where its point lies, seen from the middle of its base
+	local inner = CFrame.lookAlong(Vector3.zero, Vector3.new(wide / 2, high, -wide / 2), Vector3.new(1, 0, -1))
+	local up = if math.abs(delta.X) + math.abs(delta.Z) < 1e-3 * length then Vector3.xAxis else Vector3.yAxis
+	local outer = CFrame.lookAlong(Vector3.zero, delta, up) * CFrame.Angles(0, 0, roll or 0)
+	return PartKit.corner(parent, (outer * inner:Inverse() + a) * CFrame.new(0, high / 2, 0), Vector3.new(wide, high, wide), style)
+end
+
 -- Bent limb through `points` without visible joints: overlapping spindles form the skin,
 -- invisible bars inside carry players if the style collides. Thick limbs reach far into
 -- their neighbours, thin ones only a little (their ends would show at every bend) and get
@@ -214,38 +228,77 @@ function PartKit.limb(parent: Instance?, points: { Vector3 }, radii: { number },
 	end
 end
 
--- Round bent limb without steps: every bar ends in a ball of its own width, out of which the
--- next, thinner bar grows. The last one runs out into a point. Bars carry players if the
--- style collides.
-function PartKit.bough(parent: Instance?, points: { Vector3 }, radii: { number }, style: Style)
-	local joint = PartKit.with(style, { Collide = false, Shadow = false })
+-- Tapering limb on a curve through `points`. What is seen are long spindles that overlap so
+-- far that they read as one body; what is stood on are slimmer bars inside them. It runs out
+-- into a point. Returns where the bars meet and how thick the limb is there.
+function PartKit.bough(parent: Instance?, points: { Vector3 }, from: number, to: number, steps: number, style: Style): ({ Vector3 }, { number })
+	local solid = style.Collide ~= false
+	local skin = if solid then PartKit.with(style, { Collide = false, Shadow = false }) else style
+	local last = #points - 1
+	local function curve(t: number): Vector3
+		local index = math.min(math.floor(t * last), last - 1)
+		local f = t * last - index
+		local b, c = points[index + 1], points[index + 2]
+		local a, d = points[index] or b * 2 - c, points[index + 3] or c * 2 - b
+		return (b * 2 + (c - a) * f + (a * 2 - b * 5 + c * 4 - d) * (f * f) + (b * 3 - a - c * 3 + d) * (f * f * f)) / 2
+	end
+	local spots, widths = { points[1] }, { from }
+	for index = 1, steps do
+		spots[index + 1] = curve(index / steps)
+		widths[index + 1] = from * (to / from) ^ (index / (steps - 1))
+		local a, b = spots[index], spots[index + 1]
+		if index == steps then
+			-- Half a spindle: as thick as the last bar where it leaves it
+			PartKit.taper(parent, a, b, widths[index], skin, 1)
+		else
+			local along, width = b - a, widths[index]
+			local up = if math.abs(along.X) + math.abs(along.Z) < 1e-3 then Vector3.xAxis else Vector3.yAxis
+			PartKit.ellipsoid(parent, CFrame.lookAt((a + b) / 2, b, up), Vector3.new(width * 2, width * 2, along.Magnitude * 3.4), skin)
+			if solid then
+				PartKit.rod(parent, a, b, width * 0.9, style)
+			end
+		end
+	end
+	return spots, widths
+end
+
+-- Gently bent trunk of one thickness: every bar reaches just far enough into the next one
+-- that neither a gap nor a step shows at the bend.
+function PartKit.trunk(parent: Instance?, points: { Vector3 }, radius: number, style: Style)
 	local last = #points - 1
 	for index = 1, last do
 		local a, b = points[index], points[index + 1]
-		if index == last then
-			PartKit.taper(parent, a, b, radii[index], PartKit.with(style, { Collide = false }), 0.25)
-		else
-			PartKit.rod(parent, a, b, radii[index], style)
-			PartKit.ball(parent, b, radii[index], joint)
+		local along = (b - a).Unit
+		if index > 1 then
+			a -= along * radius * math.tan(math.acos(math.clamp(along:Dot((points[index] - points[index - 1]).Unit), -1, 1)) / 2)
 		end
+		if index < last then
+			b += along * radius * math.tan(math.acos(math.clamp(along:Dot((points[index + 2] - points[index + 1]).Unit), -1, 1)) / 2)
+		end
+		PartKit.rod(parent, a, b, radius, style)
 	end
 end
 
 -- Chiselled boulder standing on `base`: three sides lean in by different amounts, the
 -- fourth broke off steeply. `slant` holds the widths of the slopes (left, right, front).
-function PartKit.boulder(parent: Instance?, base: CFrame, size: Vector3, slant: Vector3, top: Style, side: Style)
+-- `crest` raises a blunt peak of that height on its top, `x` and `z` push it off the middle.
+function PartKit.boulder(parent: Instance?, base: CFrame, size: Vector3, slant: Vector3, top: Style, side: Style, crest: number?, x: number?, z: number?)
 	local l, r, f = slant.X * size.X, slant.Y * size.X, slant.Z * size.Z
 	local h, half = size.Y, size.Y / 2
 	local wide, deep = size.X - l - r, size.Z - f
-	local x, z = (l - r) / 2, f / 2
-	PartKit.block(parent, base * CFrame.new(x, half, z), Vector3.new(wide, h, deep), top)
+	local mx, mz = (l - r) / 2, f / 2
+	local core = if crest then PartKit.with(side, { Shadow = top.Shadow }) else top
+	PartKit.block(parent, base * CFrame.new(mx, half, mz), Vector3.new(wide, h, deep), core)
 	-- The core alone throws a shadow that nobody can tell from the real one
 	side = PartKit.with(side, { Shadow = false })
-	PartKit.wedge(parent, base * CFrame.new((l - size.X) / 2, half, z) * CFrame.Angles(0, HALF_PI, 0), Vector3.new(deep, h, l), side)
-	PartKit.wedge(parent, base * CFrame.new((size.X - r) / 2, half, z) * CFrame.Angles(0, -HALF_PI, 0), Vector3.new(deep, h, r), side)
-	PartKit.wedge(parent, base * CFrame.new(x, half, (f - size.Z) / 2), Vector3.new(wide, h, f), side)
+	PartKit.wedge(parent, base * CFrame.new((l - size.X) / 2, half, mz) * CFrame.Angles(0, HALF_PI, 0), Vector3.new(deep, h, l), side)
+	PartKit.wedge(parent, base * CFrame.new((size.X - r) / 2, half, mz) * CFrame.Angles(0, -HALF_PI, 0), Vector3.new(deep, h, r), side)
+	PartKit.wedge(parent, base * CFrame.new(mx, half, (f - size.Z) / 2), Vector3.new(wide, h, f), side)
 	PartKit.corner(parent, base * CFrame.new((l - size.X) / 2, half, (f - size.Z) / 2) * CFrame.Angles(0, -HALF_PI, 0), Vector3.new(f, h, l), side)
 	PartKit.corner(parent, base * CFrame.new((size.X - r) / 2, half, (f - size.Z) / 2) * CFrame.Angles(0, math.pi, 0), Vector3.new(r, h, f), side)
+	if crest then
+		PartKit.peak(parent, base * CFrame.new(mx, h, mz), Vector3.new(wide, crest, deep), PartKit.with(top, { Shadow = false }), x, z)
+	end
 end
 
 -- A lighter or darker copy of a style, for faces that catch the light or lie in shade.
@@ -347,39 +400,73 @@ function PartKit.cone(parent: Instance?, base: CFrame, radius: number, height: n
 end
 
 -- A crystal shard: a slightly flat shaft under a tip that sits off the middle. Where it
--- stands decides how the tip leans, so neighbours never look alike.
-function PartKit.crystal(parent: Instance?, cframe: CFrame, radius: number, height: number, style: Style): Part
+-- stands decides how the tip leans, so neighbours never look alike. `vein` is the light
+-- that shines through two of its sides, or through all four if `bright`.
+function PartKit.crystal(parent: Instance?, cframe: CFrame, radius: number, height: number, style: Style, vein: Style?, bright: boolean?): Part
 	local seed = math.abs(cframe.X * 0.731 + cframe.Z * 1.173 + height * 0.37) % 1
 	local shaft = height * (0.62 + seed * 0.12)
 	local width, depth = radius * 1.9, radius * 1.6
+	-- Opaque: through clear stone the seams inside the tip would show
+	style = PartKit.with(style, { Transparency = 0 })
 	local body = PartKit.block(parent, cframe * CFrame.new(0, shaft / 2, 0), Vector3.new(width, shaft, depth), style)
 	PartKit.peak(
 		parent,
 		cframe * CFrame.new(0, shaft, 0),
 		Vector3.new(width, height - shaft, depth),
-		style,
+		PartKit.shade(style, 1.12),
 		0.28 - seed * 0.5,
 		if seed > 0.5 then 0.2 else -0.24
 	)
+	if vein then
+		local off = (seed - 0.5) * width * 0.3
+		PartKit.block(parent, cframe * CFrame.new(off, shaft * 0.5, 0), Vector3.new(width * 0.15, shaft * 0.8, depth * 1.02), vein)
+		if bright then
+			PartKit.block(parent, cframe * CFrame.new(0, shaft * 0.44, off), Vector3.new(width * 1.02, shaft * 0.66, depth * 0.15), vein)
+		end
+	end
 	return body
 end
 
--- The black sun, sign of the whole world: a bright ring around a dark disc, facing -Z of
--- `face`. `rays` adds short strokes around it.
-function PartKit.eclipse(parent: Instance?, face: CFrame, radius: number, ring: Style, disc: Style, rays: number?)
+-- Upright ring of straight pieces around the middle of `face`, `thick` from its inner to its
+-- outer edge. `from` and `to` (0..1 of a turn, starting at the top) leave the rest open.
+function PartKit.ring(parent: Instance?, face: CFrame, radius: number, thick: number, depth: number, style: Style, sides: number?, from: number?, to: number?)
+	local count = sides or 16
+	local long = (radius + thick / 2) * math.tan(math.pi / count) * 2
+	for index = 0, count - 1 do
+		local turn = (index + 0.5) / count
+		if turn >= (from or 0) and turn <= (to or 1) then
+			PartKit.block(
+				parent,
+				face * CFrame.Angles(0, 0, turn * math.pi * 2) * CFrame.new(0, radius, 0),
+				-- Neighbours differ a little in depth, so their overlapping ends cannot flicker
+				Vector3.new(long, thick, depth * (if index % 2 == 0 then 1 else 0.92)),
+				style
+			)
+		end
+	end
+end
+
+-- The sign of this world, everywhere the same: a near-black sun in a thin bright ring, seen
+-- from -Z and from +Z of `face`. Rays, where there is room for them, are pointed and take
+-- turns, long and short. Returns the ring.
+function PartKit.eclipse(parent: Instance?, face: CFrame, radius: number, ring: Style, disc: Style, rays: number?): Part
 	local flat = CFrame.Angles(HALF_PI, 0, 0)
 	local depth = math.max(0.1, radius * 0.16)
-	PartKit.cylinder(parent, face * flat, radius, depth, ring)
-	PartKit.cylinder(parent, face * CFrame.new(0, 0, -depth * 0.3) * flat, radius * 0.76, depth, disc)
-	for index = 1, rays or 0 do
-		local long = if index % 2 == 0 then 0.62 else 0.36
-		PartKit.block(
+	local rim = PartKit.cylinder(parent, face * flat, radius, depth, ring)
+	PartKit.cylinder(parent, face * flat, radius * 0.84, depth * 1.5, disc)
+	local count = rays or 0
+	for index = 1, count do
+		local angle = index / count * math.pi * 2
+		local out = face:VectorToWorldSpace(Vector3.new(math.sin(angle), math.cos(angle), 0))
+		PartKit.spike(
 			parent,
-			face * CFrame.Angles(0, 0, index / (rays or 1) * math.pi * 2) * CFrame.new(0, radius * (1.16 + long / 2), 0),
-			Vector3.new(radius * 0.14, radius * long, depth * 0.7),
+			face.Position + out * radius * 0.9,
+			face.Position + out * radius * (if index % 2 == 0 then 1.62 else 1.36),
+			radius * 0.26,
 			ring
 		)
 	end
+	return rim
 end
 
 -- A sculptor's tools for one figure. Positions and sizes are in studs at scale 1, angles in
@@ -446,6 +533,36 @@ function PartKit.carver(parent: Instance?, frame: CFrame, scale: number, style: 
 	function tools.taper(a, b, radius, surface, sink)
 		return PartKit.taper(parent, spot(a), spot(b), radius * scale, surface or own, sink)
 	end
+	function tools.spike(a, b, width, surface, roll)
+		return PartKit.spike(parent, spot(a), spot(b), width * scale, surface or own, roll and math.rad(roll))
+	end
+	function tools.ring(p, radius, thick, depth, surface, angles, sides, from, to)
+		PartKit.ring(parent, at(p, angles), radius * scale, thick * scale, depth * scale, surface or own, sides, from, to)
+	end
+	-- Thin line through points: seams, cracks, stitches
+	function tools.line(points, width, surface)
+		for index = 1, #points - 1 do
+			PartKit.rod(parent, spot(points[index]), spot(points[index + 1]), width / 2 * scale, surface or own)
+		end
+	end
+	-- The same on the skin of an egg with this middle, size and tilt. Its way is a list of
+	-- { degrees to the right of the front, degrees above the middle }.
+	function tools.crack(p, s, way, width, surface, angles)
+		local egg, last = at(p, angles), nil
+		for _, step in way do
+			local turn, rise = math.rad(step[1]), math.rad(step[2])
+			local flat = math.cos(rise)
+			local here = egg * (Vector3.new(math.sin(turn) * flat * s[1], math.sin(rise) * s[2], -math.cos(turn) * flat * s[3]) * (scale / 2))
+			if last then
+				PartKit.rod(parent, last, here, width / 2 * scale, surface or own)
+			end
+			last = here
+		end
+	end
+	-- Tools for a part of the figure that leans as a whole
+	function tools.sub(p, angles)
+		return PartKit.carver(parent, at(p, angles), scale, style)
+	end
 	function tools.limb(points, radii, surface, overlap)
 		local path, widths = {}, {}
 		for index, p in points do
@@ -457,7 +574,7 @@ function PartKit.carver(parent: Instance?, frame: CFrame, scale: number, style: 
 		PartKit.limb(parent, path, widths, surface or own, overlap)
 	end
 	function tools.eclipse(p, radius, ring, disc, angles, rays)
-		PartKit.eclipse(parent, at(p, angles), radius * scale, ring, disc, rays)
+		return PartKit.eclipse(parent, at(p, angles), radius * scale, ring, disc, rays)
 	end
 	-- Unseen body that players bump into, so no carved detail has to collide
 	function tools.solid(p, s, angles)
