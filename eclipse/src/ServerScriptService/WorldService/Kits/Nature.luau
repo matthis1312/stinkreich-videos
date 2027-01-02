@@ -227,8 +227,10 @@ function Nature.glowTree(parent, position, height, rng, options)
 		-- Strands with a glowing bud
 		if index <= (options.Lights or 3) then
 			local hang = center - V3(rng:NextNumber(-2, 2), size * 0.25 + rng:NextNumber(2, 6), rng:NextNumber(-2, 2))
-			PartKit.ball(parent, hang, height * 0.011 + 0.2, glow)
-			PartKit.rod(parent, hang, V3(hang.X, center.Y, hang.Z), 0.07 + height * 0.0008, twig)
+			local hook = V3(hang.X, center.Y, hang.Z)
+			local strand = PartKit.hanging(parent, "Strand", CF(hook), { Reach = hook.Y - hang.Y, Loose = 24, Voice = "HangGlass" })
+			PartKit.ball(strand, hang, height * 0.011 + 0.2, PartKit.with(glow, { Collide = false, Shadow = false }))
+			PartKit.rod(strand, hang, hook, 0.07 + height * 0.0008, twig)
 		end
 	end
 	for index = 1, 3 do
@@ -374,13 +376,23 @@ function Nature.crystals(parent, position, scale, count, style, rng, light)
 	if light and first then
 		PartKit.light(first, style.Color, 1.8, scale * 7, false)
 	end
+	if first then
+		-- It sings when it is struck, and the others answer (Controllers/Alive)
+		first:AddTag("Chime")
+	end
 	return first
 end
 
 -- Giant mushroom: a bell with a thin rim, glowing gills under it, a torn skirt, its children.
-function Nature.mushroom(parent, position, height, rng, glow)
+function Nature.mushroom(region, position, height, rng, glow)
 	local lean = A(rng:NextNumber(-0.14, 0.14), rng:NextNumber(0, 6), rng:NextNumber(-0.14, 0.14))
 	local frame = CF(position) * lean
+	-- Whoever falls on the cap is thrown back up (Controllers/Alive)
+	local parent = PartKit.model(region, "Mushroom")
+	parent.WorldPivot = frame
+	parent.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	parent:SetAttribute("Height", height)
+	parent:AddTag("Bounce")
 	local extra = own(position)
 	local flesh = PartKit.with(P.BarkPale, { Collide = false, Shadow = false })
 	local light = glow or P.MushroomGlow
@@ -438,11 +450,11 @@ function Nature.mushroom(parent, position, height, rng, glow)
 			local foot = position + around(angle, height * extra:NextNumber(0.24, 0.32), -0.2)
 			local tip = foot + around(angle, small * 0.24, small)
 			local tilt = CF(tip) * A(math.sin(angle) * 0.2, 0, -math.cos(angle) * 0.2)
-			PartKit.rod(parent, foot, tip, small * 0.075, flesh)
+			PartKit.rod(region, foot, tip, small * 0.075, flesh)
 			-- Half a dome with a flat underside
-			PartKit.cylinder(parent, tilt, small * 0.35, small * 0.2, quiet)
-			PartKit.ellipsoid(parent, tilt * CF(0, small * 0.1, 0), V3(small * 0.7, small * 0.4, small * 0.7), quiet)
-			PartKit.cylinder(parent, tilt * CF(0, -small * 0.11, 0), small * 0.31, small * 0.04, under)
+			PartKit.cylinder(region, tilt, small * 0.35, small * 0.2, quiet)
+			PartKit.ellipsoid(region, tilt * CF(0, small * 0.1, 0), V3(small * 0.7, small * 0.4, small * 0.7), quiet)
+			PartKit.cylinder(region, tilt * CF(0, -small * 0.11, 0), small * 0.31, small * 0.04, under)
 		end
 	end
 	if height > 5 then

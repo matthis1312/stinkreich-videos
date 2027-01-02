@@ -612,6 +612,27 @@ function PartKit.model(parent: Instance?, name: string): Model
 	return model
 end
 
+--[[
+	A model that hangs from `hook` and may swing around it: a lantern, a pot, a strand of
+	lights, cloth. Controllers/Alive moves it in the wind, when somebody brushes past and
+	when a blow lands close by. Nobody can stand on it and it throws no shadow.
+	  Reach  from the hook to the middle of its weight, in studs
+	  Loose  how far it may swing, in degrees
+	  Flat   cloth: it only swings along the look of the hook
+	  Wall   and never backwards, because there is a wall
+	  Voice  the cue that is heard when it is hit
+]]
+function PartKit.hanging(parent: Instance?, name: string, hook: CFrame, options: { [string]: any }): Model
+	local model = PartKit.model(parent, name)
+	model.WorldPivot = hook
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	for key, value in options do
+		model:SetAttribute(key, value)
+	end
+	model:AddTag("Sway")
+	return model
+end
+
 function PartKit.folder(parent: Instance?, name: string): Folder
 	local folder = Instance.new("Folder")
 	folder.Name = name

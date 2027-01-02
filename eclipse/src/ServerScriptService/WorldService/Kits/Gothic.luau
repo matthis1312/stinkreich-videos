@@ -408,26 +408,25 @@ function Gothic.banner(parent, frame, width, height, cloth, emblem)
 	cloth = cloth or P.BannerCrimson
 	emblem = emblem or P.Gold
 	PartKit.cylinder(parent, frame * CF(0, 0.4, 0) * A(0, 0, rad(90)), 0.25, width + 1.4, PartKit.with(P.Iron, { Collide = false }))
-	PartKit.block(parent, frame * CF(0, -height * 0.42, 0), V3(width, height * 0.84, 0.18), cloth)
-	for _, side in { -1, 1 } do
-		PartKit.wedge(
-			parent,
-			frame * CF(side * width / 4, -height * 0.92, 0) * A(0, side * rad(90), rad(180)),
-			V3(0.18, height * 0.16, width / 2),
-			cloth
-		)
-		PartKit.block(parent, frame * CF(side * (width / 2 - 0.2), -height * 0.42, -0.06), V3(0.3, height * 0.84, 0.2), PartKit.with(emblem, { Collide = false }))
-	end
-	local center = frame * CF(0, -height * 0.4, -0.16)
-	PartKit.cylinder(parent, center * A(rad(90), 0, 0), width * 0.24, 0.12, PartKit.with(emblem, { Collide = false }))
-	PartKit.cylinder(parent, center * CF(0, 0, -0.05) * A(rad(90), 0, 0), width * 0.18, 0.12, PartKit.with(P.DarkVoid, { Collide = false }))
-	for index = 0, 7 do
-		PartKit.block(
-			parent,
-			center * A(0, 0, index * rad(45)) * CF(0, width * 0.33, 0),
-			V3(width * 0.035, width * (if index % 2 == 0 then 0.16 else 0.09), 0.1),
-			PartKit.with(emblem, { Collide = false })
-		)
+	-- Four folds below each other, so that the wind can run through the cloth. The second
+	-- one carries the dark sun, the last one ends in two tails.
+	local banner = PartKit.hanging(parent, "Banner", frame, { Reach = height * 0.55, Loose = 15, Flat = true, Wall = true, Voice = "HangCloth" })
+	local soft, trim = PartKit.with(cloth, { Collide = false, Shadow = false }), PartKit.with(emblem, { Collide = false, Shadow = false })
+	local body, top = height * 0.84, 0
+	for index, share in { 0.25, 0.37, 0.19, 0.19 } do
+		local fold, tall = PartKit.model(banner, "Fold" .. index), body * share
+		fold.WorldPivot = frame * CF(0, -top, 0)
+		PartKit.block(fold, frame * CF(0, -top - tall / 2, 0), V3(width, tall + 0.04, 0.18), soft)
+		for _, side in { -1, 1 } do
+			PartKit.block(fold, frame * CF(side * (width / 2 - 0.2), -top - tall / 2, -0.06), V3(0.3, tall + 0.04, 0.2), trim)
+			if index == 4 then
+				PartKit.wedge(fold, frame * CF(side * width / 4, -height * 0.92, 0) * A(0, side * rad(90), rad(180)), V3(0.18, height * 0.16, width / 2), soft)
+			end
+		end
+		if index == 2 then
+			PartKit.eclipse(fold, frame * CF(0, -top - tall / 2, -0.16), width * 0.24, trim, PartKit.with(P.DarkVoid, { Collide = false, Shadow = false }), 8)
+		end
+		top += tall
 	end
 end
 
@@ -529,18 +528,6 @@ function Gothic.rubble(parent, center, radius, count, style, rng)
 			PartKit.vary(style, rng, 0.1)
 		)
 	end
-end
-
-function Gothic.chandelier(parent, position, radius)
-	PartKit.cylinder(parent, CF(position + V3(0, 6, 0)), 0.15, 12, PartKit.with(P.Iron, { Collide = false }))
-	for index = 1, 8 do
-		local angle = index / 8 * math.pi * 2
-		local point = position + V3(math.cos(angle) * radius, 0, math.sin(angle) * radius)
-		PartKit.block(parent, CF(point) * A(0, -angle, 0), V3(0.4, 0.5, radius * 0.8), PartKit.with(P.Iron, { Collide = false }))
-		PartKit.cylinder(parent, CF(point + V3(0, 0.8, 0)), 0.2, 1, PartKit.with(P.WindowWarm, {}))
-	end
-	local core = PartKit.ball(parent, position, 0.5, PartKit.with(P.Gold, { Collide = false }))
-	PartKit.light(core, Color3.fromRGB(255, 184, 110), 1.6, 40, false)
 end
 
 return Gothic

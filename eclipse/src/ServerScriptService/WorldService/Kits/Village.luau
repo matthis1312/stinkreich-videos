@@ -165,7 +165,11 @@ function Village.house(parent, frame, width, length, options)
 end
 
 function Village.window(parent, frame, width, height, lit)
-	PartKit.block(parent, frame * CF(0, 0, -0.1), V3(width, height, 0.5), if lit then P.WindowWarm else P.DarkVoid)
+	local pane = PartKit.block(parent, frame * CF(0, 0, -0.1), V3(width, height, 0.5), if lit then P.WindowWarm else P.DarkVoid)
+	if lit then
+		-- Somebody may look out (Controllers/Alive)
+		pane:AddTag("Window")
+	end
 	for _, side in { -1, 1 } do
 		PartKit.block(parent, frame * CF(side * width / 2, 0, -0.35), V3(0.4, height + 0.8, 0.6), P.TimberDark)
 		PartKit.block(parent, frame * CF(0, side * height / 2, -0.35), V3(width + 0.8, 0.4, 0.6), P.TimberDark)
@@ -250,25 +254,43 @@ function Village.stall(parent, frame, cloth, rng)
 		end
 	end
 	-- A pot and garlic on the front beam, a lantern on a hook beside them
-	B.rod({ -3.3, 7.8, -2.3 }, { -3.3, 6.2, -2.3 }, 0.05, P.Rope)
-	B.egg({ -3.3, 5.9, -2.3 }, { 0.9, 0.84, 0.9 }, soft(P.RoofClay))
-	B.drum({ -3.3, 6.24, -2.3 }, 0.34, 0.16, soft(P.RoofClay, 0.8))
-	B.rod({ -1.1, 7.8, -2.3 }, { -1.1, 6.2, -2.3 }, 0.05, P.Rope)
+	local function hung(name, x, y, z, reach, loose, voice)
+		return PartKit.carver(PartKit.hanging(parent, name, frame * CF(x, y, z), { Reach = reach, Loose = loose, Voice = voice }), frame, 1, P.Timber)
+	end
+	local cord = PartKit.with(P.Rope, { Collide = false, Shadow = false })
+	local H = hung("Pot", -3.3, 7.8, -2.3, 1.9, 24, "HangWood")
+	H.rod({ -3.3, 7.8, -2.3 }, { -3.3, 6.2, -2.3 }, 0.05, cord)
+	H.egg({ -3.3, 5.9, -2.3 }, { 0.9, 0.84, 0.9 }, soft(P.RoofClay))
+	H.drum({ -3.3, 6.24, -2.3 }, 0.34, 0.16, soft(P.RoofClay, 0.8))
+	H = hung("Garlic", -1.1, 7.8, -2.3, 1.7, 30)
+	H.rod({ -1.1, 7.8, -2.3 }, { -1.1, 6.2, -2.3 }, 0.05, cord)
 	for bulb = 0, 3 do
-		B.egg({ -1.1 + (bulb % 2 - 0.5) * 0.24, 6.3 - bulb * 0.24, -2.3 }, { 0.34, 0.38, 0.34 }, pale)
+		H.egg({ -1.1 + (bulb % 2 - 0.5) * 0.24, 6.3 - bulb * 0.24, -2.3 }, { 0.34, 0.38, 0.34 }, pale)
 	end
 	B.rod({ 4.4, 6.5, -2.7 }, { 4.4, 6.9, -3.9 }, 0.08, soft(P.Iron))
-	B.rod({ 4.4, 6.9, -3.8 }, { 4.4, 6.3, -3.8 }, 0.04, soft(P.Iron))
-	B.peak({ 4.4, 5.98, -3.8 }, { 0.84, 0.4, 0.84 }, soft(P.Iron))
-	B.block({ 4.4, 5.6, -3.8 }, { 0.5, 0.74, 0.5 }, P.Paper)
-	B.block({ 4.4, 5.18, -3.8 }, { 0.7, 0.12, 0.7 }, soft(P.Iron))
+	H = hung("Lantern", 4.4, 6.9, -3.8, 1.3, 20, "HangIron")
+	H.rod({ 4.4, 6.9, -3.8 }, { 4.4, 6.3, -3.8 }, 0.04, soft(P.Iron))
+	H.peak({ 4.4, 5.98, -3.8 }, { 0.84, 0.4, 0.84 }, soft(P.Iron))
+	H.block({ 4.4, 5.6, -3.8 }, { 0.5, 0.74, 0.5 }, PartKit.with(P.Paper, { Collide = false, Shadow = false }))
+	H.block({ 4.4, 5.18, -3.8 }, { 0.7, 0.12, 0.7 }, soft(P.Iron))
 	B.block({ 3.3, 2.5, -3.2 }, { 1.7, 1.1, 0.12 }, soft(P.Planks, 1.3), { 0, 0, -4 })
 	B.eclipse({ 3.3, 2.5, -3.27 }, 0.36, soft(P.Gold), soft(P.DarkVoid))
 end
 
+-- Wood that gives way to a blade. Controllers/Alive breaks it on the screens of those who
+-- see it, and lets it stand again when nobody is looking.
+local function breakable(parent, name, frame)
+	local model = PartKit.model(parent, name)
+	model.WorldPivot = frame
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	model:AddTag("Breakable")
+	return model
+end
+
 -- Crate: planks with gaps between them, held by a frame and one brace per side; the
 -- kingdom's brand is on the front.
-function Village.crate(parent, frame, size)
+function Village.crate(region, frame, size)
+	local parent = breakable(region, "Crate", frame)
 	local wood = soft(P.Planks, 0.74)
 	local B = PartKit.carver(parent, frame, size, wood)
 	local gap = PartKit.with(soft(P.TimberDark, 0.5), { Shadow = false })
@@ -294,8 +316,9 @@ function Village.crate(parent, frame, size)
 end
 
 -- Barrel: staves that swell towards the middle, an iron hoop on every step, a sunken lid.
-function Village.barrel(parent, position, scale)
+function Village.barrel(region, position, scale)
 	scale = scale or 1
+	local parent = breakable(region, "Barrel", CF(position))
 	local B = PartKit.carver(parent, CF(position), scale, P.Iron)
 	B.drum({ 0, 1.7, 0 }, 1.18, 3.4, P.Planks)
 	B.drum({ 0, 1.7, 0 }, 1.25, 2.56, soft(P.Planks, 1.04))
@@ -431,12 +454,14 @@ function Village.well(parent, position)
 	B.rod({ 3.7, 7.4, 0 }, { 4.1, 7.4, 0 }, 0.14, soft(P.Iron))
 	B.rod({ 4.1, 7.4, 0 }, { 4.1, 6.4, 0.5 }, 0.12, soft(P.Iron))
 	B.rod({ 4, 6.4, 0.5 }, { 4.9, 6.4, 0.5 }, 0.14, soft(P.Timber))
-	B.rod({ 0, 7.2, 0.4 }, { 0, 5.4, 0.4 }, 0.08, P.Rope)
-	B.drum({ 0, 4.5, 0.4 }, 0.7, 1.1, soft(P.Planks))
-	B.drum({ 0, 4.9, 0.4 }, 0.76, 0.16, soft(P.Rust))
-	B.drum({ 0, 4.1, 0.4 }, 0.74, 0.16, soft(P.Rust))
-	B.rod({ -0.68, 5, 0.4 }, { 0, 5.5, 0.4 }, 0.06, soft(P.Iron))
-	B.rod({ 0.68, 5, 0.4 }, { 0, 5.5, 0.4 }, 0.06, soft(P.Iron))
+	local hook = CF(position + V3(0, 7.2, 0.4))
+	local H = PartKit.carver(PartKit.hanging(parent, "Bucket", hook, { Reach = 2.6, Loose = 16, Voice = "HangWood" }), CF(position), 1, P.Planks)
+	H.rod({ 0, 7.2, 0.4 }, { 0, 5.4, 0.4 }, 0.08, PartKit.with(P.Rope, { Collide = false, Shadow = false }))
+	H.drum({ 0, 4.5, 0.4 }, 0.7, 1.1, soft(P.Planks))
+	H.drum({ 0, 4.9, 0.4 }, 0.76, 0.16, soft(P.Rust))
+	H.drum({ 0, 4.1, 0.4 }, 0.74, 0.16, soft(P.Rust))
+	H.rod({ -0.68, 5, 0.4 }, { 0, 5.5, 0.4 }, 0.06, soft(P.Iron))
+	H.rod({ 0.68, 5, 0.4 }, { 0, 5.5, 0.4 }, 0.06, soft(P.Iron))
 end
 
 -- Street lamp: the lantern hangs in an iron ring, a small dark sun over every road.
@@ -466,13 +491,14 @@ function Village.lamp(parent, frame, color, height)
 	-- The dark sun on top, under a spike
 	PartKit.eclipse(parent, middle * CF(0, 2.32, 0) * A(0, rad(90), 0), 0.38, soft(P.Gold), soft(P.DarkVoid))
 	PartKit.spike(parent, (middle * CF(0, 2.66, 0)).Position, (middle * CF(0, 3.3, 0)).Position, 0.2, iron)
-	PartKit.cylinder(parent, middle * CF(0, 1.4, 0), 0.06, 0.8, iron)
-	-- Four-sided lantern with a pointed roof
-	local glass = PartKit.block(parent, middle * CF(0, -0.1, 0), V3(0.86, 1.3, 0.86), PartKit.with(P.WindowWarm, { Color = color }))
-	PartKit.peak(parent, middle * CF(0, 0.55, 0), V3(1.5, 0.66, 1.5), iron)
-	PartKit.block(parent, middle * CF(0, -0.84, 0), V3(1.16, 0.2, 1.16), iron)
+	-- Four-sided lantern with a pointed roof, free to swing inside its ring
+	local lantern = PartKit.hanging(parent, "Lantern", middle * CF(0, 1.76, 0), { Reach = 1.9, Loose = 13, Voice = "HangIron" })
+	PartKit.cylinder(lantern, middle * CF(0, 1.4, 0), 0.06, 0.8, iron)
+	local glass = PartKit.block(lantern, middle * CF(0, -0.1, 0), V3(0.86, 1.3, 0.86), PartKit.with(P.WindowWarm, { Color = color, Collide = false, Shadow = false }))
+	PartKit.peak(lantern, middle * CF(0, 0.55, 0), V3(1.5, 0.66, 1.5), iron)
+	PartKit.block(lantern, middle * CF(0, -0.84, 0), V3(1.16, 0.2, 1.16), iron)
 	for _, turn in { 45, 135, 225, 315 } do
-		PartKit.block(parent, middle * A(0, rad(turn), 0) * CF(0, -0.1, -0.62), V3(0.12, 1.4, 0.12), iron)
+		PartKit.block(lantern, middle * A(0, rad(turn), 0) * CF(0, -0.1, -0.62), V3(0.12, 1.4, 0.12), iron)
 	end
 	local light = PartKit.light(glass, color, 1.7, 28, false)
 	light:AddTag("FlickerLight")
@@ -608,10 +634,11 @@ function Village.board(parent, frame)
 			PartKit.block(parent, at * CF(-note[3] * 0.06, note[4] * ((if index == 2 then -0.06 else 0.28) - line * 0.15), -0.04), V3(note[3] * (0.72 - line % 2 * 0.16), 0.07, 0.03), PartKit.with(P.DarkVoid, { Collide = false, Shadow = false }))
 		end
 	end
-	local glass = B.drum({ 3, 7.5, -1 }, 0.22, 0.6, P.WindowWarm)
-	B.drum({ 3, 7.9, -1 }, 0.34, 0.14, soft(P.Iron))
-	B.drum({ 3, 7.14, -1 }, 0.3, 0.12, soft(P.Iron))
-	B.rod({ 3, 7.9, -1 }, { 3, 8.6, -1 }, 0.04, soft(P.Iron))
+	local H = PartKit.carver(PartKit.hanging(parent, "Lantern", frame * CF(3, 8.6, -1), { Reach = 1.1, Loose = 22, Voice = "HangIron" }), frame, 1, P.Timber)
+	local glass = H.drum({ 3, 7.5, -1 }, 0.22, 0.6, PartKit.with(P.WindowWarm, { Collide = false, Shadow = false }))
+	H.drum({ 3, 7.9, -1 }, 0.34, 0.14, soft(P.Iron))
+	H.drum({ 3, 7.14, -1 }, 0.3, 0.12, soft(P.Iron))
+	H.rod({ 3, 7.9, -1 }, { 3, 8.6, -1 }, 0.04, soft(P.Iron))
 	PartKit.light(glass, P.WindowWarm.Color, 0.9, 12, false):AddTag("FlickerLight")
 end
 

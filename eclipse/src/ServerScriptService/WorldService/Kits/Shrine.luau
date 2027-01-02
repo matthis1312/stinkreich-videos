@@ -169,17 +169,23 @@ function Shrine.hall(parent, frame, width, depth, height, options)
 	PartKit.block(parent, frame * CF(0, floorY + height - 1.4, depth / 2), V3(width, 0.9, 0.7), red)
 	Shrine.roof(parent, frame * CF(0, floorY + height, 0), width, depth, options.RoofHeight or width * 0.5, options)
 	for _, side in { -1, 1 } do
-		Shrine.paperLantern(parent, (frame * CF(side * width * 0.33, floorY + height - 3.4, -depth / 2 - 1.2)).Position, 1, options.LanternColor)
+		Shrine.paperLantern(parent, (frame * CF(side * width * 0.33, floorY + height - 3.4, -depth / 2 - 1.2)).Position, 1, options.LanternColor, nil, 2.2)
 	end
 end
 
-function Shrine.paperLantern(parent, position, scale, color, light)
+-- Paper lantern; `position` is its middle, `cord` the length of string above it.
+function Shrine.paperLantern(parent, position, scale, color, light, cord)
 	color = color or Color3.fromRGB(255, 170, 96)
 	scale = scale or 1
-	local body = PartKit.cylinder(parent, CF(position), 0.85 * scale, 2 * scale, PartKit.with(P.Paper, { Color = color }))
+	local top = 1.17 * scale
+	cord = cord or 0.5 * scale
+	local hook = position + V3(0, top + cord, 0)
+	local lantern = PartKit.hanging(parent, "PaperLantern", CF(hook), { Reach = top + cord, Loose = 26, Voice = "HangPaper" })
+	local body = PartKit.cylinder(lantern, CF(position), 0.85 * scale, 2 * scale, PartKit.with(P.Paper, { Color = color, Collide = false, Shadow = false }))
 	for _, side in { -1, 1 } do
-		PartKit.cylinder(parent, CF(position + V3(0, side * 1.05 * scale, 0)), 0.6 * scale, 0.25 * scale, PartKit.with(P.ShrineBlack, { Collide = false }))
+		PartKit.cylinder(lantern, CF(position + V3(0, side * 1.05 * scale, 0)), 0.6 * scale, 0.25 * scale, PartKit.with(P.ShrineBlack, { Collide = false }))
 	end
+	PartKit.rod(lantern, hook, position + V3(0, top, 0), 0.05, PartKit.with(P.Rope, { Collide = false, Shadow = false }))
 	if light ~= false then
 		PartKit.light(body, color, 1.4, 18 * scale, false)
 	end
@@ -194,7 +200,7 @@ function Shrine.garland(parent, a, b, count, sag, color)
 		local point = a:Lerp(b, t) - V3(0, math.sin(t * math.pi) * sag, 0)
 		PartKit.rod(parent, previous, point, 0.07, P.Rope)
 		if index % 2 == 1 then
-			Shrine.paperLantern(parent, point - V3(0, 1.3, 0), 0.62, color, index % 4 == 1)
+			Shrine.paperLantern(parent, point - V3(0, 1.3, 0), 0.62, color, index % 4 == 1, 0.57)
 		end
 		previous = point
 	end

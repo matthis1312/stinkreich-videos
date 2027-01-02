@@ -828,9 +828,11 @@ function Exotic.deepStall(parent, frame, cloth, index)
 					{ math.deg(math.atan2(rise, run)), 0, 0 }
 				)
 			end
+			local rags = PartKit.hanging(parent, "Rags", frame * CF(strip * 1.7, 7.08, -2.46), { Reach = 0.6, Loose = 44, Flat = true })
+			local R = PartKit.carver(rags, frame, 1, P.DeepBronze)
 			for rag = -1, 1 do
 				local long = 0.5 + ((strip * 3 + rag * 5) % 4) * 0.3
-				B.wedge({ strip * 1.7 + rag * 0.56, 7.1 - long / 2, -2.46 }, { 0.09, long, 0.56 }, tone, { 180, if (strip + rag) % 2 == 0 then 90 else -90, 0 })
+				R.wedge({ strip * 1.7 + rag * 0.56, 7.1 - long / 2, -2.46 }, { 0.09, long, 0.56 }, tone, { 180, if (strip + rag) % 2 == 0 then 90 else -90, 0 })
 			end
 		end
 	end
@@ -858,9 +860,13 @@ function Exotic.deepStall(parent, frame, cloth, index)
 	end
 end
 
--- Lantern as large as a hut, for the chains over Undermere. Returns the glowing heart.
-function Exotic.greatLantern(parent, position, glow)
-	local B = PartKit.carver(parent, CF(position), 1, P.DeepBronze)
+-- Lantern as large as a hut, for the chains over Undermere: it hangs from `anchor`, which is
+-- right above it. Returns the glowing heart.
+function Exotic.greatLantern(region, position, glow, anchor)
+	local hook = anchor or position + V3(0, 6.4, 0)
+	local parent = PartKit.hanging(region, "GreatLantern", CF(hook), { Reach = hook.Y - position.Y, Loose = 5, Far = true })
+	local B = PartKit.carver(parent, CF(position), 1, PartKit.with(P.DeepBronze, { Collide = false, Shadow = false }))
+	Exotic.chain(parent, hook, position + V3(0, 5, 0), 0.8)
 	local lamp = B.drum({ 0, 0, 0 }, 1.5, 4.4, glow)
 	for index = 0, 5 do
 		local angle = index * rad(60)

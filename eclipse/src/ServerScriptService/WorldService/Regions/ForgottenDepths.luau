@@ -145,8 +145,8 @@ local function undermere(root, ctx)
 		local anchor = c + V3(math.cos(angle) * 96, 74, math.sin(angle) * 96)
 		Exotic.chain(model, top, anchor, 2.6)
 		if index % 2 == 0 then
-			local middle = top:Lerp(anchor, 0.45) - V3(0, 9, 0)
-			local lamp = Exotic.greatLantern(model, middle, P.DeepGlowAmber)
+			local link = top:Lerp(anchor, 0.45)
+			local lamp = Exotic.greatLantern(model, link - V3(0, 9, 0), P.DeepGlowAmber, link)
 			PartKit.light(lamp, P.DeepGlowAmber.Color, 2.4, 60, false)
 		end
 	end
@@ -157,7 +157,7 @@ local function undermere(root, ctx)
 		local ground = floorAt(p.X, p.Z, c.Y)
 		local frame = CFrame.lookAt(V3(p.X, ground, p.Z), V3(c.X, ground, c.Z))
 		Exotic.deepStall(model, frame, if index % 2 == 0 then P.BannerIndigo else P.BannerCrimson, index)
-		Shrine.paperLantern(model, (frame * CF(0, 5.6, -2.3)).Position, 0.9, P.DeepGlowAmber.Color, index % 2 == 0)
+		Shrine.paperLantern(model, (frame * CF(0, 5.6, -2.3)).Position, 0.9, P.DeepGlowAmber.Color, index % 2 == 0, 0.25)
 	end
 	emitter(model, c + V3(0, 30, 0), V3(150, 50, 150), "Motes", { Rate = 14, Color = Particles.colors(P.DeepGlowAmber.Color) })
 	ctx.log(`Undermere: {houses} houses`)

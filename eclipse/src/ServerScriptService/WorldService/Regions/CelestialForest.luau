@@ -187,8 +187,9 @@ local function elderlight(root, ctx)
 		for _ = 1, 3 do
 			local top = tip + V3(rng:NextNumber(-24, 24), -size * 0.14, rng:NextNumber(-24, 24))
 			local length = rng:NextNumber(16, 46)
-			PartKit.rod(model, top, top - V3(0, length, 0), 0.16, PartKit.with(bark, { Collide = false, Shadow = false }))
-			PartKit.ball(model, top - V3(0, length + 1, 0), rng:NextNumber(0.9, 1.7), if index % 3 == 0 then P.LeafGlowViolet else P.LeafGlow)
+			local seed = PartKit.hanging(model, "StarSeed", CF(top), { Reach = length, Loose = 9, Far = true, Voice = "HangGlass" })
+			PartKit.rod(seed, top, top - V3(0, length, 0), 0.16, PartKit.with(bark, { Collide = false, Shadow = false }))
+			PartKit.ball(seed, top - V3(0, length + 1, 0), rng:NextNumber(0.9, 1.7), PartKit.with(if index % 3 == 0 then P.LeafGlowViolet else P.LeafGlow, { Collide = false, Shadow = false }))
 		end
 	end
 	-- The crown climbs in steps and ends in a light of its own
